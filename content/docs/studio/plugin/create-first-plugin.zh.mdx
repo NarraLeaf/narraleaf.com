@@ -25,12 +25,13 @@ description: 从空文件夹到已安装的插件——清单、入口、蓝图�
 
 ### 复制模板
 
-将 [Plugins 仓库](https://github.com/NarraLeaf/Plugins) 中的 `template/` 目录复制到一个新文件夹，并安装它的开发依赖
+将 [Plugins 仓库](https://github.com/NarraLeaf/Plugins) 中的 [`template/`](https://github.com/NarraLeaf/Plugins/tree/master/template) 目录复制到一个新文件夹，并安装它的开发依赖。这个目录本身就是一个完整的仓库，自带打包脚本和发版工作流，想上架商店时直接把它作为你自己的仓库即可
 
 ```bash
 cp -r Plugins/template my-plugin
 cd my-plugin
-yarn install
+git init
+corepack enable && yarn install
 ```
 
 </Step>
@@ -348,7 +349,15 @@ yarn typecheck
 
 ## 打包
 
-可安装的插件就是 `dist/` 文件夹——`manifest.json`、构建出的入口文件，以及任何语言 JSON。把该文件夹（或其内容）打成 zip 即可发布。想在本地试用，就让 Studio 指向构建出的 `dist/` 目录：参见 [安装插件](/zh/docs/studio/plugin/install-plugin)
+可安装的插件就是 `dist/` 文件夹——`manifest.json`、构建出的入口文件，以及任何语言 JSON。想在本地试用，就让 Studio 指向构建出的 `dist/` 目录：参见 [安装插件](/zh/docs/studio/plugin/install-plugin)
+
+要发给别人时，用模板的打包脚本生成 zip：
+
+```bash
+yarn build && node scripts/package.mjs
+```
+
+它会先确认清单声明的入口、图标和 Agent 指南都在 `dist/` 里，再写出 `.out/<id>-<version>.zip`。zip 里是一个以插件 id 命名的文件夹，这也是商店要求的形状
 
 <Callout type="info">
 如果你的插件附带 [sidecar](/zh/docs/studio/plugin/runtime/sidecar)，zip **不会**保留可执行位——没有任何一条插件打包路径会保留它。游戏宿主会在启动它之前修复该位，所以这不是你需要绕开的问题；只是别被 macOS 或 Linux 上磁盘里的权限位吓到。每个随包发布的二进制文件仍然需要在清单里给出 `sha256`，安装时校验一次，打包时再校验一次
@@ -369,7 +378,7 @@ yarn typecheck
 
 一个 zip 加一个下载链接就够了——Studio 从任意文件夹都能安装，插件的任何行为都不取决于它从哪来
 
-如果想让它出现在 Studio 内置的商店里，把它提交到 [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) 注册表。那个仓库收录的是 NarraLeaf 团队审查并为之背书的插件，所以在动手写 pull request 之前，先开一个 issue，说明插件做什么、需要哪些权限。具体流程见它的 `CONTRIBUTING.md`：目录名必须等于你清单里的 `id`，并且要在同一个提交里带上本地校验的结果和重新生成的 `index.json`
+如果想让它出现在 Studio 内置的商店里：在你自己的仓库推送 `v<版本号>` 标签发版，再向 [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) 提交一个登记 PR，不需要先开 Issue。完整流程见 [发布到商店](/zh/docs/studio/plugin/publish-plugin)
 
 无论走哪条路，版本号都按「你对使用它的项目改变了什么」来定：
 

@@ -25,12 +25,13 @@ description: 空のフォルダから、インストール済みのプラグイ�
 
 ### テンプレートをコピーする
 
-[Plugins リポジトリ](https://github.com/NarraLeaf/Plugins)の `template/` ディレクトリを新しいフォルダにコピーし、その開発依存関係をインストールします。
+[Plugins リポジトリ](https://github.com/NarraLeaf/Plugins)の [`template/`](https://github.com/NarraLeaf/Plugins/tree/master/template) ディレクトリを新しいフォルダにコピーし、その開発依存関係をインストールします。このディレクトリはそれ自体が完結したリポジトリで、パッケージングスクリプトとリリースワークフローを備えているので、ストアに掲載したくなったらそのまま自分のプラグインのリポジトリにできます。
 
 ```bash
 cp -r Plugins/template my-plugin
 cd my-plugin
-yarn install
+git init
+corepack enable && yarn install
 ```
 
 </Step>
@@ -348,7 +349,15 @@ yarn typecheck
 
 ## パッケージング
 
-インストール可能なプラグインとは `dist/` フォルダそのものです――`manifest.json`、ビルド済みのエントリーファイル、そして言語 JSON があれば含みます。そのフォルダ(またはその中身)を zip にまとめればリリースできます。手元で試すには、Studio にビルド済みの `dist/` ディレクトリを指定してください。[プラグインをインストールする](/ja/docs/studio/plugin/install-plugin)を参照してください。
+インストール可能なプラグインとは `dist/` フォルダそのものです――`manifest.json`、ビルド済みのエントリーファイル、そして言語 JSON があれば含みます。手元で試すには、Studio にビルド済みの `dist/` ディレクトリを指定してください。[プラグインをインストールする](/ja/docs/studio/plugin/install-plugin)を参照してください。
+
+他の人に渡すときは、テンプレートのパッケージングスクリプトで zip を作ります。
+
+```bash
+yarn build && node scripts/package.mjs
+```
+
+マニフェストが宣言するエントリー、アイコン、エージェントガイドがすべて `dist/` にあることを確認してから、`.out/<id>-<version>.zip` を書き出します。zip の中身はプラグイン ID と同じ名前のフォルダ 1 つで、これはストアが要求する形でもあります。
 
 <Callout type="info">
 プラグインが[sidecar](/ja/docs/studio/plugin/runtime/sidecar)を同梱している場合、zip は実行ビットを保持**しません**――どのプラグインパッケージング経路もこれを保持しません。ゲームホストは起動する前にそれを修復するため、これは回避策を講じる必要のあるものではありません。macOS や Linux でディスク上のモードに驚かないでください。同梱される各バイナリは、依然としてマニフェストに `sha256` が必要で、インストール時とパッケージ化時の 2 回検証されます。
@@ -369,7 +378,7 @@ yarn typecheck
 
 zip とダウンロードリンクさえあれば十分です――Studio はどんなフォルダからでもインストールでき、プラグインの動作はそれがどこから来たかに一切依存しません。
 
-代わりに Studio 組み込みのストアに掲載したい場合は、[NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) レジストリに提出してください。そのリポジトリには、NarraLeaf チームが審査し保証するプラグインが収録されています。そのため、プルリクエストを書く前に、プラグインが何をするか、どの権限を必要とするかを説明する issue を立ててください。具体的な手順は `CONTRIBUTING.md` にあります。ディレクトリ名はマニフェストの `id` と一致していなければならず、ローカルバリデーターの実行結果と再生成した `index.json` を同じコミットに含めます。
+Studio 組み込みのストアに掲載したい場合は、自分のリポジトリで `v<バージョン>` タグをプッシュしてリリースし、[NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) に登録のプルリクエストを 1 つ送ってください。事前に issue を立てる必要はありません。全体の流れは[ストアに公開する](/ja/docs/studio/plugin/publish-plugin)にあります。
 
 どちらの経路を取るにせよ、バージョン番号は「それを使っているプロジェクトにとって何が変わったか」で決めてください。
 

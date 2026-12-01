@@ -25,12 +25,13 @@ The template repo has the manifest, tsconfig, build script, and a working node a
 
 ### Copy the template
 
-Copy the `template/` directory from the [Plugins repo](https://github.com/NarraLeaf/Plugins) into a new folder and install its dev dependencies.
+Copy the [`template/`](https://github.com/NarraLeaf/Plugins/tree/master/template) directory from the [Plugins repo](https://github.com/NarraLeaf/Plugins) into a new folder and install its dev dependencies. The directory is a complete repository on its own, with a packaging script and a release workflow, so it can become your plugin's repository when you want a store listing.
 
 ```bash
 cp -r Plugins/template my-plugin
 cd my-plugin
-yarn install
+git init
+corepack enable && yarn install
 ```
 
 </Step>
@@ -348,7 +349,15 @@ yarn typecheck
 
 ## Package
 
-An installable plugin is the `dist/` folder — `manifest.json`, the built entry files, and any locale JSON. Zip that folder (or its contents) for a release. To try it locally, point Studio at the built `dist/` directory: see [Install a plugin](/docs/studio/plugin/install-plugin).
+An installable plugin is the `dist/` folder — `manifest.json`, the built entry files, and any locale JSON. To try it locally, point Studio at the built `dist/` directory: see [Install a plugin](/docs/studio/plugin/install-plugin).
+
+To hand it to someone else, build the zip with the template's packaging script:
+
+```bash
+yarn build && node scripts/package.mjs
+```
+
+It checks that every entry, icon and agent guide the manifest declares is in `dist/`, then writes `.out/<id>-<version>.zip`. The zip holds one folder named after the plugin id, which is also the shape the store requires.
 
 <Callout type="info">
 If your plugin ships a [sidecar](/docs/studio/plugin/runtime/sidecar), the zip will **not** preserve the executable bit — no plugin packaging path does. The game host repairs it before spawning, so this is not something you need to work around; just do not be alarmed by the mode on disk on macOS or Linux. Every shipped binary still needs its `sha256` in the manifest, verified at install and again at pack time.
@@ -369,7 +378,7 @@ If your plugin ships a [sidecar](/docs/studio/plugin/runtime/sidecar), the zip w
 
 A zip and a download link are enough — Studio installs from any folder, and nothing about a plugin depends on where it came from.
 
-To list it in Studio's built-in store instead, submit it to the [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) registry. That repository holds plugins the NarraLeaf team reviews and vouches for, so open an issue describing what the plugin does and which permissions it needs before writing the pull request. Its `CONTRIBUTING.md` has the workflow: the directory name must equal your manifest `id`, and a local validator run plus a regenerated `index.json` go in the same commit.
+To list it in Studio's built-in store, release it from your own repository by pushing a `v<version>` tag, then open one registration pull request on [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) — no issue first. The whole flow is in [Publish to the store](/docs/studio/plugin/publish-plugin).
 
 Whichever route you take, version by what you changed for the projects using it:
 
