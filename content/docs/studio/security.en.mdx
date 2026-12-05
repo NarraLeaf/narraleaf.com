@@ -3,24 +3,29 @@ title: Security
 description: The two project settings that decide what a built game may reach and what ships inside it.
 ---
 
-The **Security** section of the project's settings holds two settings. Both are stored per project and apply to packaged and previewed builds; neither affects Dev Mode.
+The **Security** section of the project's settings holds two settings. Both are stored per project. The network policy applies to packaged builds and to Dev Mode preview windows; **Encrypt assets** applies to packaged and previewed desktop builds.
+
+<Figure
+    src="/static/img/docs/studio/en/security-settings.webp"
+    alt="The Security section of the Project panel's Settings page: the Network policy dropdown open on No network access, Allowlisted addresses only and Any address, with the Encrypt assets switch below"
+/>
 
 ## Network access
 
 Controls how far the game may reach onto the network. There are three positions, listed here from the narrowest reach to the widest.
 
-**Off** — the default in a new project. The game is confined to its own internal protocol, and every HTTP, HTTPS and WebSocket request it makes is cancelled.
+**No network access** — the default in a new project. The game is confined to its own internal protocol, and every HTTP, HTTPS and WebSocket request it makes is cancelled.
 
-**Allowlist** — only the addresses the project lists, together with the hosts its plugins declared in `contributes.network`. Selecting it reveals the allowlist editor beneath the chooser; a plugin's own patterns are listed there attributed to that plugin, so the list can state why a host is reachable rather than granting it access silently.
+**Allowlisted addresses only** — only the addresses the project lists, together with the hosts its plugins declared in `contributes.network`. Selecting it reveals the allowlist editor beneath the chooser; a plugin's own patterns are listed there attributed to that plugin, so the list can state why a host is reachable rather than granting it access silently.
 
-**Any host** — the game may request any address. The [Network nodes](/docs/studio/blueprint/nodes/network) require this position or Allowlist in order to run.
+**Any address** — the game may request any internet address; local-network ranges are still refused unless one is listed on an allowlist. The [Network nodes](/docs/studio/blueprint/nodes/network) require this position or **Allowlisted addresses only** in order to run.
 
-A value this build does not recognize — one originating in a later version — is read as **Off** rather than as the widest position. A project whose setting cannot be interpreted is not one this build can vouch for, and a refused request is a failure the author observes immediately rather than one that ships with the build.
+A value this build does not recognize — one originating in a later version — is read as **No network access** rather than as the widest position. A project whose setting cannot be interpreted is not one this build can vouch for, and a refused request is a failure the author observes immediately rather than one that ships with the build.
 
-The setting is enforced in three places: while it is Off, the project checks report a network node as an error, a production build is refused, and the request itself is refused at run time.
+The setting is enforced in four places: while it is **No network access**, the project checks report a network node as an error, a production build is refused, the request itself is refused at run time, and Dev Mode installs the same policy for its preview window.
 
 <Callout type="warn">
-The setting is not enforced in the **Web export**. It is implemented through mechanisms specific to a desktop build, and a game served over HTTP(S) is on the network by nature, so network nodes do run in a Web build. The build refusal still applies, so a project with the setting Off cannot produce a Web build containing those nodes either.
+**No network access** cannot be enforced in the **Web export**: a game served over HTTP(S) is on the network by nature, so network nodes do run in a Web build. The allowlist is enforced there through the export’s Content-Security-Policy. The build refusal still applies, so a project with the setting **No network access** cannot produce a Web build containing those nodes either.
 </Callout>
 
 ## Encrypt assets

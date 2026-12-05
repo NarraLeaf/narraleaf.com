@@ -6,7 +6,7 @@ ActionStatements is a type that represents all the statement elements can be use
 
 ```typescript
 export type ChainedActions = (Proxied<LogicAction.GameElement, Chained<LogicAction.Actions>> | LogicAction.Actions)[];
-export type ActionStatements = ChainedActions | string[];
+export type ActionStatements = (ChainedActions[number] | string)[];
 ```
 
 ## Example

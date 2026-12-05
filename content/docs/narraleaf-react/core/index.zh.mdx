@@ -143,7 +143,7 @@ import {Story} from "narraleaf-react";
 ...你的场景
 */
 
-const story = new Story();
+const story = new Story("My Story");
 story.entry(scene1);
 
 export default story;
@@ -233,9 +233,7 @@ scene1.action([
         // 创建一个故事
         const story = new Story("My Story");
         const scene1 = new Scene("Scene 1", {
-            background: {
-                url: "https://via.placeholder.com/1920x1080"
-            },
+            background: "https://via.placeholder.com/1920x1080",
         });
 
         // 定义你的角色
@@ -265,13 +263,12 @@ scene1.action([
         ```tsx
         "use client";
 
-        import { Game, GameProviders, Player } from "narraleaf-react";
-        import { useState } from "react";
+        import { GameProviders, Player } from "narraleaf-react";
         import { story } from "./story";
 
         export default function App() {
             return (
-                <GameProviders game={game}>
+                <GameProviders>
                     <Player 
                         // 传入故事到 Player 组件
                         story={story} 

@@ -1,0 +1,141 @@
+---
+title: 在 Studio 中连接
+description: 在 Studio 2.0 中添加 Team 服务器、信任证书、登录并处理团队项目
+---
+
+交给作者的是服务器地址、账号和证书指纹。其余内容由 Studio 与服务器交换。
+
+## 添加服务器
+
+<Steps>
+
+<Step>
+
+### 在启动器中打开 Team
+
+**Team** 是启动器中的一个入口。这个安装连接过的服务器会列在那里。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-team-empty.webp"
+    alt="启动器的 Team 页，尚未添加服务器"
+/>
+
+</Step>
+
+<Step>
+
+### 添加服务器
+
+**添加服务器**接受 `nlteam://team.example.com:54080` 形式的地址。`narraleaf://team/connect?server=https://team.example.com:54080` 会打开同一个窗口并填好地址。项目数据还需要能访问 `41337` 端口。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-add-server.webp"
+    alt="添加服务器窗口，地址栏填写 nlteam:// 形式的服务器地址"
+/>
+
+</Step>
+
+<Step>
+
+### 信任证书
+
+除非组织提供了受信任的证书，服务器会使用自己签发的证书。把 Studio 显示的指纹与 `nlteam status` 给出的指纹核对后接受。Studio 会保存这个证书颁发机构，之后拒绝不同的机构。安装证书时操作系统可能请求权限。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-trust.webp"
+    alt="信任该服务器窗口：显示颁发者，展开后可与 nlteam status 给出的指纹逐位核对"
+/>
+
+</Step>
+
+<Step>
+
+### 登录
+
+服务器支持时选择**使用浏览器登录**。Studio 打开服务器控制台，账号在其中登录并批准设备。机器无法打开浏览器时，使用设备码流程，在另一台设备访问 `/console/device` 输入代码。
+
+旧版 Studio 仍可使用密码登录。服务器也可以要求两步验证或 SSO。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-sign-in.webp"
+    alt="确认服务器后选择登录方式：默认在浏览器中登录，其他方式中有设备码、用户名和密码与访问令牌"
+/>
+
+</Step>
+
+</Steps>
+
+随后服务器会出现在 **Team** 下，并列出账号有权看到的项目。账号没有角色的项目不会显示。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-team-server.webp"
+    alt="登录后 Team 页显示服务器名称、地址与当前账号，并列出待办、活跃项目和成员"
+/>
+
+## 获取项目
+
+打开服务器及其**项目**页。项目可以**获取**到本机，或**打开**本机已有的副本。
+
+这样取得的团队项目保持与服务器连接。启动器会标明它是团队项目，服务器设置保存在项目之外。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-launcher-team.webp"
+    alt="启动器的项目列表，团队项目带有团队项目标记"
+/>
+
+## 在 Studio 2.0 中工作 [#working-in-studio-20]
+
+Team 是当前文档的权威来源。Studio 发送修改，Team 用同一套文档内核应用、编号并通知每个已连接的窗口。离线窗口保留自己的修改，重新连接后重放。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-team-workspace.webp"
+    alt="团队项目的工作区：左侧历史版本标明实时协作中，标题栏显示当前账号，状态栏显示服务器与往返时间"
+/>
+
+Team 历史轨显示版本、冲突与重新连接状态。无法应用的离线修改会列为冲突，由作者选择要应用的内容。进行中的工作不会被服务器悄悄替换。
+
+标题栏显示当前登录账号，服务器离线时仍会保留。状态栏显示与服务器的往返状态。角色不能编辑时，编辑器会在接收修改前明确说明。
+
+每条连接先确认文档内核。Studio 与 Team 的内核不同时，Team 会拒绝该项目的文档修改与事件，Studio 则继续离线工作，而不是写入对方会读成另一种含义的格式。
+
+## 审阅与协作
+
+行批注、建议修改、待办、审阅、资产与语言请求、批准和资产锁都限制在项目成员范围内。批注随讨论的行移动。待办可以通过一次提交或保存的 Team 版本完成。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-comments.webp"
+    alt="故事行上的批注线程，显示审阅者的意见与作者的回复，下方可回复或提出建议修改"
+/>
+
+<Figure
+    src="/static/img/docs/team/zh/studio-team-dialog.webp"
+    alt="工作区中的 NarraLeaf Team 面板：项目连接的服务器、项目名与当前账号，下方可请求评审、分配翻译或配音、套用项目模板"
+/>
+
+Web 控制台可以读取同一批讨论、文件和版本。它记录围绕项目的工作，不会成为第二个编辑项目内容的入口。
+
+## 退出登录
+
+Studio 的 **NarraLeaf Team** 设置列出这个安装连接过的服务器以及各自使用的账号。移除服务器会忘记令牌与证书颁发机构，本机已有的副本不受影响。控制台也列出账号登录过的设备，并可以结束任意一台。
+
+<Figure
+    src="/static/img/docs/team/zh/studio-settings-team.webp"
+    alt="设置中的 NarraLeaf Team：已添加的服务器、使用它的项目与退出登录"
+/>
+
+## 服务器不响应时
+
+| Studio 显示 | 含义 |
+| --- | --- |
+| 服务器没有响应 | 地址错误，或本机无法访问 54080 |
+| 该地址不是 NarraLeaf Team 服务器 | 有服务响应，但不是 Team |
+| 服务器拒绝了这个账号 | 账号被停用、锁定，或令牌被撤销 |
+| 当前安装无法向该服务器发起请求 | 保存的令牌已丢失，需要重新添加服务器 |
+| 服务器的文档内核不同 | Studio 与 Team 无法安全地共同编辑该项目文档；请更新较新的一方，或继续离线工作 |
+| 你在这个项目中的角色为只读 | 角色只允许阅读或审阅，不能编辑项目；请所有者调整角色 |
+
+项目能打开但不能发送修改，通常意味着角色没有该区域权限、内核不一致，或令牌中的服务器地址已经变化。控制台的项目设置与 `nlteam status` 可以分别回答这些情况。
+
+## 完整参考
+
+仓库中的[部署文档](https://github.com/NarraLeaf/NarraLeaf-Team/blob/main/docs/operations.md)覆盖寻址、信任、协议和每一条命令。

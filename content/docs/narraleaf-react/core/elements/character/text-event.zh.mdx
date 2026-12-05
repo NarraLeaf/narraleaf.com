@@ -31,7 +31,7 @@ scene.action([
 
 一个文本事件携带的东西只有三种可能：切换角色表情、播放音效，或者两者兼有。这就是全部——它被刻意设计成不是动作的通用逃生舱
 
-文本事件做的任何事都不会被压入执行栈，因此不给存档增加任何负担。它的效果落在普通的元素状态上，而元素状态**是**会被序列化的；当所属的 `say` 动作被重新求值时，效果自然会再次生效。表情切换不带过渡——是瞬间替换，直接写到元素上
+文本事件做的任何事都不会被压入执行栈，因此不给存档增加任何负担。它的效果落在普通的元素状态上，而元素状态**是**会被序列化的；当所属的 `say` 动作被重新求值时，效果自然会再次生效。表情切换可以带 `transition`——例如 `Dissolve` 这样的 `ImageTransition`——在逐字机走到该标记时绘制这次替换。不带过渡时，以及在任何跳过或整句瞬间显示中，替换都是瞬间的，直接写到元素上
 
 ## 跳过与瞬间显示
 
@@ -50,7 +50,7 @@ scene.action([
 
 - `image: Image` - 要切换外观的 [Image](/zh/docs/narraleaf-react/core/elements/image)
 - `appearance: TextEventAppearance` - 标签数组，或静态的 `src` / 颜色——即 [`Image.char`](/zh/docs/narraleaf-react/core/elements/image#char) 接受的那几种形式。与 `char` 一样，裸字符串会被当作 `src`，因此按标签切换**必须**写成数组
-- `options?: {sound?: Sound}` - 在同一处播放的 [Sound](/zh/docs/narraleaf-react/core/elements/sound)
+- `options?: {sound?: Sound; transition?: ImageTransition}` - 在同一处播放的 [Sound](/zh/docs/narraleaf-react/core/elements/sound)，以及绘制外观替换的 `ImageTransition`
 - 返回 `TextEvent`
 
 ```ts
@@ -101,5 +101,5 @@ new TextEvent({expression: {image: alice, appearance: ["angry"]}, sound: slap});
 | 类型 | 形状 |
 |---|---|
 | `TextEventAppearance` | `ImageSrc \| Color \| string[]`——参见 [ImageSrc](/zh/docs/narraleaf-react/core/types/ImageSrc) 与 [Color](/zh/docs/narraleaf-react/core/types/color) |
-| `TextEventExpression` | `{image: Image, appearance: TextEventAppearance}` |
+| `TextEventExpression` | `{image: Image, appearance: TextEventAppearance, transition?: ImageTransition}` |
 | `TextEventConfig` | `{expression?: TextEventExpression, sound?: Sound}` |

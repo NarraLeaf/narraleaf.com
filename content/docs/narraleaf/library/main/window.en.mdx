@@ -22,7 +22,7 @@ app.onReady(async () => {
 `launchApp` accepts `Partial<WindowConfig>`.
 
 - `isolated`: whether the window uses context isolation. Defaults to `true`.
-- `autoFocus`: whether the window should focus automatically. Defaults to `true`.
+- `autoFocus`: declared in the config type, but the 0.1.1 window constructor never reads it, so setting it has no effect.
 - `options`: Electron `BrowserWindowConstructorOptions`.
 
 ```ts
@@ -84,7 +84,7 @@ win.handleUserEvent<{ id: string }, { ok: boolean }>(
 );
 ```
 
-Renderer code can call the handler with `requestMain` or the typed `invokeMainEvent` wrapper.
+Renderer code calls the handler with `requestMain`.
 
 ```ts
 import { requestMain } from "narraleaf/renderer";

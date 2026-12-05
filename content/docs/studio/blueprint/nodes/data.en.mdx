@@ -5,6 +5,11 @@ description: Literals, type conversion, type tests, and every string, array, obj
 
 Data holds the values a blueprint computes with. Reach for it when you need a constant, when a value arrives as the wrong type, or when you have to take apart a string, an array, or a JSON document. Almost nothing here has an exec pin — a Data node is read by whoever is wired to its output. `Memo` is the one exception, and it explains itself below.
 
+<Figure
+    src="/static/img/docs/studio/en/node-data.webp"
+    alt="The Data category in the node creation popup"
+/>
+
 ## Value types
 
 These `valueType`s appear on the pins below.
@@ -1061,7 +1066,7 @@ A struct is an object whose fields are declared: an ending, a history entry, a s
 | Struct | Fields | Handed out by |
 | --- | --- | --- |
 | **Ending** | `endingId`, `name`, `sceneId`, `sceneName`, `isReached` | [`Get Endings`](/docs/studio/blueprint/nodes/game#get-endings) |
-| **History entry** | `id`, `type`, `text`, `character`, `avatar`, `voice`, `voiceId`, `selected`, `isPending` | [`Get History`](/docs/studio/blueprint/nodes/game#get-history), [`Get Future History`](/docs/studio/blueprint/nodes/game#get-future-history) |
+| **History entry** | `id`, `type`, `text`, `character`, `avatar`, `voice`, `voiceId`, `hasVoice`, `selected`, `isPending` | [`Get History`](/docs/studio/blueprint/nodes/game#get-history), [`Get Future History`](/docs/studio/blueprint/nodes/game#get-future-history) |
 | **Save entry** | `id`, `slot`, `timestamp`, `createdAt`, `preview`, `line`, `speaker`, `metadata` | [`List Auto Saves`](/docs/studio/blueprint/nodes/game#list-auto-saves) |
 | **Notification** | `id`, `message` | [`Get Notifications`](/docs/studio/blueprint/nodes/game#get-notifications) |
 | **Language** | `code`, `displayName`, `isSource` | [`Get Available Languages`](/docs/studio/blueprint/nodes/localization#get-available-languages) |

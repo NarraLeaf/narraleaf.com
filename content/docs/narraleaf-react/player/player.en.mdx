@@ -62,7 +62,7 @@ The class name of the player.
 
 > optional
 
-A callback function that is called when the player is ready. It returns the [ScriptCtx](/docs/narraleaf-react/core/types/ScriptCtx) object.
+A callback function called when the player is ready. It receives `{ game, gameState, liveGame, storable }`, the same context the other lifecycle callbacks receive; it is not a `ScriptCtx` and has no `$` namespace.
 
 This is where `newGame()` belongs. It is **not** a preload or a first-render guarantee — see `onPreloadComplete` and `onFirstSceneReady` below.
 

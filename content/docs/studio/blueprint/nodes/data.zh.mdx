@@ -5,6 +5,11 @@ description: 常量、类型转换、类型判断，以及构成一张图所需�
 
 Data 承载蓝图参与运算的值。需要一个常量、值的类型不对，或者要拆解字符串、数组、JSON 文档时，都用它。这里几乎没有节点带执行引脚——Data 节点由连到它输出端的一方读取。`Memo` 是唯一的例外，它在本页末尾自己解释
 
+<Figure
+    src="/static/img/docs/studio/zh/node-data.webp"
+    alt="创建浮窗中的数据分类"
+/>
+
 ## 值类型
 
 下面的引脚上出现以下类型。卡片、类型选择器、变量与消息中显示的是界面名称，括号中是类型 id，即文档的引脚表、命令行工具与项目文件中的写法
@@ -1117,7 +1122,7 @@ Array Length（数组长度）
 | 结构 | 字段 | 给出该结构的节点 |
 | --- | --- | --- |
 | **结局** | `endingId`、`name`、`sceneId`、`sceneName`、`isReached` | [`Get Endings`](/zh/docs/studio/blueprint/nodes/game#get-endings) |
-| **历史记录条目** | `id`、`type`、`text`、`character`、`avatar`、`voice`、`voiceId`、`selected`、`isPending` | [`Get History`](/zh/docs/studio/blueprint/nodes/game#get-history)、[`Get Future History`](/zh/docs/studio/blueprint/nodes/game#get-future-history) |
+| **历史记录条目** | `id`、`type`、`text`、`character`、`avatar`、`voice`、`voiceId`、`hasVoice`、`selected`、`isPending` | [`Get History`](/zh/docs/studio/blueprint/nodes/game#get-history)、[`Get Future History`](/zh/docs/studio/blueprint/nodes/game#get-future-history) |
 | **存档条目** | `id`、`slot`、`timestamp`、`createdAt`、`preview`、`line`、`speaker`、`metadata` | [`List Auto Saves`](/zh/docs/studio/blueprint/nodes/game#list-auto-saves) |
 | **通知** | `id`、`message` | [`Get Notifications`](/zh/docs/studio/blueprint/nodes/game#get-notifications) |
 | **语言** | `code`、`displayName`、`isSource` | [`Get Available Languages`](/zh/docs/studio/blueprint/nodes/localization#get-available-languages) |

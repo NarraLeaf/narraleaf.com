@@ -1,0 +1,197 @@
+---
+title: 发布到商店
+description: 在自己的仓库里发版，再向 NarraLeaf/Plugins 提交一个登记 PR，让插件出现在 Studio 的商店里
+---
+
+上架不是安装的前提：任何人都能用 [从文件夹安装](/zh/docs/studio/plugin/install-plugin#从文件夹安装) 装上你的插件。商店解决的是「别人怎么找到它、怎么收到更新」
+
+商店背后是 [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) 仓库里的一份索引。这个仓库**不存放插件源码**：源码和发版都留在你自己的仓库，它只登记某个版本的 Release zip。审核通过并合并后，那份 zip 会被复制到 Plugins 自己的 Release 上，Studio 从这份副本下载
+
+| 步骤 | 在哪里 | 做什么 |
+| --- | --- | --- |
+| 发版 | 你的仓库 | 推送 `v<版本号>` 标签，工作流构建 zip 并发布 Release|
+| 登记 | Plugins 的 fork | 用 zip 地址运行登记脚本，补全 `plugin.json`|
+| 审核 | Plugins 的 PR | CI 下载 zip 逐字节比对，维护者审查行为和权限|
+| 上架 | 合并后自动 | zip 复制到 Plugins 的 Release，索引更新，商店里出现新版本|
+
+不需要先开 Issue 提案，直接提交 PR 即可。如果插件不适合进入商店，审核时会说明理由；代码本来就在你自己的仓库里，不会白写
+
+## 准备源码仓库
+
+Plugins 仓库里的 [`template/`](https://github.com/NarraLeaf/Plugins/tree/master/template) 本身就是一个完整的仓库：构建脚本、打包脚本和发版工作流都已就位。把它复制出来作为你自己仓库的起点：
+
+```bash
+cp -r Plugins/template yourname.hello
+cd yourname.hello
+git init
+corepack enable && yarn install && yarn build
+```
+
+改名的步骤见 [创建第一个插件](/zh/docs/studio/plugin/create-first-plugin#重命名)。`manifest.json` 和 `package.json` 里的 `version` 必须一致，打包脚本会检查这一点
+
+### zip 的形状
+
+商店要求 zip 里**只有一个以插件 id 命名的文件夹**，其中是构建产物和 `manifest.json`——也就是用户解压后在「从文件夹安装」里选中的那个文件夹：
+
+<Files>
+  <Folder name="yourname.hello-1.0.0.zip" defaultOpen>
+    <Folder name="yourname.hello" defaultOpen>
+      <File name="manifest.json" />
+      <File name="main.js" />
+      <File name="runtime.js" />
+      <File name="icon.png" />
+    </Folder>
+  </Folder>
+</Files>
+
+模板的 `scripts/package.mjs` 产出的就是这个形状，还会先确认清单声明的入口、图标和 Agent 指南都在 `dist/` 里。不用模板的话，请自己保证同样的结构
+
+## 发版
+
+<Steps>
+<Step>
+
+### 本地试一遍
+
+```bash
+yarn build && node scripts/package.mjs
+```
+
+zip 会写到 `.out/yourname.hello-1.0.0.zip`。解压后从文件夹安装到 Studio，确认插件能加载、权限提示里列出的正是你预期的内容
+
+</Step>
+<Step>
+
+### 推送标签
+
+在 `manifest.json` 和 `package.json` 里提升版本号并提交，然后推送同名标签：
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+模板的 `release.yml` 会做类型检查、构建、打包，把 zip 附加到这个标签的 GitHub Release 上。标签与清单里的版本号不一致时工作流直接失败，不会发出错的包
+
+</Step>
+</Steps>
+
+zip 的下载地址就是登记时要用的地址，形如 `https://github.com/yourname/yourname.hello/releases/download/v1.0.0/yourname.hello-1.0.0.zip`
+
+## 登记
+
+<Steps>
+<Step>
+
+### fork 并运行登记脚本
+
+fork [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins)，从 `master` 拉一个分支，用 zip 地址运行：
+
+```bash
+node scripts/register.mjs https://github.com/yourname/yourname.hello/releases/download/v1.0.0/yourname.hello-1.0.0.zip \
+  --license MIT --category blueprint
+```
+
+脚本会下载 zip，把其中的 `manifest.json`（以及声明了的图标）原样复制到 `plugins/yourname.hello/`，写出 `plugin.json`，并重新生成 `index.json`。源码仓库默认取 zip 所在的 GitHub 仓库；不是的话用 `--repository <地址>` 指定
+
+如果你的 `package.json` 里有和模板一样的 `narraleaf` 块，可以改用 `--from-package <你的仓库>/package.json`，许可证、分类、关键词、主页、Studio 版本范围和本地化的商店文案都从那里读取
+
+</Step>
+<Step>
+
+### 补全 plugin.json
+
+`plugin.json` 只放商店需要、而包里没有的信息。名称、简介、发布者、图标、贡献内容和权限都取自清单，不在这里重复：
+
+```json title="plugins/yourname.hello/plugin.json"
+{
+  "$schema": "../../schema/registration.schema.json",
+  "repository": "https://github.com/yourname/yourname.hello",
+  "download": "https://github.com/yourname/yourname.hello/releases/download/v1.0.0/yourname.hello-1.0.0.zip",
+  "license": "MIT",
+  "categories": ["blueprint"],
+  "keywords": ["dialogue"],
+  "studioVersion": ">=2.0.0",
+  "locales": {
+    "zh-CN": { "name": "你好", "description": "一个入门插件" }
+  }
+}
+```
+
+| 字段 | 必填 | 含义 |
+| --- | --- | --- |
+| `repository` | 是 | 源码仓库的 `https` 地址|
+| `download` | 是 | 这个版本的 Release zip 的 `https` 地址|
+| `license` | 是 | SPDX 许可证标识，例如 `MIT`|
+| `categories` | 是 | `blueprint`、`ui`、`assets`、`story`、`workflow`、`integration`、`theme`、`other` 中的一个或多个|
+| `keywords` | | 商店搜索用的关键词|
+| `homepage` | | 插件主页或文档的 `https` 地址|
+| `studioVersion` | | 插件支持的 Studio 版本范围（semver）。Studio 会强制执行：范围之外的构建看不到安装按钮，只看到它需要哪个版本|
+| `locales` | | 按语言标签给出的商店名称和简介|
+
+</Step>
+<Step>
+
+### 本地检查
+
+```bash
+node scripts/validate.mjs yourname.hello          # 离线检查登记和清单
+node scripts/verify-packages.mjs yourname.hello   # 下载 zip 并与登记比对
+node scripts/generate-index.mjs                   # 改过 plugin.json 之后重新生成索引
+```
+
+</Step>
+<Step>
+
+### 提交 PR
+
+提交 `plugins/yourname.hello/` 和 `index.json`，向 `master` 发起 PR，按模板填写。**权限一栏每项都要写一条理由**——插件不在沙箱中运行，批准一项权限就是真正的信任，没有说明理由的申请会被退回
+
+</Step>
+</Steps>
+
+## CI 检查什么
+
+PR 上的 `Registry` 检查必须通过才能合并。它会：
+
+- 校验 `plugin.json`，并用与 Studio 安装时同一套规则校验复制来的 `manifest.json`
+- 确认目录名等于插件 id
+- 下载 zip，确认里面只有一个以 id 命名的文件夹；`plugin.json` 旁边的 `manifest.json` 和图标与包内文件**逐字节一致**；清单声明的每个文件——入口、图标、Agent 指南、附带的二进制文件及其 `sha256`——都在包内
+- 声明了图标时，要求是 `.png`、`.webp`、`.jpg` 或 `.jpeg`，正方形，64–512 像素，不超过 512 KB
+- 如果这个版本已经发布过，zip 必须就是当时发布的那个文件
+- 确认 `index.json` 已经重新生成
+
+更新已登记的插件时，检查结果还会列出与已登记版本相比的权限变化
+
+## 审核看什么
+
+能过 CI 只说明包是完整的。维护者还会看：
+
+- **权限最小化。** 文件系统和外部 API 相关的权限会被重点审查。只申请插件真正用到的能力
+- **注册的内容都已声明。** 传给 `register*` 的每个蓝图节点和控件类型都出现在 `contributes` 中，并以插件 id 为前缀——否则 Studio 加载时就会报错
+- **宿主模块保持外置。** 不要把 `react`、`react-dom` 或 `narraleaf-studio/*` 打包进去，宿主会通过 import map 提供它们。模板的 `build.mjs` 已经处理好了
+- **版本号如实。** 删除或重命名贡献的类型、删除引脚，必须提升主版本号，并在 PR 里说明。规则见 [创建第一个插件](/zh/docs/studio/plugin/create-first-plugin#发布)
+
+## 合并之后
+
+合并到 `master` 后，发布工作流会再下载一次 zip、重复全部检查，然后把它附加到 Plugins 仓库的 `yourname.hello@1.0.0` Release 上，并同步到 GitCode 镜像。索引只指向这些副本，所以：
+
+- 商店的下载不依赖你的仓库。之后删掉或改动自己的 Release，不会影响已经上架的版本
+- **已发布的版本不能再改。** 同一个版本号下换一个不同的 zip，CI 会拒绝——请提升版本号重新发版
+- 无论用户选的是 GitHub 还是 GitCode，下载到的都是同一个文件
+
+Studio 下次刷新商店时就能看到新插件；已经安装旧版本的用户会在已安装列表里看到 **有可用更新**
+
+## 发布新版本
+
+在你的仓库里推送新的版本标签，等 Release 出来后，在 Plugins 的 fork 里用新的 zip 地址再运行一次登记脚本：
+
+```bash
+node scripts/register.mjs https://github.com/yourname/yourname.hello/releases/download/v1.1.0/yourname.hello-1.1.0.zip
+```
+
+`plugin.json` 的其余字段会原样保留，只更新 `download` 和复制来的清单与图标。照上面的方式检查、提交并发起 PR。审核会重点看这一版新增了什么，尤其是新增的权限
+
+## 官方插件
+
+id 以 `narraleaf.` 开头的官方插件在 [NarraLeaf/Official-Plugins](https://github.com/NarraLeaf/Official-Plugins) 中开发和审核。它们走的是同一套登记：发版工作流会自动到 Plugins 开登记 PR，并在 `Registry` 检查通过后自动合并。CI 对它们的比对与对社区插件完全相同

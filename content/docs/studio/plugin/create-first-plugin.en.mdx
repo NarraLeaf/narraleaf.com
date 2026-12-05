@@ -5,6 +5,11 @@ description: From an empty folder to an installed plugin — manifest, entries, 
 
 This walks through building a real plugin end to end: a blueprint node that runs in shipped games, an editor panel, localized strings, and a Studio language pack. Start from the official template so the build and types are already wired.
 
+<Figure
+    src="/static/img/docs/studio/en/plugins-folder.webp"
+    alt="The launcher's Plugins page: the folder button at the top right installs a plugin you are developing from a local folder"
+/>
+
 ## Prerequisites
 
 - Node.js 20 or newer and a package manager (this guide uses Yarn).
@@ -20,12 +25,13 @@ The template repo has the manifest, tsconfig, build script, and a working node a
 
 ### Copy the template
 
-Copy the `template/` directory from the [Plugins repo](https://github.com/NarraLeaf/Plugins) into a new folder and install its dev dependencies.
+Copy the [`template/`](https://github.com/NarraLeaf/Plugins/tree/master/template) directory from the [Plugins repo](https://github.com/NarraLeaf/Plugins) into a new folder and install its dev dependencies. The directory is a complete repository on its own, with a packaging script and a release workflow, so it can become your plugin's repository when you want a store listing.
 
 ```bash
 cp -r Plugins/template my-plugin
 cd my-plugin
-yarn install
+git init
+corepack enable && yarn install
 ```
 
 </Step>
@@ -54,7 +60,7 @@ Open `manifest.json` and `package.json` and replace the id, name, and publisher 
 
 ## The manifest
 
-`manifest.json` is the only file Studio reads without executing code. Every field:
+`manifest.json` is the only file Studio reads without executing code. The fields:
 
 | Field | Required | Notes |
 | --- | --- | --- |
@@ -227,6 +233,7 @@ export default definePlugin({
         const unregister = app.services.ui.panels.register({
             id: `${PLUGIN_ID}.panel`,
             title: "Hello",
+            icon: <span aria-hidden>H</span>,
             position: PanelPosition.Left,
             component: () => (
                 <ui.Panel.Root>
@@ -267,6 +274,7 @@ export default definePlugin({
         app.services.ui.panels.register({
             id: `${PLUGIN_ID}.panel`,
             title: i18n.t("panel.title"),
+            icon: <span aria-hidden>H</span>,
             position: PanelPosition.Left,
             component: () => <PanelBody t={i18n.t} />,
         });
@@ -277,7 +285,7 @@ export default definePlugin({
 });
 ```
 
-`i18n.t(key)` resolves against the active editor locale's table, then `fallbackLocale`, then returns the key. `i18n.locale`, `formatNumber`, `formatDate`, and `formatList` are also available, all bound to the editor's current language. This is the editor's UI language — it is unrelated to a game's player-facing localization, which the runtime entry does not receive.
+`i18n.t(key)` resolves against the active editor locale's table, then `fallbackLocale`, then returns the key. `i18n.locale`, `formatNumber`, `formatDate`, and `formatList` are also available, all bound to the editor's current language. This is the editor's UI language. The game's player-facing language is separate: the runtime entry reads it, and the project's text, through `app.game.locale` when the manifest declares the `locale` capability.
 
 ## Ship a Studio language pack
 
@@ -287,7 +295,7 @@ A plugin can also translate **Studio itself** — add a new language, or fill ga
 {
   "contributes": {
     "locales": [
-      { "code": "ja", "nativeName": "日本語", "intl": "ja-JP", "messages": "locales/ja.json" },
+      { "code": "fr", "nativeName": "Français", "intl": "fr-FR", "messages": "locales/fr.json" },
       { "code": "zh", "messages": "locales/zh-extra.json" }
     ]
   }
@@ -298,18 +306,18 @@ The catalog is a flat map of Studio's own translation keys to strings:
 
 ```json
 {
-  "settings.categories.general.label": "一般",
-  "workspace.menu.file": "ファイル"
+  "settings.categories.general.label": "Général",
+  "workspace.menu.file": "Fichier"
 }
 ```
 
-A new locale (`ja`) appears in Settings → Language and applies across the whole editor. Extending a built-in locale (`zh`) fills any key Studio leaves untranslated. The rules:
+A locale Studio does not ship (`fr`) appears in Settings → Language and applies across the whole editor. Extending a built-in locale (`zh`) fills any key Studio leaves untranslated. The rules:
 
 - Adding a **new locale** or **filling a gap** in a built-in locale is free.
 - You **cannot override** a key Studio already translates for a built-in locale — the built-in wins and Studio logs a warning. Language packs fill gaps; they do not fork shipped translations.
 - Set `nativeName` for a new locale (it is the endonym shown in the picker). `intl` is the BCP-47 tag used for date/number formatting; it defaults to `code`.
 
-Language packs need no `studio` entry code — a manifest with only `contributes.locales` is a valid plugin. They require a Studio build that understands `contributes.locales`; older builds reject the manifest.
+A language pack is still a plugin: every manifest must declare at least one of `entries.studio` or `entries.runtime`, so a pack needs a tiny entry whose `setup` may do nothing. A manifest with only `contributes.locales` is refused at install. The pack requires a Studio build that understands `contributes.locales`; older builds reject the manifest.
 
 ## Build
 
@@ -343,7 +351,15 @@ yarn typecheck
 
 ## Package
 
-An installable plugin is the `dist/` folder — `manifest.json`, the built entry files, and any locale JSON. Zip that folder (or its contents) for a release. To try it locally, point Studio at the built `dist/` directory: see [Install a plugin](/docs/studio/plugin/install-plugin).
+An installable plugin is the `dist/` folder — `manifest.json`, the built entry files, and any locale JSON. To try it locally, point Studio at the built `dist/` directory: see [Install a plugin](/docs/studio/plugin/install-plugin).
+
+To hand it to someone else, build the zip with the template's packaging script:
+
+```bash
+yarn build && node scripts/package.mjs
+```
+
+It checks that every entry, icon and agent guide the manifest declares is in `dist/`, then writes `.out/<id>-<version>.zip`. The zip holds one folder named after the plugin id, which is also the shape the store requires.
 
 <Callout type="info">
 If your plugin ships a [sidecar](/docs/studio/plugin/runtime/sidecar), the zip will **not** preserve the executable bit — no plugin packaging path does. The game host repairs it before spawning, so this is not something you need to work around; just do not be alarmed by the mode on disk on macOS or Linux. Every shipped binary still needs its `sha256` in the manifest, verified at install and again at pack time.
@@ -364,7 +380,7 @@ If your plugin ships a [sidecar](/docs/studio/plugin/runtime/sidecar), the zip w
 
 A zip and a download link are enough — Studio installs from any folder, and nothing about a plugin depends on where it came from.
 
-To list it in Studio's built-in store instead, submit it to the [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) registry. That repository holds plugins the NarraLeaf team reviews and vouches for, so open an issue describing what the plugin does and which permissions it needs before writing the pull request. Its `CONTRIBUTING.md` has the workflow: the directory name must equal your manifest `id`, and a local validator run plus a regenerated `index.json` go in the same commit.
+To list it in Studio's built-in store, release it from your own repository by pushing a `v<version>` tag, then open one registration pull request on [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) — no issue first. The whole flow is in [Publish to the store](/docs/studio/plugin/publish-plugin).
 
 Whichever route you take, version by what you changed for the projects using it:
 

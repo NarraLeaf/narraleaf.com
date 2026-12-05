@@ -69,7 +69,7 @@ export function PauseButton() {
 
 ## ゲームを続ける
 
-`continueGame()` は、存在する場合に最新の通常セーブを読み込みます。
+`continueGame()` は最新の通常セーブを選び、その読み込みを開始します。読み込みは待たないため、セーブが選ばれた時点で Promise は `true` に解決され、ゲーム状態はまだ復元されていません。通常セーブがなければ `null` に解決されます。
 
 ```tsx
 const continued = await app.continueGame();

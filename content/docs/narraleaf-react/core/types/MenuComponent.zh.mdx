@@ -1,15 +1,26 @@
 ---
 title: "MenuComponent"
-description: "`game.configure({ menu })` 的插槽类型，即自定义菜单界面组件需要满足的契约"
+description: "`game.configure({ menu })` 的插槽类型：组件只收到要绘制的选项下标"
 ---
 ```typescript
-interface MenuElementProps {
-    prompt: Sentence;
-    choices: Choice[];
-    afterChoose: (choice: Choice) => void;
-    state: GameState;
+interface IUserMenuProps {
+    items: number[];
 }
-type MenuComponent = Components<MenuElementProps>;
+type MenuComponent = Components<IUserMenuProps>;
+```
+
+自定义菜单组件只收到要绘制的选项下标。请用 `GameMenu` 与 `Item` 渲染每个下标；它们会从外层菜单上下文读取提示语、选项和选择回调。默认菜单也是同一做法：
+
+```tsx
+import { GameMenu, Item } from "narraleaf-react";
+
+function MyMenu({ items }: { items: number[] }) {
+    return (
+        <GameMenu>
+            {items.map((index) => <Item key={index} />)}
+        </GameMenu>
+    );
+}
 ```
 
 关于 Components，参见 [Components](/zh/docs/narraleaf-react/core/types/Components)

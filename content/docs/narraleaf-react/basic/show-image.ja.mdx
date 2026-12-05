@@ -117,7 +117,7 @@ const image = new Image({
             ["trousers", "skirt", "shorts"], // グループ3
         ],
         defaults: ["happy", "shirt", "trousers"], // デフォルトの見た目
-        resolve: (emotion, top, bottom) => `https://your/image/src/${emotion}_${top}_${bottom}.png`,
+        resolve: (emotion: string, top: string, bottom: string) => `https://your/image/src/${emotion}_${top}_${bottom}.png`,
     } as const,
 });
 // デフォルトの画像は `https://your/image/src/happy_shirt_trousers.png` になります
@@ -169,7 +169,7 @@ scene1.preloadImage("tears.png");
 [Transform](/ja/docs/narraleaf-react/core/animation/transform) を使って画像をアニメーションさせることができます。
 
 ```ts
-import { Transform } from "narraleaf-react";
+import { Transform, CommonPositionType } from "narraleaf-react";
 ```
 
 ```typescript
@@ -177,7 +177,7 @@ import { Transform } from "narraleaf-react";
 scene1.action([
     character1Happy.transform(
         Transform.create()
-            .position("right")
+            .position(CommonPositionType.Right)
             .commit({ duration: 120, ease: "easeOut" })
     ),
 ]);

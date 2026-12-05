@@ -24,7 +24,58 @@ The kind is chosen when the character is created. The kinds share no data, and s
 
 A preset character is a flat list of named poses, each backed by one image asset. The story addresses a pose by its name.
 
+A pose can also be a **PNG frame sequence**: several PNG files played in order at a fixed frame rate. The frame-sequence card beside the pose list adds the files, sets the playback speed and loop count, and previews the result. The story still sees one pose.
+
 A layered character stacks image layers on a shared canvas. Layers are grouped on axes, and a pose selects one option per axis, so a single pose can change several layers together.
+
+## Adding poses in bulk
+
+The **Poses** heading of a preset character has two buttons to the left of **+**:
+
+- **Add poses from images**: tick several images in the library, and each becomes a pose. The picker's import button brings images from disk into the library first.
+- **Add poses from a folder**: choose the library folder the sprites are kept in, at the top of the dialog. Studio lists the images in it, subfolders included, whose names start with one of the character's prefixes. **All images** searches the whole image library instead. A folder named after the character is chosen to begin with, and the last choice is remembered per character. The prefix is the character's name by default, so Miki finds `Miki_Seifuku_Frown.png` and `miki-casual smile.png` but not `Mikiko_Wave.png`.
+
+Both open a list first, one row per image with the pose name it will get. The images have to be in the library already; nothing is imported from disk here. A row can be unticked or given another name, and nothing is written until **Add** is pressed.
+
+### Automatic naming
+
+A pose name comes from the image's name: the extension and the matching prefix are taken off, the rest is cut at the separators, and the pieces are joined with the joiner.
+
+| File | Prefixes | Pose name |
+| --- | --- | --- |
+| `Miki_Seifuku_Frown.png` | `Miki` | Seifuku Frown |
+| `miki-casual smile.png` | `Miki` | casual smile |
+| `Miki_Casual_Smile.png` | `Miki`, `Miki_Casual` | Smile |
+
+The rule is edited above the list and remembered per character:
+
+- **Prefixes**: as many as needed. A match ignores case and must be followed by a separator or the end of the name; where several prefixes match, the longest wins.
+- **Separators**: the characters a name is cut at, `_` and `-` by default. Whitespace always cuts.
+- **Join with**: space (the default), underscore, hyphen, or nothing.
+
+A name already taken by a pose, or by an earlier row, gets a number: `Smile 2`. A pose name with a space in it is quoted with single quotes in a story row: `/char Miki 'Seifuku Frown'`.
+
+### Images already added, and undo
+
+- An image a pose of this character already shows says **Added** and starts unticked. Running it again after adding a few sprites to the folder offers only the new ones.
+- All the poses an addition made go in one step of undo. Studio then frames the dialog avatars on its own, which is a step of its own and is undone first.
+
+## Names, aliases, and avatars
+
+A character has one canonical name and any number of **aliases**. Story rows may name either, so an alias can carry a short form, a translated name, or a nickname the cast uses. Renaming the canonical name does not break rows that use an alias.
+
+The dialogue avatar is separate from the stage sprite. It can use its own image, or a portrait cropped from one of the character's poses. **Auto-frame avatar** places the crop around the detected head; the crop can then be moved and sized by hand. **Auto-frame all dialog avatars** in the character list does the same for every character. Adding or replacing art in the character editor frames the avatars whose pictures changed; a crop adjusted by hand and a separately set avatar image are kept. The story outline also draws this avatar beside a scene's cast.
+
+## Entrance defaults
+
+Entrance defaults set how large a character's sprite is drawn and where it stands when the character enters. Zoom, position and the other channels an entrance row does not state fall back to them; a channel the row states overrides only that channel.
+
+Adding or replacing art in the character editor sets the entrance defaults:
+
+- When another character's sprite has the same pixel size, that character's zoom and baseline are shared, so the difference in their heights is kept.
+- Otherwise the sprite is framed on the figure inside the picture, with head detection telling a full-length figure from a bust: the top of the head sits a small margin under the top of the stage; a full-length figure with transparent space under it shows its top 80% or so; a figure that reaches the picture's bottom edge (cropped by the artist) has that edge on the stage's bottom edge; a bust stands whole on the bottom edge.
+
+Only values Studio calculated are replaced; entrance defaults adjusted by hand are kept. The preview places and scales the sprite by dragging, and a block marks where the dialogue box sits. **Apply standard framing** frames the current art again; **Match "name"** in the menu shares the defaults of a character whose sprite is the same size.
 
 ## Runtime-drawn characters
 
@@ -34,6 +85,6 @@ Runtimes are not bundled with Studio. See [Model Runtimes](/docs/studio/model-ru
 
 ## Groups and deletion
 
-Groups are for organizing the panel and do not affect the game. A character can be moved between groups or left ungrouped.
+Groups organize the Characters panel and the speaker picker. A character can be moved between groups or left ungrouped. The speaker picker can show groups as submenus and remembers which groups are folded.
 
 Deleting a character is recorded in the workspace history and can be undone. Until it is restored, story lines that name that character stop resolving.

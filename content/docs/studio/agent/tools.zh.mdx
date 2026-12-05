@@ -3,9 +3,14 @@ title: 工具
 description: Studio MCP 服务器提供的全部工具，按作用对象分组
 ---
 
-Studio 的 MCP 服务器自带 77 个工具，列于下文，插件还可以添加更多，见[插件工具](#plugin-tools)。工具说明使用英文，因为它们是写给 Agent 阅读的，每条说明都写明了何时使用该工具。“Studio 中显示为”一列是 Studio 在 **Agent 日志**和状态栏中对该调用的称呼
+Studio 的 MCP 服务器自带一组工具，列于下文，插件还可以添加更多，见[插件工具](#plugin-tools)。工具说明使用英文，因为它们是写给 Agent 阅读的，每条说明都写明了何时使用该工具。“Studio 中显示为”一列是 Studio 在 **Agent 日志**和状态栏中对该调用的称呼
 
-**修改项目**为“是”的工具在 **允许 Agent 修改项目** 关闭时会被拒绝；作用于已打开项目的，在 Agent 暂停、项目冻结以及 Team 实时会话期间也会被拒绝。其余工具只读取，试玩也属于其中，因此 Agent 无需修改权限即可检查游戏
+<Figure
+    src="/static/img/docs/studio/zh/agent-log.webp"
+    alt="底部停靠区的 Agent 日志面板，每次工具调用会在这里占一行；尚无调用时显示空状态"
+/>
+
+**修改项目**为“是”的工具在 **允许 Agent 修改项目** 关闭时会被拒绝；作用于已打开项目的，在 Agent 暂停、项目冻结、Team 项目中角色为只读的实时会话期间，以及 Team 项目的文档由服务器持有时也会被拒绝。其余工具只读取，试玩也属于其中，因此 Agent 无需修改权限即可检查游戏
 
 所有作用于项目的工具都接受可选参数 `project`，即项目目录的绝对路径，仅在同时打开多个项目时需要
 
@@ -46,12 +51,15 @@ Studio 的 MCP 服务器自带 77 个工具，列于下文，插件还可以添�
 | `character_layered_set` | 设置分层立绘角色 | 是 | 新建分层立绘角色，或替换已有角色的外观：各个轴及其标签，以及自下而上的图层 |
 | `character_layers_import` | 从文件构建分层立绘 | 是 | 用命名为 `<prefix>_<layer>` 和 `<prefix>_<layer>_<tag>` 的图片资产或一个 PSD 构建分层立绘角色 |
 | `character_preview` | 预览角色外观 | 否 | 返回角色某一外观的图片，合成方式与 Studio 编辑器相同 |
+| `character_avatars_autoframe` | 自动取景对白头像 | 是 | 按头部检测模型找到的头部，为每个姿态或外观的对白头像取景，替代按剪影猜测；传入 `overwrite` 可替换已有取景 |
 | `character_delete` | 删除角色 | 是 | 删除角色，例如清理骨架模板的示例角色 |
 | `variables_list` | 列出变量 | 否 | 列出项目的全局变量（随存档保存，或跨存档持久保存） |
 | `variable_upsert` | 新建或更新变量 | 是 | 声明全局变量，或按 `id`（重命名的方式，行与节点保存的是 id，会随之更新）或完全相同的 `name` 更新已有变量 |
 | `variable_delete` | 删除变量 | 是 | 删除全局变量，例如清理骨架模板的示例变量 |
 
 每次角色编辑记为一步撤销。把其他类型的角色改为分层立绘，或把分层立绘改回姿态，会丢弃角色现有的外观，因此 `character_upsert`、`character_layered_set` 和 `character_layers_import` 在调用未传入 `confirmSwitch: true` 时会拒绝，拒绝消息中列出选用了这些外观的故事行。Live2D 和 Spine 角色只能读取，需在 Studio 的角色编辑器中设置
+
+角色首次获得立绘且没有 `entranceTransform` 时，`character_upsert` 和分层立绘工具会沿用立绘尺寸相同的角色的登场默认值，没有这样的角色时按测量到的人物取景，规则与角色面板相同。已有登场默认值的角色在更换立绘后保留原值并给出警告。传入 `entranceTransform: "framed"` 按角色自身的人物重新取景，`"standing"` 让整张图片站在舞台底边上
 
 对白头像是对话框和对话记录中台词旁显示的面部图像。`character_upsert` 接受 `defaultAvatar`，在没有更具体的头像时显示，以及 `avatars`：每个姿态一张图片，分层立绘角色则按 `avatarAxes` 所列各轴的标签组合各一张，例如无论服装如何，每种表情一张。两者都未设置时，作者打开角色面板时 Studio 会从立绘中裁出头像。Live2D 或 Spine 角色只有默认头像
 
@@ -148,6 +156,8 @@ Studio 的 MCP 服务器自带 77 个工具，列于下文，插件还可以添�
 | `playtest_key` | 在试玩中按键 | 否 | 像玩家的键盘那样按下一个键，绑定到该键的输入动作和焦点导航都会响应；也可以发送右键和鼠标滚轮 |
 | `playtest_variables` | 读取游戏变量 | 否 | 运行中的开发模式游戏此刻持有的存档变量与持久变量，即故事、界面或页面到目前为止写入的值；`variables_list` 只给出声明和默认值。场景变量不在其中。`playtest_click` 和 `playtest_key` 也会报告一次操作改动了哪些变量 |
 | `playtest_stop` | 停止试玩 | 否 | 关闭开发模式中的游戏 |
+| `editor_lock` | 将编辑器设为只读 | 否 | 在 Agent 工作期间把 `story` 或 `interface` 编辑器设为作者只读。Agent 自己的工具不受影响。作者可以切回读写，连续五分钟没有 Agent 调用后也会失效 |
+| `editor_unlock` | 解除编辑器只读 | 否 | 解除 `editor_lock` 设置的锁。不指定编辑器时解除该 Agent 持有的全部锁 |
 | `console_read` | 读取控制台 | 否 | Studio 控制台最近的几行（构建、故事、蓝图、运行时频道） |
 | `build` | 构建游戏 | 是 | 构建项目的可运行包，与 Studio 构建窗口使用同一流程 |
 

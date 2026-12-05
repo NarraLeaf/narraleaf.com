@@ -5,6 +5,11 @@ description: リテラル、型変換、型判定、そしてグラフを組み�
 
 Data は、ブループリントが計算に使う値を保持するカテゴリです。定数が必要なとき、値が想定と違う型で届いたとき、あるいは文字列・配列・JSON ドキュメントを分解する必要があるときに使います。ここにあるノードのほとんどは実行ピンを持ちません——Data ノードは、その出力に配線された側から読み取られます。`Memo`だけが例外であり、それについてはこのページの末尾で説明します。
 
+<Figure
+    src="/static/img/docs/studio/en/node-data.webp"
+    alt="ノード作成ポップアップの Data カテゴリ"
+/>
+
 ## 値の型 [#value-types]
 
 以下のピンには次の型が現れます。カード、型の選択、変数、メッセージにはインターフェース上の名前が表示されます。括弧内は型 ID で、ドキュメントのピン表、コマンドラインツール、プロジェクトのファイルではこちらで書かれます。
@@ -1073,7 +1078,7 @@ Data は、ブループリントが計算に使う値を保持するカテゴリ
 | 構造体 | フィールド | 返すノード |
 | --- | --- | --- |
 | **Ending**（エンディング） | `endingId`、`name`、`sceneId`、`sceneName`、`isReached` | [`Get Endings`](/ja/docs/studio/blueprint/nodes/game#get-endings) |
-| **History entry**（履歴の項目） | `id`、`type`、`text`、`character`、`avatar`、`voice`、`voiceId`、`selected`、`isPending` | [`Get History`](/ja/docs/studio/blueprint/nodes/game#get-history)、[`Get Future History`](/ja/docs/studio/blueprint/nodes/game#get-future-history) |
+| **History entry**（履歴の項目） | `id`、`type`、`text`、`character`、`avatar`、`voice`、`voiceId`、`hasVoice`、`selected`、`isPending` | [`Get History`](/ja/docs/studio/blueprint/nodes/game#get-history)、[`Get Future History`](/ja/docs/studio/blueprint/nodes/game#get-future-history) |
 | **Save entry**（セーブの項目） | `id`、`slot`、`timestamp`、`createdAt`、`preview`、`line`、`speaker`、`metadata` | [`List Auto Saves`](/ja/docs/studio/blueprint/nodes/game#list-auto-saves) |
 | **Notification**（通知） | `id`、`message` | [`Get Notifications`](/ja/docs/studio/blueprint/nodes/game#get-notifications) |
 | **Language**（言語） | `code`、`displayName`、`isSource` | [`Get Available Languages`](/ja/docs/studio/blueprint/nodes/localization#get-available-languages) |

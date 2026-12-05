@@ -1,8 +1,18 @@
 ---
 title: "IPosition"
-description: 要素が受け取れる 3 種類の位置表現。CommonPosition の名前付きプリセット、Align の割合指定、Coord2D の絶対座標
+description: 要素が位置として受け取るインターフェースと、それを実装する 3 つのクラス。
 ---
-IPosition には CommonPosition、Align、Coord2D の 3 種類があります。
+`IPosition` は要素が位置として受け取るインターフェースで、メンバーは 1 つだけです。
+
+```ts
+interface IPosition {
+    toCSS(): D2Position;
+}
+```
+
+`CommonPosition`、`Align`、`Coord2D` はこれを実装するクラスです。`toCSS()` を持ち `D2Position` を返すオブジェクトなら、どれでも位置として使えます。
+
+
 
 ## CommonPosition
 

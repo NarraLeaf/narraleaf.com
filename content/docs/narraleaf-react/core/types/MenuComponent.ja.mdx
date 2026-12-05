@@ -1,15 +1,26 @@
 ---
 title: "MenuComponent"
-description: "`game.configure({ menu })` のスロット型で、カスタムメニュー画面が満たすべきコンポーネント契約"
+description: "`game.configure({ menu })` のスロット型。コンポーネントは描画する選択肢の添字だけを受け取ります。"
 ---
 ```typescript
-interface MenuElementProps {
-    prompt: Sentence;
-    choices: Choice[];
-    afterChoose: (choice: Choice) => void;
-    state: GameState;
+interface IUserMenuProps {
+    items: number[];
 }
-type MenuComponent = Components<MenuElementProps>;
+type MenuComponent = Components<IUserMenuProps>;
 ```
 
-Components については、[Components](/ja/docs/narraleaf-react/core/types/Components) を参照してください
+カスタムメニューが受け取るのは、描画する項目の添字だけです。各添字は `GameMenu` と `Item` で描画してください。これらは外側のメニューコンテキストからプロンプト、選択肢、選択コールバックを読み取ります。既定のメニューも同じ構成です。
+
+```tsx
+import { GameMenu, Item } from "narraleaf-react";
+
+function MyMenu({ items }: { items: number[] }) {
+    return (
+        <GameMenu>
+            {items.map((index) => <Item key={index} />)}
+        </GameMenu>
+    );
+}
+```
+
+Components については、[Components](/ja/docs/narraleaf-react/core/types/Components) を参照してください。

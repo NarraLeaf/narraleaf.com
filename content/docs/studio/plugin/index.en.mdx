@@ -3,14 +3,19 @@ title: Plugin
 description: Extend NarraLeaf Studio and the games it builds with installable plugins.
 ---
 
-A plugin is a folder with a `manifest.json` and one or two prebundled entry files. It can add editor panels, actions, keybindings, blueprint nodes, widgets, and language packs to Studio, and ship game-side code that runs inside the games you build.
+A plugin is a folder with a `manifest.json` and one or two prebundled entry files. It can add editor panels, actions, keybindings, blueprint nodes, widgets, inline text effects, tests, and language packs to Studio, and ship game-side code that runs inside the games you build.
+
+<Figure
+    src="/static/img/docs/studio/en/plugins.webp"
+    alt="The launcher's Plugins page: the installed plugins, with buttons at the top right to install from a folder or refresh"
+/>
 
 Plugins have two entry targets, and a plugin declares one or both:
 
 | Target | Runs in | API | Use it for |
 | --- | --- | --- | --- |
-| `studio` | The editor (workspace window) | `narraleaf-studio/plugin` | Panels, actions, keybindings, blueprint node editor metadata, widgets, language packs |
-| `runtime` | The game (Dev Mode, Preview, Production) | `narraleaf-studio/runtime` | Blueprint node execution, widget rendering, game-side logic |
+| `studio` | The editor (workspace window) | `narraleaf-studio/plugin` | Panels, actions, keybindings, blueprint node editor metadata, widgets, inline text effect entries, language packs |
+| `runtime` | The game (Dev Mode, Preview, Production) | `narraleaf-studio/runtime` | Blueprint node execution, widget rendering, inline text effect drawing, game-side logic |
 
 A blueprint node needs **both** targets to work in a shipped game: the `studio` entry registers its editor metadata and the `runtime` entry registers the code that runs when the game plays it. You write the definition once in a shared module and register it from each entry — see [Make a plugin](/docs/studio/plugin/create-first-plugin).
 
@@ -24,6 +29,7 @@ A blueprint node needs **both** targets to work in a shipped game: the `studio` 
   <Card title="Build dependencies" href="/docs/studio/plugin/build-dependencies" description="External binaries Studio downloads, verifies, and caches at build time." />
   <Card title="Install a plugin" href="/docs/studio/plugin/install-plugin" description="Install from the store or a folder, approve permissions, and keep plugins updated." />
   <Card title="Project dependencies" href="/docs/studio/plugin/project-dependencies" description="What a project records about the plugins it uses, and which ones ship inside a built game." />
+  <Card title="Publish to the store" href="/docs/studio/plugin/publish-plugin" description="Release from your own repository, then open one registration pull request to list the plugin in Studio's store." />
 </Cards>
 
 ## Capabilities are declared, not discovered
@@ -38,7 +44,7 @@ Anything a plugin's game-side code can reach beyond registering nodes and widget
 yarn add -D narraleaf-studio
 ```
 
-The package's version is the Studio release it declares: `narraleaf-studio@1.3.0` is the API of Studio 1.3.0.
+The package's version is the Studio release it declares: `narraleaf-studio@2.0.0` is the API of Studio 2.0.0.
 
 <Callout type="warn">
 Plugins are not sandboxed. An installed plugin runs with the same access as Studio itself, and its game-side code runs on players' machines. Install plugins you trust. Studio shows a permission prompt on install for anything a plugin declares beyond the default surface.

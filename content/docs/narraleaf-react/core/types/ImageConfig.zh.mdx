@@ -1,64 +1,9 @@
 ---
 title: "ImageConfig"
-description: Image 实例的配置，涵盖来源、穿戴物、名称与初始化行为
+description: 内部类型。公开的图像配置是 `IImageUserConfig`
 ---
-```typescript
-type ImageConfig = {
-    src: string | StaticImageData;
-    wearables: Image[];
-    isWearable?: boolean;
-    name?: string;
-    /**
-     * If set to false, the image won't be initialized unless you call `init` method
-     */
-    autoInit: boolean;
-} & CommonDisplayable;
-```
+<Callout type="info">
+    内部类型
+</Callout>
 
-图像的配置
-
-关于 CommonDisplayable，参见 [CommonDisplayableConfig](/zh/docs/narraleaf-react/core/types/CommonDisplayableConfig)
-
-## 公共属性
-
-### src
-
-图像的来源，可以是 URL 或 StaticImageData
-
-### wearables
-
-图像的穿戴物。穿戴物是可以被角色穿戴的图像
-
-等同于 `image.addWearable`
-
-```typescript
-// method 1
-const child = new Image({
-    isWearable: true,
-    /* ... */
-});
-const parent = new Image({
-    src: "parent/image/src",
-    wearables: [child]
-});
-
-// method 2
-const child = new Image(/* ... */);
-const parent = new Image(/* ... */).addWearable(child);
-
-// method 3
-const parent = new Image(/* ... */);
-const child = new Image(/* ... */).bindWearable(parent);
-```
-
-### isWearable
-
-图像是否为穿戴物，默认为 `false`
-
-如果使用 `parent.addWearable(child)` 或 `child.bindWearable(parent)`，会自动将 `isWearable` 设为 `true`
-
-> **注意：** 未将 `isWearable` 设为 `true` 且没有父图像时，无法使用穿戴物
-
-### autoInit
-
-设为 `false` 时，只有调用 `init` 方法后图像才会初始化
+`ImageConfig` 是引擎内部归一化后的形状，并未导出。作者传给 `new Image(...)` 的配置是 [IImageUserConfig](/zh/docs/narraleaf-react/core/types/IImageUserConfig)

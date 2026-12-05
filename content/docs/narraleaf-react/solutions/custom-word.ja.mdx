@@ -16,7 +16,8 @@ description: Word.custom で行内の単語を独自コンポーネントとし�
 コンポーネントには、組版済みのテキストが `children` として渡されます。そのまま描画してください。ルビ、縦書き、縦中横はすでにその中に含まれています。
 
 ```tsx
-import { WordRenderProps } from "narraleaf-react";
+import { useState } from "react";
+import type { WordRenderProps } from "narraleaf-react";
 
 type GlossaryData = { entry: string };
 
@@ -59,7 +60,9 @@ character.say([
 単語を計測し、`measure` が返す座標にポップアップを配置します。
 
 ```tsx
-import { useDialogOverlay, WordRenderProps } from "narraleaf-react";
+import { useRef, useState } from "react";
+import { useDialogOverlay } from "narraleaf-react";
+import type { WordRenderProps } from "narraleaf-react";
 
 function GlossaryTerm({children, revealed, data}: WordRenderProps<GlossaryData>) {
     const [open, setOpen] = useState(false);

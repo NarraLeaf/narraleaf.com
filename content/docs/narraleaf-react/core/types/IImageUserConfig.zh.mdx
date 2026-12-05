@@ -7,7 +7,7 @@ interface IImageUserConfig<
     Tag extends TagGroupDefinition | null = TagGroupDefinition | null,
     Layers extends LayerGroupDefinition = LayerGroupDefinition,
 >
-    extends CommonDisplayableConfig {
+    extends TransformDefinitions.ImageTransformProps {
     /**
      * The name of the image, only for debugging purposes
      */
@@ -49,3 +49,5 @@ type ImageSrcType<T extends TagGroupDefinition | null = TagGroupDefinition | nul
 ```
 
 关于 CommonDisplayableConfig，参见 [CommonDisplayableConfig](/zh/docs/narraleaf-react/core/types/CommonDisplayableConfig)
+
+`ImageTransformProps` 是 `CommonDisplayableConfig & VisualEffectTransformProps`，因此也接受 mask、filter、backdrop-filter、clip-path 与 mix-blend-mode 相关属性

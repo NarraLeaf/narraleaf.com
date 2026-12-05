@@ -1,14 +1,16 @@
 ---
 title: "TransformDefinitions.CommonTransformProps"
-description: The duration, easing, delay and sync options common to every transform definition.
+description: The duration, easing, delay and sequence position options common to every transform definition.
 ---
 ```typescript
 type CommonTransformProps = {
     duration: number;
     ease: EasingDefinition;
     delay: number;
+    at: TransformDefinitions.SequenceAtDefinition;
 } & {
-    sync: boolean;
+    /** @deprecated Has no effect: nothing reads it. */
+    sync?: boolean;
 };
 ```
 
@@ -24,6 +26,14 @@ The easing function of the transform. See [EasingDefinition](/docs/narraleaf-rea
 
 The delay of the transform in milliseconds.
 
+## at
+
+Where the step starts in its sequence: a zero-based index, or an offset written as `+n` or `-n` from the current step.
+
+```ts
+type SequenceAtDefinition = number | `+${number}` | `-${number}`;
+```
+
 ## sync
 
-If true, the next step will be executed after the current step is completed.
+Deprecated and has no effect. It is kept in the type for compatibility; nothing reads it.

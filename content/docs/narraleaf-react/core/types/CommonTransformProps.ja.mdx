@@ -1,20 +1,22 @@
 ---
 title: "TransformDefinitions.CommonTransformProps"
-description: "すべてのトランスフォーム定義に共通する、持続時間、イージング、遅延、同期のオプション"
+description: すべてのトランスフォーム定義が共有する、期間・イージング・遅延・シーケンス位置のオプション
 ---
 ```typescript
 type CommonTransformProps = {
     duration: number;
     ease: EasingDefinition;
     delay: number;
+    at: TransformDefinitions.SequenceAtDefinition;
 } & {
-    sync: boolean;
+    /** @deprecated 効果なし: どこからも読まれません */
+    sync?: boolean;
 };
 ```
 
 ## duration
 
-トランスフォームの持続時間で、単位はミリ秒です。
+トランスフォームの期間（ミリ秒）です。
 
 ## ease
 
@@ -22,8 +24,16 @@ type CommonTransformProps = {
 
 ## delay
 
-トランスフォームの遅延時間で、単位はミリ秒です。
+トランスフォームの遅延（ミリ秒）です。
+
+## at
+
+シーケンス内でこのステップが始まる位置です。0 始まりの添字、または現在のステップからの `+n` / `-n` のオフセットで指定します。
+
+```ts
+type SequenceAtDefinition = number | `+${number}` | `-${number}`;
+```
 
 ## sync
 
-`true` の場合、現在のステップが完了してから次のステップが実行されます。
+非推奨で効果はありません。互換性のために型に残されていますが、どこからも読まれません。

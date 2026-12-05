@@ -27,7 +27,7 @@ function myComponent() {
     const [autoForward, setAutoForward] = usePreference("autoForward");
 
     function triggerAutoForward() {
-        setAutoForward(current => !current);
+        setAutoForward(!autoForward);
     }
 
     return (

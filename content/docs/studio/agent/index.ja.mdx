@@ -5,6 +5,11 @@ description: MCP を通じて AI エージェントに Studio で開いている
 
 Studio は、自分のコンピューター上で MCP（Model Context Protocol）のエンドポイントを提供できます。MCP に対応したエージェントは、これを通じて Studio で開いているプロジェクトを編集できます。Claude Code、Claude Desktop、opencode、Codex、Cursor、Gemini CLI などが対応しています。
 
+<Figure
+    src="/static/img/docs/studio/en/agent-connect.webp"
+    alt="Settings の Agent access。接続の許可、プロジェクト変更の許可、フルアクセスの 3 つのスイッチと MCP エンドポイントのアドレス"
+/>
+
 エージェントの変更は、手作業の編集と同じサービスを通ります。反映された時点でキャンバスに表示され、同じ自動保存で保存され、プロジェクトを変更する呼び出しは 1 回ごとに 1 ステップの取り消しになります。エージェントはいつでも一時停止でき、その変更を取り消すことも、並行して編集することもできます。
 
 <Callout type="info">
@@ -23,9 +28,17 @@ Studio は、自分のコンピューター上で MCP（Model Context Protocol�
 | ブループリント | ブループリントの `.bp` テキストでの読み書き、残ったブループリントの削除、ストーリーの行からの実行 |
 | 翻訳とボイス | ストーリーのセリフ、名前、インターフェースのテキスト、名前付きキー、プラグインのテキストをゲームの各言語に翻訳する。翻訳は**機械翻訳**として記録され、作者の確認を待つ。ボイスの言語と収録ファイル名のパターンを設定し、収録音声を名前でまとめて、または 1 つずつセリフにリンクする |
 | プラグイン | プロジェクトで読み込まれたプラグインのツールが提供する操作。組み込みの [Gallery](/ja/docs/studio/blueprint/nodes/built-in-plugins/gallery) プラグインのツールは、CG、回想、音楽、ボイスで鑑賞画面を埋める |
-| チェックとビルド | プロジェクトのチェックと組み込みテストの実行、Dev Mode での 1 行ずつのテストプレイとその中でのクリック・ポインター操作・キー入力、コンソールの読み取り、現在のシステム・Windows・macOS・Linux・Web 向けのビルド |
+| チェックとビルド | プロジェクトのチェックと組み込みテストの実行、Dev Mode での 1 行ずつのテストプレイとその中でのクリック・ポインター操作・キー入力、コンソールの読み取り、現在のシステム・Windows・macOS・Linux・Web・Player パッケージ向けのビルド |
 
 ツールの一覧は[ツール](/ja/docs/studio/agent/tools)にあります。
+
+## Dev Mode と読み取り専用エディター
+
+Agent はプレイテストのために Dev Mode を引き継げます。Agent が開くウィンドウは既定で非表示かつ読み取り専用で、Agent が待機状態になると閉じます。通知の **Take over** で自分がセッションを使い、**Continue** で Agent に返せます。
+
+Agent が Dev Mode を保持している間、作者のデバッグツールは読み取り専用です。引き継ぐと Agent のプレイテストは中断され、返すと Agent が続行できます。
+
+Agent は作業中に Story または Interface エディターを読み取り専用にできます。作者の編集が Agent の読み取りと書き込みの間に入らないようにするためです。エディターには読み書きへ戻すスイッチ付きの通知が表示され、同じ通知から再び読み取り専用にできます。5 分間 Agent の呼び出しがないとロックは期限切れになり、Agent が一時停止されたときにも解除されます。
 
 ## エージェントにできないこと
 
@@ -42,7 +55,7 @@ Studio は、自分のコンピューター上で MCP（Model Context Protocol�
 
 **`narraleaf-make-game` スキル**は、エージェントが従うガイドです。作業の順序、書くテキストの形式、インターフェースのデザインの決まり、避けるべき落とし穴が書かれています。Studio はこれをフォルダーとして書き出せます。スキルを読み込めないエージェントには、サーバーが同じガイドを提供します。
 
-ソースのある Ren'Py のゲームを移植するには、もう 1 つのスキル **`narraleaf-port-renpy`** が必要です。これは **Ren2Leaf** ウィザードとともに [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) で公開されています。Studio が書き出すフォルダーにも 1 部入っていますが、リポジトリのものより古いことがあります。[Ren'Py のゲームを移植する](/ja/docs/studio/agent/make-a-game#renpy)を参照してください。
+ソースのある Ren'Py のゲームを移植するには、もう 1 つのスキル **`narraleaf-port-renpy`** が必要です。これは **Ren2Leaf** ウィザードとともに [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) で公開されており、Studio には同梱されていません。そのリポジトリから入れてください。[Ren'Py のゲームを移植する](/ja/docs/studio/agent/make-a-game#renpy)を参照してください。
 
 ## 次に読むもの
 

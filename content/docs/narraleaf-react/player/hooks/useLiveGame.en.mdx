@@ -13,7 +13,7 @@ function useLiveGame(): LiveGame;
 - For LiveGame, see [LiveGame](/docs/narraleaf-react/core/game/live-game).
 
 A `LiveGame` carries three properties — `game`, `events` and `story` — and everything else it
-offers is a method. The scene the story is in comes from `getLastScene()`, and the player's
+offers is a method. The scene the story is in comes from `getGameState()?.getLastScene()`, and the player's
 preferences belong to the `Game` it is running (`liveGame.game.preference`).
 
 ## Usage
@@ -31,7 +31,7 @@ function myComponent() {
         const gallery = liveGame.story?.getService<Gallery>("gallery");
 
         // The scene the story is in
-        const currentScene = liveGame.getLastScene();
+        const currentScene = liveGame.getGameState()?.getLastScene();
 
         // Player preferences live on the Game, not on the LiveGame
         const cps = liveGame.game.preference.getPreference("cps");
@@ -72,7 +72,7 @@ function GameStatusComponent() {
 
     return (
         <div>
-            <p>Current Scene: {liveGame.getLastScene()?.config.name}</p>
+            <p>Current Scene: {liveGame.getGameState()?.getLastScene()?.config.name}</p>
             <p>Playing: {String(liveGame.isPlaying())}</p>
         </div>
     );

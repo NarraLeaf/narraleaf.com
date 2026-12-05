@@ -8,10 +8,10 @@ description: 順次実行、並行実行、ループ、ラベル、ジャンプ�
 Control.do([
     character1.say("hello"),
 
-    // サウンドの再生と画像のシェイクを同時に行う
+    // サウンドの再生と画像の非表示を同時に行う
     Control.allAsync([
         sound.play(),
-        shake(image1),
+        image1.hide(),
     ]),
 ]);
 ```

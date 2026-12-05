@@ -1,0 +1,185 @@
+---
+title: サーバーをデプロイする
+description: コンテナで NarraLeaf Team 1.1 を動かし、アドレスとポートを決め、コンソールを開き、バックアップする
+---
+
+Team サーバーは 1 台のマシンで動き、所有するすべてを 1 つのディレクトリに保存します。コンテナイメージにはバージョン管理サーバー、ドキュメントカーネル、Web コンソールが含まれます。
+
+## Docker を使う
+
+`compose.yaml` を書きます。`NLTEAM_HOSTNAME` を利用者がアクセスする名前に変更してください。この値は証明書と各トークンの audience に入ります。
+
+```yaml
+services:
+  team:
+    image: ghcr.io/narraleaf/team:1.1.2
+    restart: unless-stopped
+    environment:
+      NLTEAM_HOSTNAME: team.example.com
+    # その名前をこのコンテナに解決します。内側のバージョン管理サーバーは
+    # クライアントがサインインするアドレスに接続するため、これがないと
+    # すべてのリポジトリ呼び出しが失敗します。ホスト名を変えたら一緒に変えてください。
+    extra_hosts:
+      - "team.example.com:127.0.0.1"
+    ports:
+      - "54080:54080"
+      - "41337:41337/tcp"
+      - "41337:41337/udp"
+    volumes:
+      - team:/var/lib/nlteam
+volumes:
+  team:
+```
+
+<Steps>
+
+<Step>
+
+### サーバーを起動する
+
+```sh
+docker compose up -d
+```
+
+イメージは `linux/amd64` です。初回起動時に何もダウンロードしません。
+
+</Step>
+
+<Step>
+
+### 最初のアカウントを作る
+
+パスワードだけを書いたファイルを用意します。10 文字以上必要です。
+
+```sh
+printf '%s' 'a password of your own' > admin-password
+docker compose exec -T team nlteam init ada < admin-password
+rm admin-password
+```
+
+`init` は 1 回だけ動き、最初のアカウントを `admin` グループに入れます。サーバーにアカウントがあると拒否されます。パスワードは標準入力から読むため、プロセス一覧やシェル履歴に残りません。
+
+最初のアカウントはブラウザでも作成できます。サーバーにアカウントがない間は、ログ（`docker compose logs team`）に `/console/setup` のアドレスとセットアップコードが表示されます。
+
+</Step>
+
+<Step>
+
+### アドレスとフィンガープリントを確認する
+
+```sh
+docker compose exec team nlteam status
+```
+
+`sign in` の行がエンドポイントのアドレス、別の行が証明書のフィンガープリントです。フィンガープリントは、これから信頼する接続とは別の経路で送ります。
+
+</Step>
+
+<Step>
+
+### Web コンソールを開く
+
+`https://<サーバー>:54080/console/` を開きます。ブラウザが証明書を信頼している必要があります。Team 自身の認証局を使う場合は、コンソールをブラウザで開く各マシンにその認証局をインストールします。ストレージルートの `tls/ca.crt` で、`nlteam trust` でも表示できます。`nlteam trust --install` がインストールするのはサーバーのマシン自身だけです。ブラウザがすでに信頼する認証局の証明書なら追加作業はありません。
+
+<Figure
+    src="/static/img/docs/team/en/console-setup.webp"
+    alt="新しいサーバーの /console/setup：nlteam up が表示したセットアップコードを入力し、管理者とチーム名を設定する"
+/>
+
+</Step>
+
+</Steps>
+
+作者に渡すアドレスはホストとポートで、`nlteam://team.example.com:54080` と書きます。`status` の `https://` URL はサインインのエンドポイントで、Studio の Add Server ダイアログは `nlteam://` 形式を受け取ります。
+
+## ポート
+
+| ポート | 作者のマシンから到達可能か | 役割 |
+| --- | --- | --- |
+| 54080 | はい | サインイン、Studio セッション、Web コンソール、プロジェクト API |
+| 41337 | はい、TCP と UDP | プロジェクトデータ |
+| 41339 | いいえ | バージョン管理サーバーのヘルスチェック |
+| 41400 | いいえ | サーバーの署名キー |
+
+41337 は TCP と UDP の両方を公開します。QUIC は UDP を使うため、TCP だけでは待ち続けます。ほかのリスナーはループバックに束縛されます。
+
+## Docker を使わない
+
+`nlteam` パッケージはまだ公開されていません。チェックアウトからビルドします。
+
+```sh
+git clone https://github.com/NarraLeaf/NarraLeaf-Team.git
+cd NarraLeaf-Team
+npm install && npm run build && npm link
+nlteam up --root /srv/team --hostname team.example.com
+```
+
+`up` はバージョン管理サーバーを導入し、設定を書き、起動して、中断されるまで動き続けます。残りのコマンドは別のターミナルで実行します。
+
+```sh
+printf '%s' 'a password of your own' | nlteam init ada --root /srv/team
+nlteam status --root /srv/team
+```
+
+Node.js 24 以降が必要で、64 ビット Linux、Windows、Apple Silicon で動作します。
+
+## 既存の証明書を使う
+
+利用する名前の証明書を組織が持っている場合、それをサーバーに渡します。発行者が各マシンですでに信頼されているため、フィンガープリントの照合は不要です。
+
+```yaml
+    environment:
+      NLTEAM_HOSTNAME: team.example.com
+      NLTEAM_TLS_CERT: /etc/nlteam/tls/fullchain.pem
+      NLTEAM_TLS_KEY: /etc/nlteam/tls/privkey.pem
+    volumes:
+      - team:/var/lib/nlteam
+      - ./tls:/etc/nlteam/tls:ro
+```
+
+両方指定するか、どちらも指定しません。秘密鍵にパスフレーズは付けません。更新は再起動です。Team はループバックと、指定証明書が対象としない名前には自身の証明書を返します。
+
+## 更新
+
+`compose.yaml` のイメージタグを変えてから実行します。
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+データベースは起動時に移行され、認証局は保持されるため、再び信頼を求めることはありません。`latest` ではなく固定タグを使ってください。`latest` と `develop` は、再起動していないデプロイの下でも変わることがあります。
+
+<Callout type="warning">
+1.0.5 からサインインのポートは 54080 です。1.0.0 は 41402 でした。1.0.0 から更新するときは、公開ポートを `54080:54080` に変えて作者に新しいアドレスを伝えるか、`NLTEAM_AUTH_TLS_PORT: "41402"` と `41402:41402` で元のポートを使い続けます。
+</Callout>
+
+## バックアップ
+
+`/var/lib/nlteam` または `--root` が指すディレクトリに、アカウント、プロジェクト、ドキュメントログ、署名キー、認証局、リポジトリ保管庫があります。
+
+```sh
+nlteam backup --root /srv/team
+```
+
+`backup` は `<root>/backups/nlteam-backup-YYYYMMDD-HHMMSS.tar.gz`（UTC）を書き出し、サーバー稼働中にも実行できます。コンテナでは `docker compose exec team nlteam backup` と書きます。コンソールのストレージページでもバックアップを取得でき、管理画面の `backup.every_hours`（既定はオフ）で定期バックアップを、`backup.keep`（既定は 7）で保持数を設定します。ルート配下のバックアップは保護対象と同じディスクにあるため、別の場所にもコピーしてください。
+
+復元の前にサーバーを停止します。すでにファイルがあるルートへ復元するには `--force` が必要で、元の内容は削除されず `<root>/before-restore-YYYYMMDD-HHMMSS/` に移されます。アーカイブはそのルート自身のバックアップでも構いません。
+
+```sh
+nlteam restore /srv/team/backups/nlteam-backup-YYYYMMDD-HHMMSS.tar.gz --root /srv/team --force
+```
+
+Docker では、同じボリュームを使う使い捨てコンテナで復元します。イメージのエントリポイントは `nlteam` なので、コマンドは `restore` から始めます。
+
+```sh
+docker compose stop team
+docker compose run --rm team restore /var/lib/nlteam/backups/nlteam-backup-YYYYMMDD-HHMMSS.tar.gz --force
+docker compose start team
+```
+
+復元したサーバーに問題がなければ、`before-restore-…` ディレクトリを削除します。
+
+## 完全なリファレンス
+
+リポジトリの[デプロイドキュメント](https://github.com/NarraLeaf/NarraLeaf-Team/blob/main/docs/operations.md)に、すべてのコマンド、設定、環境変数があります。

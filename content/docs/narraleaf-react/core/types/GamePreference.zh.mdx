@@ -5,6 +5,13 @@ description: 自动前进、跳过、对话速度、文字速度与各类音量�
 ```typescript
 type GamePreference = {
     /**
+     * 新打出的字符淡入所需的时间，单位毫秒。`0` 表示关闭
+     *
+     * 每个字符以淡入状态出现，在打字机继续的同时于这段时间内完全显现。只作用于真正逐字打出的文本；整句瞬间显示、跳过或从存档还原的行不会淡入
+     * @default 0
+     */
+    textRevealDuration: number;
+    /**
      * 如果为 true，当玩家完成当前句子时，游戏将自动前进到下一句
      * @default false
      */
@@ -69,7 +76,7 @@ type GamePreference = {
      * 这用于防止玩家按下跳过键时游戏过快跳过动作。
      *
      * 设置为 0 可在玩家按下跳过键时立即跳过动作。
-     * @default 500
+     * @default 0
      */
     skipDelay: number;
     /**
@@ -82,20 +89,26 @@ type GamePreference = {
 };
 ```
 
+## textRevealDuration
+
+每个新打出的字符淡入所需的时间，单位毫秒
+
+每个字符以淡入状态出现，在打字机继续的同时于这段时间内完全显现，因此一行中最新的几个字符总是处于半透明状态。它只作用于真正逐字打出的文本；整句瞬间显示、跳过或从存档还原的行不会淡入，系统要求减少动态效果时也不会出现。提高 `cps` 会缩短它
+
 ## autoForward
 
 是否自动前进游戏
 
 启用后，当当前句子完成时，游戏将自动前进到下一句
 
-游戏将在前进前等待 [GameConfig.elements.say.autoForwardDelay](/zh/docs/narraleaf-react/core/types/GameConfig) 指定的时间
+游戏将在前进前等待 [GameConfig.autoForwardDelay](/zh/docs/narraleaf-react/core/types/GameConfig) 指定的时间
 
 一行「完成」的判据是：文字打完**并且**该行语音播完。0.24.0 起，有语音的行会先等语音播完再开始计时，
 自动模式因此不会在台词说到一半时翻页；没有语音、或语音已经结束的行，行为与以前完全一致
 
 ## skip
 
-启用后，玩家可以通过按下 [GameConfig.elements.say.nextKey](/zh/docs/narraleaf-react/core/types/GameConfig) 来跳过当前句子
+启用后，玩家可以通过按下 下一句按键（参见 [KeyMap](/zh/docs/narraleaf-react/core/game/key-map)） 来跳过当前句子
 
 ## showDialog
 

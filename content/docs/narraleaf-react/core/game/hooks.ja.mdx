@@ -70,7 +70,7 @@ game.hooks.unhook("init", listener); // フックを取り除く
 <Steps>
 <Step>
 
-このフックは、ゲームが初期化されたとき、かつプレイヤーが描画される前に呼び出されます。
+このフックは Player の `onReady` effect から呼ばれ、プレイヤーが描画された後に実行されます。`onReady` prop が渡されたときだけ動き、渡されなければ決して呼ばれません。
 
 ```typescript
 game.hooks.hook("init", () => {

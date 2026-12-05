@@ -1,9 +1,9 @@
 ---
 title: Project
-description: NarraLeaf Project 生态总览：面向视觉小说创作、应用交付与 React 嵌入的一组工具与运行时。
+description: NarraLeaf Project 生态总览：面向视觉小说制作、团队协作与 React 嵌入的一组工具与运行时。
 ---
 
-NarraLeaf Project 是一个面向视觉小说体验构建的生态系统，覆盖从创作到交付的主要路径。它将零代码 Studio、桌面应用工具链和轻量 React 播放器放在同一套项目理念下，让团队可以选择合适的起点，同时保留进入完整 NarraLeaf Project 生态的空间。
+NarraLeaf Project 是一个面向视觉小说体验构建的生态系统，覆盖从创作到交付的主要路径。它将零代码 Studio、自托管 Team 协作服务器和轻量 React 播放器放在同一套项目理念下，让团队可以选择合适的起点，同时保留进入完整 NarraLeaf Project 生态的空间。
 
 这个项目围绕轻量 Web 技术、结构化内容和可增长的工作流设计。个人创作者可以先专注于场景与叙事流程，开发者也可以继续使用 TypeScript、版本控制、打包流程和应用级定制能力。
 
@@ -28,11 +28,11 @@ NarraLeaf Project 不只是产品列表，也是一种让视觉小说项目在�
 
 当项目的首要任务是创作和维护内容，而不是立即处理应用内部实现时，Studio 是最合适的起点。
 
-### NarraLeaf Desktop
+### NarraLeaf Team
 
-[NarraLeaf Desktop](/zh/docs/narraleaf/library) 是桌面应用工具链，覆盖用于构建和交付 NarraLeaf Desktop 应用的 runtime、renderer 与 CLI。
+[NarraLeaf Team](/zh/docs/team) 是多人共同维护项目时使用的协作服务器。它保存当前文档、版本、角色、批注、审阅、待办与制作记录，并提供自己的 Web 控制台。
 
-这条路径面向需要掌控完整应用的开发者，包括本地开发、打包、运行时集成和交付流程。
+项目需要共享权威来源、按角色控制访问或保留完整制作记录时，加入 Team。Studio 仍是创作客户端。
 
 ### NarraLeaf-React
 
@@ -40,11 +40,15 @@ NarraLeaf Project 不只是产品列表，也是一种让视觉小说项目在�
 
 这条路径让播放器保持贴近 React 生态，适用于故事体验只是更大应用中的一部分的场景。
 
+### 旧版 NarraLeaf Desktop
+
+早期的 [NarraLeaf Desktop](/zh/docs/narraleaf/library) 工具链只为已有项目保留。新项目使用 Studio 完成创作、预览和桌面打包；Desktop 页面不再属于主要文档标签。
+
 ## 如何选择
 
 如果你的首要目标是创作故事内容、管理场景，并通过可视化流程推进制作，请从 [NarraLeaf Studio](/zh/docs/studio) 开始。
 
-如果你要构建完整的桌面视觉小说应用，并需要访问 runtime、renderer、CLI 和交付工作流，请查看 [NarraLeaf Desktop](/zh/docs/narraleaf/library)。
+多人需要在同一项目上按角色协作、审阅并保留服务器历史时，加入 [NarraLeaf Team](/zh/docs/team)。
 
 如果你已经有 React 应用，需要一个轻量播放器，或希望完全掌控周围的 UI 与产品体验，请查看 [NarraLeaf-React](/zh/docs/narraleaf-react)。
 
@@ -60,6 +64,7 @@ NarraLeaf Project 不只是产品列表，也是一种让视觉小说项目在�
 - **2025 年 10 月**：NarraLeaf 命令行工具发布，覆盖项目创建、本地开发与构建。
 - **2026 年 5 月**：narraleaf.com 上线，三条路径的文档集中在一处。
 - **2026 年 8 月**：NarraLeaf Studio 发布首个公开版本，项目可构建到 Windows、macOS、Android、iOS 与 Web。
+- **2026 年 11 月**：NarraLeaf Team 1.0 发布，团队文档由服务器保存，并带来项目角色、协作记录与 Web 控制台。Studio 2.0 同步提供 Team 工程模型。
 
 ### 0.1.0 之前
 
@@ -103,6 +108,10 @@ Studio 的大部分基础建成于首个版本之前的十个月，那段时期�
 - **1.6.1**：Windows 上通过 stdio 接入的 AI Agent 可以正常连接；设置里的访问令牌可以复制；开着输入法也能用 / 与 # 在故事编辑器里开始命令；蓝图图层打开时已对准视野。
 - **1.6.2**：Claude Code 里的 Agent 能读到场景、页面和指南的全部内容；Agent 给界面元素设的字号和颜色会显示在页面上；`.story` 文件里的短 `/if` 和用别名写的说话人与编辑器里的效果一致；设置里重新有了端点端口，端口被占用时报错，不再自动换端口。
 - **1.6.3**：页面可以播放自己的音乐，设置方式与场景音乐相同，同一段音乐跨页面不中断；「替换文件…」、PSD 导入和音频导入都可以撤销，搜索面板的「全部替换」一步就能撤回；Agent 连接时不再启动 Studio；Live2D 与 Spine 角色按舞台比例绘制；「记录」页显示每句台词说出时的头像。
+- **1.7.0**：角色可以编辑别名，支持同步播放的 PNG 帧序列姿态，并在姿态列表旁提供帧序列卡片；`/page` 在剧情上层打开页面并等待其结束；说话人选择器按角色分组，配音表可以按说话人筛选并搜索台词。
+- **1.8.0**：选项可以写 `hide if` 与 `disable if` 条件；在桌面壳层可用时，存档缩略图直接从合成器读回，存档界面每个槽位只读取一次；没有实际改变的控件写入不再重绘游戏。
+- **1.9.0**：Skeleton Port 模板提供可用的界面但不带示例游戏，创建模板时也可以选择略过部分示例内容；插件可以贡献行内文字效果，内置的「抖动」效果随这一版提供；场景可以写 `#description` 头指令；角色可以按演员组归档，对话头像可以按检测到的头部自动取景；剧情大纲会显示场景的出场角色，角色列表显示真实头像。
+- **2.0.0**：Studio 连接 NarraLeaf Team 1.0，由服务器保存团队文档的权威版本。工作区新增 Team 历史轨、文件冲突、离线修改重放、服务器往返状态、项目角色与编辑区域、浏览器登录以及标题栏账号状态。剧情制作新增舞台时间轴、舞台内直接摆放、场景与单行历史、行批注、带引用的重命名、剧本文档导入导出、Dev Mode 语言选择、Agent 持有的 Dev Mode 和蓝图文本复制粘贴。
 
 ## 生态方向
 

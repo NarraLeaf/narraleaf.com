@@ -18,22 +18,25 @@ export default defineRuntimePlugin({
 });
 ```
 
-## 六个成员始终存在
+## 七个成员始终存在
 
 | 成员 | 说明 |
 | --- | --- |
 | `game.blueprintNodes` | 为你的节点类型 `register` / `registerMany` 游戏侧的 `execute`|
 | `game.widgets` | 为你的控件类型 `register` / `registerMany` 游戏侧的渲染器与事件声明（`logicApi`）|
 | `game.storyActions` | `register` / `registerMany` 故事走到你的故事动作插入的行时要运行的处理，故事等它结束。见 [game.storyActions](/zh/docs/studio/plugin/api-reference#gamestoryactions)|
+| `game.inlineTextEffects` | `register` 绘制带有 `contributes.inlineTextEffects` 中声明效果的对白片段|
 | `game.data` | `readJson(namespace)`——读取随游戏一同发布的插件存储|
 | `game.config` | `get(key)` —— 作者为你的 `contributes.buildConfig` 字段填了什么。与 `game.data` 同理始终存在：声明一个字段不会给插件任何能力，所以这里没有可把关的能力|
 | `game.log` | 向宿主日志写入 `log(level, message)`|
 
-你注册的每个类型都必须在 `contributes.blueprintNodes` / `contributes.widgets` 中声明，而 `game.data` 只看得到 `contributes.runtimeData` 里列出的命名空间。参见 [清单参考](/zh/docs/studio/plugin/manifest)
+你注册的每个类型都必须在 `contributes.blueprintNodes`、`contributes.widgets` 或 `contributes.inlineTextEffects` 中声明，而 `game.data` 只看得到 `contributes.runtimeData` 里列出的命名空间。参见 [清单参考](/zh/docs/studio/plugin/manifest)
+
+行内文字效果在两个入口使用同一个 id。studio 入口注册名称与数字参数，runtime 入口注册绘制组件；组件会收到已排版的文字、显示进度、参数和点击策略。插件缺失时该段文字按普通文字显示，项目检查会报告未知效果
 
 ## 其余一切都由能力把关
 
-除这六项之外，`app.game` 上的每个命名空间**只有在你的清单于 `contributes.runtimeCapabilities` 中声明过它**时才存在：
+除这七项之外，`app.game` 上的每个命名空间**只有在你的清单于 `contributes.runtimeCapabilities` 中声明过它**时才存在：
 
 ```json
 {
@@ -58,7 +61,7 @@ export default defineRuntimePlugin({
 | `state.read` | [`app.game.state`](/zh/docs/studio/plugin/runtime/state)——`get`、`onChange` | 读取并观察故事变量|
 | `state.write` | `app.game.state.set` | 写入故事变量。隐含 `state.read`|
 | `saves.read` | [`app.game.saves`](/zh/docs/studio/plugin/runtime/saves)——`listIds`、`readMetadata` | 列出存档槽位并读取它们的元数据|
-| `saves.write` | `app.game.saves.write` / `.load` | 覆盖一个槽位，或替换正在进行的游玩进程|
+| `saves.write` | `app.game.saves.write` / `.load` | 覆盖一个槽位，或替换正在进行的游玩进程。还必须同时声明 `saves.read`：整个 `app.game.saves` 命名空间只有在声明 `saves.read` 时才存在|
 | `ui.overlay` | [`app.game.ui.overlay`](/zh/docs/studio/plugin/runtime/overlay) | 在游戏之上绘制一个元素|
 | `assets` | [`app.game.assets`](/zh/docs/studio/plugin/runtime/assets-locale) | 把打包好的资源 id 解析成 URL|
 | `locale` | [`app.game.locale`](/zh/docs/studio/plugin/runtime/assets-locale) | 读取并观察游戏的显示语言，并读取项目的翻译键与插件自己的文字在该语言中的样子|

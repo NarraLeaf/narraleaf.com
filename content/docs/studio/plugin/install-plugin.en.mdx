@@ -12,7 +12,7 @@ Plugins are managed in the Launcher under **Plugins**, which has two lists: **In
 
 ## From the store
 
-The store lists plugins from a registry index. By default that is the official [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) index — a curated repository whose plugins are reviewed for behavior and permissions, not just for whether they build. Point it elsewhere with **Plugin registry URL** in Settings; leaving it empty uses the official one.
+The store lists plugins from a registry index. By default that is the official [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) index — a curated repository whose plugins are reviewed for behavior and permissions, not just for whether they build. Point it elsewhere with **Plugin registry URL** in Settings; leaving it empty uses the official one. To list your own plugin there, see [Publish to the store](/docs/studio/plugin/publish-plugin).
 
 <Figure
     src="/static/img/docs/studio/en/plugin-store.webp"
@@ -35,7 +35,7 @@ A plugin is a folder containing `manifest.json` and its built entry files. Any s
 Download the plugin's release (a `.zip`) and unzip it. You should end up with a folder containing `manifest.json` at its top level:
 
 ```
-hello-1.0.0/
+yourname.hello/
   manifest.json
   main.js
   runtime.js
@@ -56,7 +56,9 @@ In **Plugins**, choose **Install from folder** and pick that folder. Studio vali
 Studio shows a prompt listing exactly what the plugin asks for. Review it and approve or decline. A plugin that asks for nothing installs without a prompt.
 
 <Figure
-    brief="The permission prompt for a plugin that asks for several capabilities, showing a filesystem path, a runtime capability, and a bundled native program in one list."
+    src="/static/img/docs/studio/en/plugin-permission.webp"
+    alt="The permission prompt for a plugin that asks for several capabilities, showing a filesystem path, a runtime capability, and a bundled native program in one list."
+    className="mx-auto max-w-xl"
 />
 
 </Step>
@@ -70,16 +72,19 @@ The prompt is not a summary a plugin author wrote — most of it is **computed f
 | --- | --- |
 | Filesystem access to a path | The author writing a `filesystem` permission. Affects the editor only. |
 | An API capability such as `bash.execute` | The author writing an `api` permission. Editor only. |
-| A game-side capability — storage, story variables, saves, an on-screen overlay, packaged assets, the game language | Each entry the plugin declared in `contributes.runtimeCapabilities`. |
+| A game-side capability — one per entry in `contributes.runtimeCapabilities`: `store`, `events`, `state.read`, `state.write`, `saves.read`, `saves.write`, `ui.overlay`, `assets`, `locale`, `menu`, `story.compile`, `diagnostics`, `process.memory` | Each entry the plugin declared in `contributes.runtimeCapabilities`. |
 | A native program bundled into games you build | Each declared sidecar, with the platforms it ships binaries for and its fingerprint. |
 | Binaries downloaded when you build | Each declared build dependency, with the hostnames it fetches from. |
+| Addresses the plugin may open outside the game | Each entry in `contributes.externalLinks`. |
+| Hosts the plugin's runtime code may request bytes from | Each entry in `contributes.network`. |
+| Tools offered to AI agents, and how many of them write | Each entry in `contributes.agentTools`. |
 
-The last three are **derived**: Studio computes them from `contributes` and rejects a manifest that tries to write them by hand. That is what stops "what the prompt said" from drifting away from "what the plugin can reach" — a capability is declared in exactly one place, and the plugin's API surface is built from that same declaration. An undeclared capability is not merely un-prompted; it is absent from the plugin's API object entirely.
+The six game-side rows are **derived**: Studio computes them from `contributes` and rejects a manifest that tries to write them by hand. That is what stops "what the prompt said" from drifting away from "what the plugin can reach" — a capability is declared in exactly one place, and the plugin's API surface is built from that same declaration. An undeclared capability is not merely un-prompted; it is absent from the plugin's API object entirely.
 
 Two entries deserve a second look before you approve:
 
 - **Overwriting saves.** A plugin with `saves.write` can overwrite a save slot and load one, which replaces the running playthrough. Quick-save plugins legitimately need this; most plugins do not.
-- **A bundled native program.** This is code that will reach your players' machines inside the game you ship. Studio verifies its fingerprint at install and again when packaging, so a tampered package fails rather than shipping quietly — but the decision to include it is yours.
+- **A bundled native program.** This is code that will reach your players' machines inside the game you ship. Studio verifies its fingerprint when packaging, so a tampered package fails rather than shipping quietly — but the decision to include it is yours.
 
 Declining leaves the plugin installed but not authorized. It stays disabled and the list marks it **Needs authorization**; **Authorize** brings the prompt back.
 

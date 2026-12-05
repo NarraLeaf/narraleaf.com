@@ -31,6 +31,8 @@ description: Every field in manifest.json — the entries, the full contributes 
 | `name` | yes | Display name. |
 | `version` | yes | Semver (`1.0.0`), optionally with a prerelease or build suffix. |
 | `publisher` | no | Shown in the plugin list. |
+| `localized` | no | Translations of `name` and `description`, keyed by Studio locale code. The plain fields stay the plugin's identity — project files, command lines and built games name it by them. |
+| `icon` | no | Package-relative image path for the thumbnail beside the name in the Launcher: square, at least 64×64 and at most 512×512, at most 512 KB, `png`, `webp`, `jpg` or `jpeg`. Without one the name's monogram is drawn. |
 | `description` | no | One line, shown at install. |
 | `entries` | yes | `{ studio?, runtime? }` — package-relative ESM paths. At least one; both files must exist. |
 | `contributes` | no | Everything the plugin provides. Omitting a key is the same as an empty list. |
@@ -46,6 +48,7 @@ Entry paths cannot be absolute or contain `..`, `.`, null bytes, `?`, or `#`.
 | --- | --- | --- |
 | `blueprintNodes` | `string[]` | Blueprint node types this plugin provides. |
 | `widgets` | `string[]` | Widget element types this plugin provides. |
+| `inlineTextEffects` | `string[]` | Inline text effect ids this plugin provides for a run of dialogue. |
 | `widgetText` | object | The props of each contributed widget that hold words a player reads. |
 | `locales` | object[] | Studio language packs — locales the plugin adds or fills. |
 | `runtimeData` | `string[]` | Plugin storage namespaces to publish with the game. |
@@ -66,6 +69,22 @@ Every node type, widget type, storage namespace, sidecar id, build-dependency id
 ### blueprintNodes and widgets
 
 Registering a type you did not declare throws at load time, on both entries. The declaration is what lets Studio tell an author *before* a build that a node their project uses has no runtime provider — instead of shipping a game with a node that does nothing.
+
+### inlineTextEffects
+
+An inline text effect is an appearance applied to a selected run of dialogue, such as shaking or waving. The studio entry registers the toolbar entry; the runtime entry registers the component that draws the run. Both use the same id, and both must appear in `contributes.inlineTextEffects`.
+
+```json
+{
+  "contributes": {
+    "inlineTextEffects": ["acme.fx.shake"]
+  }
+}
+```
+
+Studio adds an **Effects** control to the dialogue text toolbar whenever a loaded plugin offers an effect. The author selects text, chooses an effect and sets its numeric parameters. The effect is saved on that text run, survives export and import, and is drawn only in the game; the editor shows a dotted underline while the run is selected.
+
+An undeclared id throws when either entry registers it. A missing plugin renders the run as plain text, while the project check reports the unknown effect and the dependency table keeps the plugin in the build.
 
 ### widgetText
 
@@ -125,7 +144,7 @@ The two heavy declarations. A [sidecar](/docs/studio/plugin/runtime/sidecar) is 
 
 ### locales
 
-A Studio language pack — a locale the plugin adds, or gaps it fills in a built-in one. See [Make a plugin](/docs/studio/plugin/create-first-plugin#ship-a-studio-language-pack). A manifest with only `contributes.locales` and no entry code is a valid plugin.
+A Studio language pack — a locale the plugin adds, or gaps it fills in a built-in one. See [Make a plugin](/docs/studio/plugin/create-first-plugin#ship-a-studio-language-pack). A language pack is still a plugin: every manifest must declare at least one of `entries.studio` or `entries.runtime`, so a manifest with only `contributes.locales` is refused at install. An entry whose `setup` does nothing is enough.
 
 ### reservedSaveIds
 
@@ -202,7 +221,7 @@ Install permissions come in two families, and the split is the point.
 | `filesystem` | `{ path, mode: "read" \| "write" \| "readwrite", recursive }` — a real path string. |
 | `api` | `{ capability }` — currently only `bash.execute` is usable by a plugin. |
 
-These affect the **studio** entry only. Grants are recorded per `pluginId@version`, so bumping your version requires the author to approve again.
+These affect the **studio** entry only. Grants are recorded per `pluginId@version`: an update that widens the granted set asks the author again, while one that widens nothing inherits the existing grant.
 
 **Derived** — computed by Studio from `contributes`, never written by you:
 
@@ -231,7 +250,7 @@ This is what keeps the install prompt honest: a capability is declared in exactl
 | "Unknown plugin runtime capability" | A typo in `runtimeCapabilities`. The list is closed. |
 | Registration throws at load | A node or widget type that is not in `contributes`, or not prefixed with the plugin id. |
 | Preview fails with "Plugin validation failed" | A node or widget the project uses has no runtime provider — plugin disabled, missing, no `entries.runtime`, or the type is not declared. |
-| Digest mismatch on install | A sidecar file's bytes do not match its `sha256`. |
+| Digest mismatch when packaging | A sidecar file's bytes do not match its `sha256`. Installation does not hash sidecars; the check runs when a game is packed. |
 
 ### Contributions that derive no permission
 

@@ -5,6 +5,11 @@ description: Update a released game with a patch file that players add to the co
 
 A patch updates a released desktop game without a new installer. It carries rewritten lines, new scenes, replaced assets and updated translations into the copy a player already has. The player adds one folder to the game's folder, and removes it to return the game to what it shipped with.
 
+<Figure
+    src="/static/img/docs/studio/en/patch-export.webp"
+    alt="The Export patch dialog: the build it updates, the build folder, the variant it installs into, where to save it, its name and its layer"
+/>
+
 ## Contents
 
 A patch changes:
@@ -102,7 +107,7 @@ Deleting the `.patch.dat` file returns the game to what it shipped with.
 
 A `patch` folder in the player data folder also applies. A patch kept there survives reinstalling the game, and wins over one in the game's folder. **Project ▸ App** shows where a game keeps the player's files, under **Player files**.
 
-Several patch files can sit in one folder. They apply in filename order, and a later one wins where two of them change the same thing.
+Several patch files can sit in one folder. They apply by kind (an ordinary patch before a DLC patch), then by the patch’s **Layer** in ascending order, then in discovery order. A higher layer wins where two patches change the same thing; the filename alone does not decide it.
 
 ## Compatibility
 

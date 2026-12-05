@@ -5,6 +5,15 @@ description: The player-controlled settings, auto-forward, skip, dialog speed, t
 ```typescript
 type GamePreference = {
     /**
+     * How long a newly typed character takes to fade in, in milliseconds. `0` turns it off.
+     *
+     * Each character arrives faded and comes up over this time while the typewriter carries on.
+     * Applies only to text actually being typed; a line revealed at once, skipped, or restored
+     * from a save is not faded in.
+     * @default 0
+     */
+    textRevealDuration: number;
+    /**
      * If true, the game will automatically forward to the next sentence when the player has finished the current sentence
      * @default false
      */
@@ -69,7 +78,7 @@ type GamePreference = {
      * This is used to prevent the game from skipping actions too quickly when the player presses the skip key.
      *
      * Set to 0 to skip actions immediately when the player presses the skip key.
-     * @default 500
+     * @default 0
      */
     skipDelay: number;
     /**
@@ -82,13 +91,19 @@ type GamePreference = {
 };
 ```
 
+## textRevealDuration
+
+How long each newly typed character takes to fade in, in milliseconds.
+
+Each character arrives faded and comes up over this time while the typewriter carries on, so the newest characters of a line are always part-way in. It applies only to text actually being typed; a line revealed at once, skipped, or restored from a save is not faded in, and a player whose system asks for reduced motion never sees it. Raising `cps` shortens it.
+
 ## autoForward
 
 Whether to automatically forward the game.
 
 When enabled, the game will automatically forward to the next sentence when the current sentence is finished.
 
-The game will wait for a duration of [GameConfig.elements.say.autoForwardDelay](/docs/narraleaf-react/core/types/GameConfig) before forwarding.
+The game will wait for a duration of [GameConfig.autoForwardDelay](/docs/narraleaf-react/core/types/GameConfig) before forwarding.
 
 A line is finished when its text has typed out **and** its voice has played out. Since 0.24.0 a
 voiced line waits for its clip to end and only then starts the delay, so auto mode never advances
@@ -96,7 +111,7 @@ mid-sentence. An unvoiced line, or one whose clip has already ended, behaves exa
 
 ## skip
 
-When enabled, the player can skip the current sentence by pressing the [GameConfig.elements.say.nextKey](/docs/narraleaf-react/core/types/GameConfig).
+When enabled, the player can skip the current sentence by pressing the next-action key (see [KeyMap](/docs/narraleaf-react/core/game/key-map)).
 
 ## showDialog
 

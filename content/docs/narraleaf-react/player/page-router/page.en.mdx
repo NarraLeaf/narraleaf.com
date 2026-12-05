@@ -22,13 +22,13 @@ import { Page } from "narraleaf-react";
 </Page>
 ```
 
-When `name` is `null` (or omitted), the page becomes the **default handler** of its parent `Layout`: it is rendered whenever the layout matches and no other page in the same layout matches.
+When `name` is `null` (or omitted), the page is the parent `Layout`'s **index page**: it renders only when the current path exactly equals the layout's path. A deeper path with no matching page (such as `/home/unknown`) renders nothing.
 
 ## Props
 
 | Prop | Type | Description |
 | ---- | ---- | ----------- |
-| `name?` | `string \| null` | Relative path segment of the page. `null` / `undefined` makes this page the default handler. |
+| `name?` | `string \| null` | Relative path segment of the page. `null` / `undefined` makes this page the layout's index page. |
 | `children` | `React.ReactNode` | Page content |
 
 > The component no longer accepts the legacy `id`, `className`, or `style` props. Motion props are passed internally by the framework.

@@ -31,6 +31,8 @@ description: manifest.json 中的每一个字段——入口、完整的 contrib
 | `name` | 是 | 显示名称|
 | `version` | 是 | 语义化版本（`1.0.0`），可带预发布或构建后缀|
 | `publisher` | 否 | 显示在插件列表中|
+| `localized` | 否 | `name` 与 `description` 的译文，按 Studio 的语言代码索引。普通字段始终是插件的身份——工程文件、命令行与构建出的游戏都用它们称呼插件|
+| `icon` | 否 | 启动器列表中显示在插件名旁的缩略图，相对于包的图片路径：正方形，至少 64×64、最长边不超过 512 像素，最大 512 KB，`png`、`webp`、`jpg` 或 `jpeg`。没有时绘制名称首字母|
 | `description` | 否 | 一行简介，安装时显示|
 | `entries` | 是 | `{ studio?, runtime? }`——相对于包的 ESM 路径。至少一个；两个文件都必须存在|
 | `contributes` | 否 | 插件提供的一切。省略某个键等同于空列表|
@@ -46,6 +48,7 @@ description: manifest.json 中的每一个字段——入口、完整的 contrib
 | --- | --- | --- |
 | `blueprintNodes` | `string[]` | 本插件提供的蓝图节点类型|
 | `widgets` | `string[]` | 本插件提供的控件元素类型|
+| `inlineTextEffects` | `string[]` | 本插件提供给一段对白使用的行内文字效果 id|
 | `widgetText` | object | 本插件每种控件中存放玩家读到的文字的属性|
 | `locales` | object[] | Studio 语言包——插件新增或补全的语言|
 | `runtimeData` | `string[]` | 随游戏一并发布的插件存储命名空间|
@@ -66,6 +69,22 @@ description: manifest.json 中的每一个字段——入口、完整的 contrib
 ### blueprintNodes 与 widgets
 
 注册一个你没有声明的类型会在加载时抛错，两个入口都是如此。正是这份声明，让 Studio 能在构建*之前*就告诉作者：项目里用到的某个节点没有 runtime 提供方——而不是发布一个带着无效节点的游戏
+
+### inlineTextEffects
+
+行内文字效果作用在选中的一段对白上，例如抖动或波浪。studio 入口注册文本工具栏中的效果，runtime 入口注册游戏里绘制这段文字的组件。两个入口使用同一个 id，并且都必须出现在 `contributes.inlineTextEffects` 中
+
+```json
+{
+  "contributes": {
+    "inlineTextEffects": ["acme.fx.shake"]
+  }
+}
+```
+
+只要有已加载的插件提供效果，对白文字工具栏就会出现**效果**控件。作者选中文字、选择效果并设置数字参数。效果按文字段保存，导出再导入不会丢失，只在游戏中绘制；编辑器里会在选中该段时显示虚线下划线
+
+任一入口注册未声明的 id 都会抛错。插件缺失时这段文字按普通文字显示，项目检查会报告未知效果，依赖表会把提供它的插件留在构建中
 
 ### widgetText
 
@@ -125,7 +144,7 @@ Studio 像对待自己的文本与按钮控件的文字那样处理每个声明�
 
 ### locales
 
-一个 Studio 语言包——插件新增的语言，或它为内置语言补上的缺口。参见 [创建第一个插件](/zh/docs/studio/plugin/create-first-plugin#ship-a-studio-language-pack)。只包含 `contributes.locales`、没有任何入口代码的清单也是一个有效的插件
+一个 Studio 语言包——插件新增的语言，或它为内置语言补上的缺口。参见 [创建第一个插件](/zh/docs/studio/plugin/create-first-plugin#ship-a-studio-language-pack)。语言包仍然是插件：每份清单都必须至少声明 `entries.studio` 或 `entries.runtime` 之一，因此只含 `contributes.locales` 的清单会在安装时被拒绝。一个 `setup` 什么都不做的入口即可
 
 ### reservedSaveIds
 
@@ -202,7 +221,7 @@ Studio 像对待自己的文本与按钮控件的文字那样处理每个声明�
 | `filesystem` | `{ path, mode: "read" \| "write" \| "readwrite", recursive }`——一个真实的路径字符串|
 | `api` | `{ capability }`——目前插件只能使用 `bash.execute`|
 
-这些只影响 **studio** 入口。授权按 `pluginId@version` 记录，所以提升版本号就需要作者重新批准一次
+这些只影响 **studio** 入口。授权按 `pluginId@version` 记录：扩大已授权集合的更新会再次征求作者同意，而没有扩大的更新继承已有授权
 
 **派生的**——由 Studio 从 `contributes` 计算得出，绝不由你手写：
 
@@ -231,7 +250,7 @@ Studio 像对待自己的文本与按钮控件的文字那样处理每个声明�
 | "Unknown plugin runtime capability" | `runtimeCapabilities` 里有拼写错误。这个列表是封闭的|
 | 加载时注册抛错 | 某个节点或控件类型不在 `contributes` 中，或没有以插件 id 为前缀|
 | 预览报 "Plugin validation failed" | 项目用到的某个节点或控件没有 runtime 提供方——插件被禁用、缺失、没有 `entries.runtime`，或该类型未被声明|
-| 安装时摘要不匹配 | 某个 sidecar 文件的字节与它的 `sha256` 不符|
+| 打包时摘要不匹配 | 某个 sidecar 文件的字节与它的 `sha256` 不符。安装时不会对 sidecar 计算摘要，这项检查在打包游戏时运行|
 
 ### 不派生任何权限的贡献
 

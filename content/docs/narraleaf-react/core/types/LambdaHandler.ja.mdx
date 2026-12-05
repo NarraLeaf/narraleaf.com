@@ -80,13 +80,13 @@ interface LambdaCtx extends ScriptCtx {
 (ctx) => ctx.$("player").get("health")
 
 // ゲーム状態へのアクセス
-(ctx) => ctx.gameState.currentScene?.id
+(ctx) => ctx.gameState.getLastScene()?.config.name
 
 // 保存データへのアクセス
 (ctx) => ctx.storable.getNamespace("inventory").get("items")
 
 // ライブゲームデータへのアクセス
-(ctx) => ctx.liveGame.getCurrentTime()
+(ctx) => ctx.liveGame.getCurrentActionId()
 ```
 
 ## 高度な例

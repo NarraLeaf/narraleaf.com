@@ -3,9 +3,14 @@ title: Tools
 description: Every tool Studio's MCP server offers, grouped by what it works on.
 ---
 
-Studio's MCP server has 77 tools of its own, listed below, and plugins can add more; see [Plugin tools](#plugin-tools). Their descriptions are in English, because agents read them, and each one says when to use it. The title is how Studio names the call in the **Agent log** and the status bar.
+Studio's MCP server has a built-in tool set, listed below, and plugins can add more; see [Plugin tools](#plugin-tools). Their descriptions are in English, because agents read them, and each one says when to use it. The title is how Studio names the call in the **Agent log** and the status bar.
 
-**Changes the project** marks the tools that are refused while **Allow agents to change projects** is off. In the open project they are also refused while the agent is paused, while the project is frozen, and during a Team live session. The other tools read; play-testing is among them, so an agent can check a game without permission to change it.
+<Figure
+    src="/static/img/docs/studio/en/agent-log.webp"
+    alt="The Agent Log panel in the bottom dock, where each tool call takes a row; empty before any call"
+/>
+
+**Changes the project** marks the tools that are refused while **Allow agents to change projects** is off. In the open project they are also refused while the agent is paused, while the project is frozen, during a live session in a Team project whose role is read-only, and while a Team project's documents are held by its server. The other tools read; play-testing is among them, so an agent can check a game without permission to change it.
 
 Every tool that works on a project takes an optional `project`, the project folder's absolute path. It is needed only when more than one project is open.
 
@@ -46,12 +51,15 @@ Every tool that works on a project takes an optional `project`, the project fold
 | `character_layered_set` | Lay out a layered character | Yes | Creates a layered character, or replaces the looks of one: its axes with their tags, and its layers from bottom to top |
 | `character_layers_import` | Build a layered character from files | Yes | Builds a layered character from image assets named `<prefix>_<layer>` and `<prefix>_<layer>_<tag>`, or from a PSD |
 | `character_preview` | Preview a character look | No | Returns a picture of one look of a character, composited as Studio's editor draws it |
+| `character_avatars_autoframe` | Auto-frame dialog avatars | Yes | Frames each pose's or look's dialogue avatar on the head the head-detection model finds, instead of the silhouette guess. Pass `overwrite` to replace framings that already exist. |
 | `character_delete` | Delete a character | Yes | Deletes a character, for example the Skeleton template's demo cast |
 | `variables_list` | List variables | No | Lists the project's global variables (saved with the game or persistent across saves) |
 | `variable_upsert` | Create or update a variable | Yes | Declares a global variable, or updates one by `id` (the way to rename one, since rows and nodes hold the id) or by exact `name` |
 | `variable_delete` | Delete a variable | Yes | Deletes a global variable, for example the Skeleton template's demo variables |
 
 Each character edit is one step of undo. Turning a character of another kind into a layered one, or a layered one back into poses, discards its looks, so `character_upsert`, `character_layered_set` and `character_layers_import` refuse it until the call passes `confirmSwitch: true`. The refusal lists the story rows that chose one of the looks. Live2D and Spine characters are read only; they are set up in Studio's character editor.
+
+When a character gets art for the first time and has no `entranceTransform`, `character_upsert` and the layered character tools share the entrance defaults of a character whose sprite is the same size, or frame the measured figure when there is none, by the same rules as the Characters panel. A character that already has entrance defaults keeps them when its art is replaced, and the answer warns. Pass `entranceTransform: "framed"` to frame the character on its own figure again, or `"standing"` to stand the whole picture on the bottom of the stage.
 
 The avatar is the face beside a line in the dialogue box and the backlog. `character_upsert` takes a `defaultAvatar`, shown wherever nothing more specific is, and `avatars`, one image per pose, or for a layered character one per combination of the axes named in `avatarAxes`, such as one per expression whatever the outfit. Without them, Studio cuts avatars from the sprites when you open the Characters panel. A Live2D or Spine character has the default avatar only.
 
@@ -144,10 +152,12 @@ The game's text languages are set with `project_settings_set`, its voice languag
 | `playtest_advance` | Advance the game | No | Reads on `steps` lines of a running story, through click-waits, timed waits and videos, and stops at a choice menu or an ending, naming the ending |
 | `playtest_screenshot` | Look at the game | No | Screenshot of the running Dev Mode game as the player sees it: the stage with its Game UI and every page or layer open over it. `view: "stage"` gives the stage alone, as a save thumbnail shows it |
 | `playtest_click` | Click in the game | No | Clicks an element of the running game's interface the way a player's mouse does, named by its id, a path of names, a unique name or the words it shows, and says what opened, closed or started |
-| `playtest_hover` | Point at something in the game | No | Rests the pointer on an element without pressing it, so its hover look and its On Mouse Enter graph run |
+| `playtest_hover` | Hover in the game | No | Rests the pointer on an element without pressing it, so its hover look and its On Mouse Enter graph run |
 | `playtest_key` | Press a key in the game | No | Presses a key the way a player's keyboard does, so the input actions bound to it and the focus navigation answer it; also right click and the mouse wheel |
 | `playtest_variables` | Read the game's variables | No | The saved and persistent variables as the running Dev Mode game holds them now, what the story, a screen or a page has written so far; `variables_list` gives only declarations and defaults. Scene variables are not listed. `playtest_click` and `playtest_key` also name the variables an act changed |
 | `playtest_stop` | Stop playing | No | Closes the Dev Mode game |
+| `editor_lock` | Set an editor read-only | No | Makes `story` or `interface` read-only for the author while the agent works. The agent's own tools are unaffected. The author can switch it back, and the lock expires after five minutes without an agent call. |
+| `editor_unlock` | Give an editor back | No | Lifts the lock `editor_lock` set. Without an editor, lifts every lock the agent holds. |
 | `console_read` | Read Studio's console | No | Recent lines from Studio's console (build, story, blueprint, runtime channels) |
 | `build` | Build the game | Yes | Builds a playable package of the project, through the same pipeline as Studio's build dialog |
 

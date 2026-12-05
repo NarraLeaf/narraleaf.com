@@ -5,6 +5,11 @@ description: Surface navigation, the application window, and what a Page knows a
 
 App nodes are where a blueprint reaches the application it is running inside: open a Surface, stack one over it, size the window, follow a link, quit. The Surface model itself — the stack, the layers, the game stage — is described in [Surfaces](/docs/studio/blueprint/surfaces).
 
+<Figure
+    src="/static/img/docs/studio/en/node-app.webp"
+    alt="The App category in the node creation popup"
+/>
+
 ## Conventions
 
 - **Three of them are tail nodes.** `Go Page`, `Replace Page` and `Quit Application` have no `next` pin at all. What follows is a different Surface, or no application — there is nothing left of this graph to run.
@@ -272,7 +277,7 @@ The stage's current size in pixels, whatever the window is at.
 
 Resizes the stage to a size in pixels.
 
-The sizes offered in **Project → App → Window** are what a configuration screen is built from, not a limit on what a graph may ask for: a game whose size comes from somewhere else — a value it remembered, a display it measured, a number a player typed — says it here. What it cannot do is leave the screen. The size is fitted to the display's work area and to the window's own minimum, because a window bigger than the desktop is one nobody can use.
+The size may come from anywhere — a value the game remembered, a display it measured, a number a player typed. What it cannot do is leave the screen: the size is fitted to the display's work area and to the window's own minimum, because a window bigger than the desktop is one nobody can use.
 
 Fullscreen and maximised are left first, for the reason `Set Window Scale` leaves them: both are answers to the same question, and a window sized underneath either would spring back the moment the player left it.
 
@@ -301,7 +306,7 @@ The size the window is at now, as a multiple of the game's design size.
 
 Resizes the window to a multiple of the design size.
 
-A scale the project does not offer is answered with the nearest one it does, rather than refused: the ladder belongs to the author, and a graph that computed `0.8` should move the window rather than fail. Fullscreen and maximised are left first.
+Any finite positive scale is applied exactly — `0.8` makes the window 80% of the design size — clamped only to the display's work area and the window's own minimum. There is no project scale list to snap to. Fullscreen and maximised are left first.
 
 | Pin | Direction | Type | Notes |
 | --- | --- | --- | --- |
@@ -313,7 +318,7 @@ A scale the project does not offer is answered with the nearest one it does, rat
 
 `blueprint.app.getWindowScaleOptions` · Latent
 
-The sizes a configuration screen may offer, as the author wrote them in **Project → App → Window**. Bind a List to this and the offered sizes come from the project rather than from numbers typed into the graph.
+The scale steps that fit this player's display. The list is derived from the fixed step values and the work area of the screen the window is on; the project does not store its own list. Bind a List to this to offer sizes that are known to fit.
 
 | Pin | Direction | Type | Notes |
 | --- | --- | --- | --- |
@@ -322,7 +327,7 @@ The sizes a configuration screen may offer, as the author wrote them in **Projec
 | `scales` | out · data | `array<float>` | Multiples of the design size. |
 
 <Callout type="info">
-**Empty is an answer, not a failure.** A shell with no window of its own to size — the web export, Dev Mode, the story preview — returns nothing here, and a row built from it draws nothing there. That is the point: a size control that cannot move a window is worse than no control at all.
+**Empty is an answer, not a failure.** A shell with no desktop window to size — the Player and the web export — returns nothing here, and a row built from it draws nothing there. Dev Mode returns the fitted list for its preview window, and the story preview draws nothing. A size control that cannot move a window is worse than no control at all.
 </Callout>
 
 ## Is Window Focused

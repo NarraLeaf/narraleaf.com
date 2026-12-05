@@ -14,20 +14,20 @@ The workspace has an activity bar, sidebars, an editor area, a Properties panel,
 
 | Area | Purpose |
 | --- | --- |
-| Left activity bar | Switch between Dashboard, Project, Story, Search, UI, Characters, Assets, Localization, Voice and Plugins |
+| Left activity bar | Switch between Dashboard, Project, Story, Custom Commands, Search, UI, Characters, Assets, Localization, Voice and Plugins |
 | Left sidebar | Browse and create content for the current tool |
 | Center editor area | Open pages, scenes, asset previews, and Blueprints in tabs |
 | Right sidebar | **Properties** edits the selected page, widget, asset, or story action; **Variables** and **Dictionary** sit under it on the same rail |
-| Bottom bar | Show the console, build output, the **Problems** panel, motion tools, and the assets panel |
+| Bottom bar | Show the console, build output, the **Problems** panel, **Comments**, the **Stage Timeline**, motion tools, and the assets panel |
 | Top bar | File actions, version control, and the run and build controls |
 
 ## The left rail
 
-Ten panels are registered on the left rail. Three are worth naming because they are easy to miss:
+Eleven panels are registered on the left rail. Three are worth naming because they are easy to miss:
 
 - **Dashboard** is first on the rail (it sorts ahead of everything else) and opens as a tab rather than a sidebar — the project's scale, its cast's line counts, and recent writing activity.
 - **Search** looks across the project rather than within one editor.
-- **Voice** is the voice-line library: the takes recorded for each line, per dub language. It starts folded into **Collapsed panels**, the last entry on the rail, together with **Localization** and **Plugins**.
+- **Voice** is the voice-line library: the takes recorded for each line, per dub language. It starts folded into **Collapsed panels**, the last entry on the rail, together with **Localization**, **Custom Commands** and **Plugins**.
 
 Which panels are on the rail is yours to set; a plugin can add its own through [`app.services.ui.panels`](/docs/studio/plugin/studio/ui).
 
@@ -59,6 +59,10 @@ A production build runs the checks while **Check before building** is on. Both s
 
 Studio 1.4.5 and earlier do not have **Minor warning**. They report a rule set to it at the rule's default level, and remove that setting from the project when any project check setting is changed in them.
 
+## Review and stage views
+
+The bottom bar also holds the **Comments** panel and the **Stage Timeline**. Comments groups review threads by scene; the Stage Timeline shows each object's state after every story row and can jump back to a row. Both are part of the 2.0 story workflow. See [Story comments](/docs/studio/workspace/story-editor/comments) and [Stage timeline](/docs/studio/workspace/story-editor/stage-timeline).
+
 ## Selection and properties
 
 The Properties panel follows the current selection:
@@ -70,8 +74,8 @@ The Properties panel follows the current selection:
 When the panel reports that nothing is selected, select an item in the current editor or sidebar.
 
 <Gif
+    src="/static/img/docs/studio/en/props-follow.webp"
     brief="Select a widget on the canvas, then an asset in the sidebar, then an action in a scene, so the Properties panel is seen changing with each selection."
-    duration="8s"
 />
 
 ## Editor tabs
@@ -83,8 +87,8 @@ A modified indicator beside a tab title means the content has not been written t
 ## Adjust the workspace
 
 <Gif
+    src="/static/img/docs/studio/en/layout.webp"
     brief="Drag the left sidebar's edge to widen it, drag the bottom bar up, then hide the right sidebar from the top bar."
-    duration="6s"
 />
 
 - Drag an area's edge to resize a sidebar or the bottom bar.

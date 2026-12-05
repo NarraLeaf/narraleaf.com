@@ -18,22 +18,25 @@ export default defineRuntimePlugin({
 });
 ```
 
-## Six members are always there
+## Seven members are always there
 
 | Member | What |
 | --- | --- |
 | `game.blueprintNodes` | `register` / `registerMany` the game-side `execute` for your node types. |
 | `game.widgets` | `register` / `registerMany` the game-side renderer and event declaration (`logicApi`) for your widget types. |
 | `game.storyActions` | `register` / `registerMany` what runs when the story reaches a row your story actions inserted. The story waits for it. See [game.storyActions](/docs/studio/plugin/api-reference#gamestoryactions). |
+| `game.inlineTextEffects` | `register` the game-side component that draws a run of dialogue carrying an effect declared in `contributes.inlineTextEffects`. |
 | `game.data` | `readJson(namespace)` — read plugin storage published with the game. |
 | `game.config` | `get(key)` — what the author filled in for your `contributes.buildConfig` fields. Always present for the same reason `game.data` is: declaring a field grants the plugin nothing, so there is no capability to gate on. |
 | `game.log` | `log(level, message)` into the host log. |
 
-Every type you register must be declared in `contributes.blueprintNodes` / `contributes.widgets`, and `game.data` only sees namespaces listed in `contributes.runtimeData`. See the [manifest reference](/docs/studio/plugin/manifest).
+Every type you register must be declared in `contributes.blueprintNodes`, `contributes.widgets` or `contributes.inlineTextEffects`, and `game.data` only sees namespaces listed in `contributes.runtimeData`. See the [manifest reference](/docs/studio/plugin/manifest).
+
+An inline text effect uses the same id in both entries. The studio entry registers its label and numeric parameters; the runtime entry registers a component that receives the laid-out text, revealed state, parameters and click policy. A run whose plugin is missing renders as plain text, and the project check reports the unknown effect.
 
 ## Everything else is capability-gated
 
-Beyond those six, each namespace on `app.game` exists **only if your manifest declared it** in `contributes.runtimeCapabilities`:
+Beyond those seven, each namespace on `app.game` exists **only if your manifest declared it** in `contributes.runtimeCapabilities`:
 
 ```json
 {
@@ -58,7 +61,7 @@ That is the whole contract. The install prompt lists exactly the domains present
 | `state.read` | [`app.game.state`](/docs/studio/plugin/runtime/state) — `get`, `onChange` | Read and observe story variables. |
 | `state.write` | `app.game.state.set` | Write story variables. Implies `state.read`. |
 | `saves.read` | [`app.game.saves`](/docs/studio/plugin/runtime/saves) — `listIds`, `readMetadata` | List save slots and read their metadata. |
-| `saves.write` | `app.game.saves.write` / `.load` | Overwrite a slot, or replace the running playthrough. |
+| `saves.write` | `app.game.saves.write` / `.load` | Overwrite a slot, or replace the running playthrough. Requires `saves.read` as well: the whole `app.game.saves` namespace exists only when `saves.read` is declared. |
 | `ui.overlay` | [`app.game.ui.overlay`](/docs/studio/plugin/runtime/overlay) | Draw an element on top of the game. |
 | `assets` | [`app.game.assets`](/docs/studio/plugin/runtime/assets-locale) | Resolve a packaged asset id to a URL. |
 | `locale` | [`app.game.locale`](/docs/studio/plugin/runtime/assets-locale) | Read and observe the game's display language, and read the project's translation keys and the plugin's own words in it. |

@@ -22,7 +22,7 @@ app.onReady(async () => {
 `launchApp` は `Partial<WindowConfig>` を受け取ります。
 
 - `isolated`：ウィンドウで context isolation を使うかどうかです。デフォルトは `true` です。
-- `autoFocus`：ウィンドウが自動的にフォーカスされるかどうかです。デフォルトは `true` です。
+- `autoFocus`：設定型には宣言されていますが、0.1.1 のウィンドウコンストラクタは読み取らないため、設定しても効果はありません。
 - `options`：Electron の `BrowserWindowConstructorOptions` です。
 
 ```ts
@@ -84,7 +84,7 @@ win.handleUserEvent<{ id: string }, { ok: boolean }>(
 );
 ```
 
-renderer 側のコードは、`requestMain` または型付けされた `invokeMainEvent` ラッパーでこのハンドラを呼び出せます。
+renderer 側のコードは、`requestMain` でこのハンドラを呼び出します。
 
 ```ts
 import { requestMain } from "narraleaf/renderer";

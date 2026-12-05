@@ -1,8 +1,18 @@
 ---
 title: "IPosition"
-description: The three position representations an element accepts, `CommonPosition`'s named presets, `Align`'s fractional alignment, and `Coord2D`'s absolute coordinates.
+description: The interface every position implements, and the three classes `narraleaf-react` ships that implement it.
 ---
-Here are 3 types of IPosition: CommonPosition, Align, and Coord2D.
+`IPosition` is the interface an element accepts as a position. It has one member:
+
+```ts
+interface IPosition {
+    toCSS(): D2Position;
+}
+```
+
+`CommonPosition`, `Align` and `Coord2D` are classes that implement it. Any object with a `toCSS()` method returning a `D2Position` can be used as a position.
+
+
 
 ## CommonPosition
 

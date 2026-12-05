@@ -70,7 +70,7 @@ game.hooks.unhook("init", listener); // 移除钩子
 <Steps>
 <Step>
 
-此钩子在游戏初始化时且播放器渲染前被调用
+此钩子由 Player 的 `onReady` effect 触发，在播放器渲染之后运行，并且只有在传入 `onReady` prop 时才会触发。没有 `onReady` 时它不会运行
 
 ```typescript
 game.hooks.hook("init", () => {

@@ -47,8 +47,11 @@ export default function MyStage() {
     containerHeight: number;
 }) => void` — リサイズの計算のたびに呼び出されます。`containerWidth` / `containerHeight` は親要素の利用可能なスペースを表します。
 - `children?: React.ReactNode` — ステージ内部に描画する内容。
-- `id?: string` — 最も外側のラッパーに転送され、CSS やセレクタとの整合に使います。
-- `className?: string` — 最も外側のラッパーに転送され、レイアウトやアニメーション用のクラスに使います。
-- `[data-*?: string]` — その他の属性はすべてラッパーに転送され、既存のスタイルに組み込めます。
+- `id?: string` — 最も外側のラッパーに設定され、CSS やセレクタとの整合に使います。
+- `style?: React.CSSProperties` — 内側のスケール済みステージに適用され、計算された transform の上にマージされます。
+- `className?: string` — 内側のスケール済みステージに適用され、最も外側のラッパーには付きません。
+- `dataAttributes?: Record<string, string>` — 最も外側のラッパーに設定する `data-*` 属性。
+
+その他の props は転送されません。追加の属性は `dataAttributes` で渡してください。
 
 内部では `ResizeObserver` で親要素を監視し、親要素に `position: relative` を設定したうえで内部を絶対配置で中央に揃え、プレイヤーの内部にあるか単体のレイアウトにあるかにかかわらず、ステージの縮尺を一貫させます。

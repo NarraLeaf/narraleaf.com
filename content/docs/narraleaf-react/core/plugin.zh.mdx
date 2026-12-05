@@ -27,7 +27,7 @@ interface IGamePluginRegistry {
 ```
 
 - `name` 属性用于唯一标识插件
-- `register` 方法在游戏初始化时被调用
+- `register` 方法由 `game.use(plugin)` 在调用 `use()` 的当下同步调用
 - `unregister` 方法在游戏销毁时被调用，用于清理副作用
 
 以下是一个监听 `init` 事件的插件示例：
@@ -41,8 +41,8 @@ const plugin: IGamePluginRegistry = {
     name: "test_plugin",
 
     register: (game: Game) => {
-        // 这段逻辑在游戏初始化时执行
-        // 并且在玩家组件渲染之前
+        // 这段逻辑在调用 game.use(plugin) 时执行，
+        // 而不是在游戏初始化时
         listenerToken = game.hooks.hook("init", () => {
             console.log("游戏已初始化");
         });

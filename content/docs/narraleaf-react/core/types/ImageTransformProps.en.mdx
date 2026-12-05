@@ -1,39 +1,22 @@
 ---
 title: "ImageTransformProps"
-description: The opacity, scale, rotation and position properties an image transform animates between.
+description: The displayable and visual-effect properties an image transform animates between.
 ---
 ```ts
-type ImageTransformProps = {
-    opacity: number;
-    scale: number;
-    rotation: number;
-    display: boolean;
-} & {
-    position: RawPosition | IPosition;
-};
+type ImageTransformProps = CommonDisplayableConfig & VisualEffectTransformProps;
 ```
 
-## opacity
-
-The opacity of the image. The value should be between 0 and 1.
-
-## scale
-
-The scale of the image. The value should be greater than 0.
+`CommonDisplayableConfig` carries the channels every displayable shares: `rotation`, `position`, `opacity`, `alt`, `scaleX`, `scaleY` and `zoom`. `VisualEffectTransformProps` adds the CSS effect channels.
 
 ## rotation
 
 The rotation of the image in degrees.
 
-## display
-
-Do not use this property
-
 ## position
 
-The position of the image. See [IPosition](/docs/narraleaf-react/core/types/IPosition)
+The position of the image. See [IPosition](/docs/narraleaf-react/core/types/IPosition).
 
-> **Note:** You can use raw position object as a shortcut, so you don't need to create a new IPosition instance.  
+> **Note:** You can use a raw position object as a shortcut, so you don't need to create a new `IPosition` instance.
 > ```ts
 > image.transform(new Transform<TransformDefinitions.ImageTransformProps>([
 >     {
@@ -47,3 +30,29 @@ The position of the image. See [IPosition](/docs/narraleaf-react/core/types/IPos
 >     }
 > ], {}));
 > ```
+
+## opacity
+
+The opacity of the image, between 0 and 1.
+
+## alt
+
+Alt text for the image.
+
+## scaleX
+
+The horizontal scale. A negative value inverts the image.
+
+## scaleY
+
+The vertical scale. A negative value inverts the image.
+
+## zoom
+
+The zoom level. Use `1` to keep the original size. This is the usual way to scale an image proportionally.
+
+## Visual effects
+
+`VisualEffectTransformProps` adds `maskImage`, `maskSize`, `maskPosition`, `maskRepeat`, `maskMode`, `clipPath`, `filter`, `backdropFilter` and `mixBlendMode`. Each takes the same value as the CSS property of the same name.
+
+For `CommonDisplayableConfig`, see [CommonDisplayableConfig](/docs/narraleaf-react/core/types/CommonDisplayableConfig).

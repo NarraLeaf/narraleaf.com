@@ -5,6 +5,11 @@ description: 驱动运行中游戏的节点——开始与退出、推进对话�
 
 Game 分类是蓝图与运行中剧情之间的接缝。这里的一切都在和活着的 NarraLeaf 运行时说话：游玩本身、屏幕上的对话、玩家的偏好、项目的本地存档，以及对话历史。标题画面、设置画面、存读档网格和对话记录界面，都由本页的节点搭起来
 
+<Figure
+    src="/static/img/docs/studio/zh/node-game.webp"
+    alt="创建浮窗中的游戏分类"
+/>
+
 <Callout type="warn">
 本页每一个节点都需要运行中的游戏。编辑器画布没有游戏：放在那里的 Game 节点会以`该节点仅在游戏运行时可用，需在开发模式中运行`失败，读取它的 Blueprint Value 预览为空。这些行为一律在开发模式中验证
 </Callout>
@@ -1043,6 +1048,7 @@ Get History（获取历史）把对话记录作为一个扁平数组给出，从
 | `avatar` | 说话人的对话头像，取自角色本身的图片，而不是那一句时所穿的差分。菜单、旁白，以及项目里没有对应角色的说话人为 `null`|
 | `voice` | say 条目的语音文件 URL；没有时为 `null`。图里没有节点接受它；要重播一句，用 `voiceId`|
 | `voiceId` | 这一句的 voice id，可接给 [`Play Voice`](/zh/docs/studio/blueprint/nodes/voice)。这一句的语音不是来自项目的录音时为 `null`|
+| `hasVoice` | 这一句是否有语音|
 | `selected` | menu 条目里被选中的选项文本；say 条目与未确定的菜单为 `null`|
 | `isPending` | 当前还在屏幕上、尚未提交的那一条为 true|
 

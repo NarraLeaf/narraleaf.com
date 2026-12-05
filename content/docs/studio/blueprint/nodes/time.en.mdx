@@ -5,6 +5,11 @@ description: Reading the clock, working with dates, and formatting a moment as t
 
 Fifteen pure nodes for reading the current time and working with dates. `Now` reads the clock. `Make Time` and `Get Time Parts` convert between a moment and its calendar fields. `Add Time` and `Time Difference` perform arithmetic that accounts for the length of each month. Four formatters turn a moment into text.
 
+<Figure
+    src="/static/img/docs/studio/en/node-time.webp"
+    alt="The Time category in the node creation popup"
+/>
+
 The common use is a save screen. To show when a slot was written, take [`Get Save Time`](/docs/studio/blueprint/nodes/game#get-save-time) into one of the formatters here.
 
 ## Conventions
@@ -100,7 +105,7 @@ Renders a moment in the conventions of a language.
 | Pin | Direction | Type | Notes |
 | --- | --- | --- | --- |
 | `timestamp` | in · data | `float` | Accepts an on-card literal. |
-| `locale` | in · data | `string` | Accepts an on-card literal. A BCP 47 tag such as `en-US` or `zh-CN`. Empty means the player's system language. |
+| `locale` | in · data | `string` | Accepts an on-card literal. A BCP 47 tag such as `en-US` or `zh-CN`. Empty means the running game's current language (the player's selection), falling back to the project's source language. |
 | `result` | out · data | `string` | |
 
 **On-card fields**
@@ -110,10 +115,10 @@ Renders a moment in the conventions of a language.
 | `Date Style` | `None`, `Short`, `Medium`, `Long` or `Full`. Defaults to `Medium`. |
 | `Time Style` | The same five. Defaults to `None`. |
 
-With both styles set to `None` the result is empty. A tag the system does not recognise falls back to the player's language.
+With both styles set to `None` the result is empty. A tag `Intl` does not recognise falls back to the machine's language, so a label is never left blank.
 
 <Callout type="info">
-This node does not read the game's current language. Wire [`Get Current Language`](/docs/studio/blueprint/nodes/localization#get-current-language) into `locale` to make the date follow the language the player selected.
+With `locale` empty this node already follows the game's language — in a running game, the language the player selected. Wire a tag, or [`Get Current Language`](/docs/studio/blueprint/nodes/localization#get-current-language), only to override it.
 </Callout>
 
 ## Format Relative Time

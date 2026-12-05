@@ -5,6 +5,11 @@ description: 通过 MCP 让 AI Agent 编辑 Studio 中打开的项目，每一�
 
 Studio 可以在本机提供 MCP（Model Context Protocol）端点。支持 MCP 的 Agent 由此可以编辑 Studio 中打开的项目，包括 Claude Code、Claude Desktop、opencode、Codex、Cursor、Gemini CLI 等
 
+<Figure
+    src="/static/img/docs/studio/zh/agent-connect.webp"
+    alt="设置中的 Agent 接入：允许连接、允许修改项目与完全访问三个开关，以及 MCP 端点地址"
+/>
+
 Agent 的修改与手动编辑经过同一套服务：落地时即显示在画布上，由同一套自动保存写入磁盘，每次修改项目的调用记为一步撤销。作者可以随时暂停 Agent、撤销它的修改，或与它同时编辑
 
 <Callout type="info">
@@ -23,9 +28,17 @@ Agent 接入需要 Studio 1.5.0 或更高版本。Agent 工作期间 Studio 必�
 | 蓝图 | 以 `.bp` 文本读写蓝图，移除遗留的蓝图，并从故事行运行蓝图 |
 | 翻译与配音 | 把故事台词、名称、界面文本、具名键和插件文本翻译为游戏的各个语言，译文标记为 **机翻**，等待作者审校；设置配音语言和录音文件名规则，按名称批量或逐条把录音链接到台词 |
 | 插件 | 项目中已加载插件的工具所提供的操作，内置的 [Gallery](/zh/docs/studio/blueprint/nodes/built-in-plugins/gallery) 插件可以用 CG、回想、音乐和语音填充鉴赏界面 |
-| 检查与构建 | 运行项目检查和内置测试，在开发模式中逐行试玩，并在其中点击、悬停和按键，读取控制台，为当前系统、Windows、macOS、Linux 或 Web 构建 |
+| 检查与构建 | 运行项目检查和内置测试，在开发模式中逐行试玩，并在其中点击、悬停和按键，读取控制台，为当前系统、Windows、macOS、Linux、Web 或 Player 包构建 |
 
 全部工具见[工具](/zh/docs/studio/agent/tools)
+
+## Dev Mode 与只读编辑器
+
+Agent 可以接管 Dev Mode 进行试玩。它打开的窗口默认隐藏且只读，并在 Agent 空闲时关闭。点击提示中的**接管**可以自己使用会话，再点击**继续**交还
+
+Agent 持有 Dev Mode 时，作者的调试工具为只读。接管会中断 Agent 的试玩；交还会让 Agent 继续
+
+Agent 也可以在处理剧情或界面时将对应编辑器设为只读，避免作者的修改落在它的读取与写入之间。编辑器顶部会显示一个提示，可以切回读写；同一提示也可以再次设为只读。连续五分钟没有 Agent 调用后锁会自动失效，Agent 被暂停时也会解除
 
 ## Agent 不能做什么
 
@@ -42,7 +55,7 @@ Agent 接入需要 Studio 1.5.0 或更高版本。Agent 工作期间 Studio 必�
 
 **`narraleaf-make-game` Skill** 是 Agent 遵循的指南：工作顺序、要写的文本格式、界面设计规则以及需要避开的陷阱。Studio 可以将它导出为文件夹。对于无法加载 Skill 的 Agent，服务器也会提供同一份指南
 
-移植附带源码的 Ren'Py 游戏还需要另一个 Skill，**`narraleaf-port-renpy`**。它与 **Ren2Leaf** 向导一同发布在 [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf)；Studio 导出的文件夹里也带有一份，可能旧于仓库中的版本。见[移植 Ren'Py 游戏](/zh/docs/studio/agent/make-a-game#renpy)
+移植附带源码的 Ren'Py 游戏还需要另一个 Skill，**`narraleaf-port-renpy`**。它与 **Ren2Leaf** 向导一同发布在 [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf)，Studio 并不随附，请从该仓库安装。见[移植 Ren'Py 游戏](/zh/docs/studio/agent/make-a-game#renpy)
 
 ## 下一步
 

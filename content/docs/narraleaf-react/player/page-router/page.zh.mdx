@@ -22,13 +22,13 @@ import { Page } from "narraleaf-react";
 </Page>
 ```
 
-当 `name` 为 `null`（或未传）时，该组件成为父 `Layout` 的 **默认页面**：当布局匹配且没有其他页面匹配时将会渲染它
+当 `name` 为 `null`（或未传）时，该组件是父 `Layout` 的**首页**：只有当当前路径与布局路径完全相等时才渲染。更深且没有匹配页面的路径（如 `/home/unknown`）不会渲染任何内容
 
 ## Props
 
 | 属性 | 类型 | 说明 |
 | ---- | ---- | ---- |
-| `name?` | `string \| null` | 相对于父 `Layout` 的路径段；`null` / `undefined` 表示默认页面 |
+| `name?` | `string \| null` | 相对于父 `Layout` 的路径段；`null` / `undefined` 表示该布局的首页 |
 | `children` | `React.ReactNode` | 页面内容 |
 
 > 组件已不再支持旧版的 `id`、`className`、`style` 等属性，动效相关属性由框架内部管理

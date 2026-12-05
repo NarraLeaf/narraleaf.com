@@ -5,6 +5,11 @@ description: Let an AI agent work on the project open in Studio over MCP, while 
 
 Studio can serve an MCP endpoint (the Model Context Protocol) on your own computer. Any agent that speaks MCP can then work on the project open in Studio: Claude Code, Claude Desktop, opencode, Codex, Cursor, Gemini CLI and others.
 
+<Figure
+    src="/static/img/docs/studio/en/agent-connect.webp"
+    alt="Agent access in Settings: the switches for allowing agents to connect, to change projects and full access, and the MCP endpoint address"
+/>
+
 An agent's edit goes through the same services as an edit made by hand. It appears on the canvas as it lands, it is saved by the same auto-save, and each call that changes the project is one step of undo. You can pause the agent, undo what it did, or edit alongside it at any moment.
 
 <Callout type="info">
@@ -23,9 +28,17 @@ Agent access needs Studio 1.5.0 or newer. Studio must be open while the agent wo
 | Blueprints | Read and write blueprints as `.bp` text, remove one left behind, and run one from a story row |
 | Translation and voice | Translate story lines, names, interface text, named keys and plugin text into the game's languages, marked **Machine** for you to review; set the voice languages and the recording file-name rule, and link recordings to their lines by name or one by one |
 | Plugins | Whatever the tools of a plugin loaded in the project offer. The built-in [Gallery](/docs/studio/blueprint/nodes/built-in-plugins/gallery) plugin's tools fill the Extra page with CGs, recollections, music and voice lines |
-| Checking and building | Run the project checks and the built-in tests, play the game in Dev Mode line by line and click, point and press keys in it, read the console, build for the current system, Windows, macOS, Linux or the web |
+| Checking and building | Run the project checks and the built-in tests, play the game in Dev Mode line by line and click, point and press keys in it, read the console, build for the current system, Windows, macOS, Linux, the web or the Player package |
 
 Every tool is listed in [Tools](/docs/studio/agent/tools).
+
+## Dev Mode and read-only editors
+
+An agent can take over Dev Mode for a play-test. The window it opens stays hidden and read-only, and closes when the agent becomes idle. Select **Take over** on the notice to use the session yourself, then **Continue** to hand it back.
+
+While an agent holds Dev Mode, your debug tools are read-only. Taking over interrupts its play-test; handing the session back lets it continue.
+
+An agent can also set the Story or Interface editor read-only while it works, so your edits do not land between its read and write. The editor shows a notice with a switch back to read-write. The same notice can return it to read-only. The lock expires after five minutes without agent calls, and lifts when the agent is paused.
 
 ## What it cannot do
 
@@ -42,7 +55,7 @@ Every tool is listed in [Tools](/docs/studio/agent/tools).
 
 **The `narraleaf-make-game` skill** is the guide the agent follows: the order of work, the text formats it writes, interface design rules and the traps to avoid. Studio exports it as a folder, and the server also serves the same guide to agents that cannot load skills.
 
-Porting a Ren'Py game that comes with its source needs a second skill, **`narraleaf-port-renpy`**. It is published in [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) together with the **Ren2Leaf** wizard; the folder Studio exports holds a copy too, which can be older than the one in that repository. See [Porting a Ren'Py game](/docs/studio/agent/make-a-game#renpy).
+Porting a Ren'Py game that comes with its source needs a second skill, **`narraleaf-port-renpy`**. It is published in [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) together with the **Ren2Leaf** wizard and is not bundled with Studio, so install it from that repository. See [Porting a Ren'Py game](/docs/studio/agent/make-a-game#renpy).
 
 ## Next
 

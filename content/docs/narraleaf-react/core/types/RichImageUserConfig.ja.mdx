@@ -1,21 +1,22 @@
 ---
 title: "RichImageUserConfig"
-description: リッチ `Image` の設定：通常の `src`、またはタグ定義と組み合わせたタグベースの `src` リゾルバ
+description: 削除済み。タグベースの画像は `IImageUserConfig` で設定します。
 ---
+<Callout type="warning">
+    削除済み
+</Callout>
+
+`RichImageUserConfig` と `TagDefinitions<T>` はエクスポートされなくなりました。タグベースの `src` を `IImageUserConfig` に直接渡してください。
+
 ```typescript
-type TagGroupDefinition = string[][];
-type TagSrcResolver<T extends TagGroupDefinition> = (...tags: SelectElementFromEach<T>) => string;
-type RichImageUserConfig<T extends TagGroupDefinition | null> = ImageConfig & {} & (T extends null ? {
-    src: string | StaticImageData;
-    tag?: never;
-} : T extends TagGroupDefinition ? {
-    src: TagSrcResolver<T>;
-    tag: TagDefinitions<T>;
-} : never);
+const image = new Image({
+    name: "alice",
+    src: {
+        groups: [["happy", "sad"]],
+        defaults: ["happy"],
+        resolve: (expression: string) => `/alice-${expression}.webp`,
+    },
+});
 ```
 
-リッチ画像の設定です。
-
-タグベースの画像を使う場合は、タグ定義とタグソースリゾルバを提供する必要があります。
-
-ImageConfig については、[ImageConfig](/ja/docs/narraleaf-react/core/types/ImageConfig) を参照してください。
+詳細は [IImageUserConfig](/ja/docs/narraleaf-react/core/types/IImageUserConfig) と [Image](/ja/docs/narraleaf-react/core/elements/image) を参照してください。

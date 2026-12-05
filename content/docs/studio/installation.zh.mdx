@@ -5,7 +5,9 @@ description: 下载并安装适用于 Windows 或 macOS 的 NarraLeaf Studio
 
 <StudioDownloads lang="zh" />
 
-下载链接指向最新发行版本。历史版本见 [releases 页面](https://github.com/NarraLeaf/NarraLeaf-Studio/releases)
+下载链接指向最新的稳定发行版本；标记为预发布的版本请在 [releases 页面](https://github.com/NarraLeaf/NarraLeaf-Studio/releases) 的 Pre-releases 中获取
+
+本文档对应 Studio 2.0
 
 若从 GitHub 下载缓慢，请使用 GitCode 镜像下载，文件与 GitHub 上的完全相同
 
@@ -25,7 +27,7 @@ Studio 不支持 Intel Mac。Intel Mac 仍可作为构建目标，参见[运行�
 **macOS** —— 打开 `.dmg`，将 NarraLeaf Studio 拖入「应用程序」
 
 <Callout type="warn">
-Studio 未经过代码签名，首次启动需要手动放行。Windows 上选择**更多信息 → 仍要运行**；macOS 上在**系统设置 → 隐私与安全性**中选择**仍要打开**，或移除隔离属性：
+Windows 构建未经过代码签名，首次启动需要手动放行：选择**更多信息 → 仍要运行**。macOS 构建使用项目自有证书签名；若 macOS 仍拦截首次启动，请在**系统设置 → 隐私与安全性**中选择**仍要打开**，或移除隔离属性：
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/NarraLeaf Studio.app"
@@ -45,11 +47,15 @@ Studio 在启动后不久以及运行期间每隔数小时检查是否有新版�
 
 **Windows** —— Studio 在后台下载并准备新版本，工作区标题栏的更新按钮显示进度，重启 Studio 即应用更新。如果想在**更新**面板中自己下载每个版本，请取消勾选**自动下载更新**
 
-**macOS** —— Studio 只提示新版本。请下载新的 `.dmg`，替换「应用程序」中的应用
+**macOS** —— Studio 在后台下载新的 zip，并在退出时由 Squirrel.Mac 替换应用。这要求应用带证书签名且所在位置可写；未签名、被转置（translocated）或只读的副本只会提示新版本，此时请下载新的 `.dmg` 并替换「应用程序」中的应用
 
 ### 升级到 1.4.0 [#upgrading-to-1-4-0]
 
 Studio 1.4.0 以第 14 版格式保存项目的界面，新增了[页面参数](/zh/docs/studio/workspace/ui-editor#page-params)。它第一次打开早期版本建立的项目时，会升级 `editor/ui/uidoc.json`，此后 Studio 1.3.x 及更早的版本会拒绝打开该项目，因此打开它的每台电脑都需要 1.4.0 或更高版本。这次升级不改动页面本身，只在文件里记下新的版本号
+
+### 升级到 2.0 [#upgrading-to-2-0]
+
+Studio 2.0 打开本机工程时不需要额外迁移。连接到 NarraLeaf Team 的工程需要 Studio 与服务器同意同一个文档内核，见[在 Studio 中连接](/zh/docs/team/connect#working-in-studio-20)。团队工程设置保存在项目之外，因此本机副本不会带上服务器地址
 
 ### 升级到 1.3.0 [#upgrading-to-1-3-0]
 

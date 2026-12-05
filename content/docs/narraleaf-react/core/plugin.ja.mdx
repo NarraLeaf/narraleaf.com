@@ -31,7 +31,7 @@ interface IGamePluginRegistry {
 ```
 
 - `name` プロパティはプラグインを一意に識別します。
-- `register` メソッドはゲームの初期化時に呼び出されます。
+- `register` メソッドは `game.use(plugin)` によって、`use()` が呼ばれた時点で同期的に呼び出されます。
 - `unregister` メソッドはゲームが破棄されるときに呼び出され、副作用を片付ける機会を与えます。
 
 `init` イベントを監視するプラグインの例です。
@@ -45,8 +45,8 @@ const plugin: IGamePluginRegistry = {
     name: "test_plugin",
 
     register: (game: Game) => {
-        // このロジックはゲームが初期化されたとき、
-        // かつプレイヤーコンポーネントが描画される前に実行される
+        // このロジックは game.use(plugin) が呼ばれたときに実行され、
+        // ゲームの初期化時ではない
         listenerToken = game.hooks.hook("init", () => {
             console.log("Game initialized");
         });

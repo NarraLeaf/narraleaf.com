@@ -21,7 +21,7 @@ type SentenceConfig = {
 
 ## voice
 
-播放的语音资源。若指定了 `voice`，将忽略 `voiceId`
+播放的语音资源。两者都给出时，能通过场景的语音表解析的 `voiceId` 优先；解析不到时才使用 `voice`
 
 ```ts
 character1.say("hello!", {

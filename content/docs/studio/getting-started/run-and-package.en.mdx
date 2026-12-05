@@ -5,6 +5,8 @@ description: Check a project in Dev Mode and build the files distributed to play
 
 Studio has two output paths: Dev Mode for checks during production, and a production build for distributable files. **Export Project** hands over the editable Studio project and does not produce a player build.
 
+The full Dev Mode reference, including language selection, live reload, debug tools and agent-held sessions, is on [Dev Mode](/docs/studio/getting-started/dev-mode).
+
 ## Run in Dev Mode
 
 Start Dev Mode from any of these:
@@ -14,6 +16,8 @@ Start Dev Mode from any of these:
 - The **Develop** menu.
 
 Dev Mode opens in a separate window. Reload the running content after changing a UI document or a Blueprint. Runtime logs and node traces appear in the debug tools and the console.
+
+When the project has more than one language, the Run menu's **Language** row chooses the language this session runs in. **Automatic** follows what a player would see; another choice does not change the player's saved language.
 
 <Figure
     src="/static/img/docs/studio/en/dev-mode-debug.webp"
@@ -57,6 +61,7 @@ Choose a platform, format, and architecture. The available targets depend on the
 - macOS artifacts can be built on any supported desktop system. On a Mac every format and architecture is offered: Studio itself runs only on Apple Silicon, and packages for Intel Mac players just the same. On Windows only `zip` is offered, built as a universal app by default so that it runs on every Mac. It cannot carry a certificate signature, so players allow its first launch under **System Settings → Privacy & Security**.
 - Linux artifacts can be built on any supported desktop system. On Windows, `zip` and `appimage` are offered.
 - Web, Android, and iOS artifacts can be built on any supported desktop system.
+- NarraLeaf Player packages (`.nlgame`) can be built on any supported desktop system. Players install them in the NarraLeaf Player. The package uses a publisher key, configured in **Project ▸ Settings ▸ Signing**, instead of a certificate.
 
 Android produces an APK for direct installation, an AAB for the Play Store upload, or both. iOS produces an IPA.
 </Step>
@@ -74,7 +79,7 @@ The dialog also lists the bundled plugins, locales, network policy, and asset pr
 
 Choose a writable directory. Existing artifacts with the same names are overwritten, and the Artifacts list names the files the selected targets will produce before the build starts. Two switches sit here as well: open the output folder when the build finishes, and — for a variant that has any — build this variant's DLC alongside it, each into its own folder beside the installers.
 
-How much the shipped assets are compressed is not decided here. It belongs to the project, under **Project → Settings → Compression**, and it is one switch each for images, audio and video.
+How much the shipped assets are compressed is not decided here. It belongs to the project, under **Project → Settings**, in three separate groups: **Image compression**, **Audio compression** and **Video compression**, one switch each.
 </Step>
 <Step>
 

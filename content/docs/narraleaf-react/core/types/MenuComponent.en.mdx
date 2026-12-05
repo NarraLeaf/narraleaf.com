@@ -1,15 +1,26 @@
 ---
 title: "MenuComponent"
-description: The slot type for `game.configure({ menu })`, the component contract a custom menu screen must satisfy.
+description: "The component slot for `game.configure({ menu })`: it receives the indexes of the choices to draw."
 ---
 ```typescript
-interface MenuElementProps {
-    prompt: Sentence;
-    choices: Choice[];
-    afterChoose: (choice: Choice) => void;
-    state: GameState;
+interface IUserMenuProps {
+    items: number[];
 }
-type MenuComponent = Components<MenuElementProps>;
+type MenuComponent = Components<IUserMenuProps>;
+```
+
+A custom menu receives only the indexes of the items to draw. Render each index with `GameMenu` and `Item`; they read the prompt, the choices and the choose callback from the surrounding menu context. The default menu works the same way:
+
+```tsx
+import { GameMenu, Item } from "narraleaf-react";
+
+function MyMenu({ items }: { items: number[] }) {
+    return (
+        <GameMenu>
+            {items.map((index) => <Item key={index} />)}
+        </GameMenu>
+    );
+}
 ```
 
 For Components, see [Components](/docs/narraleaf-react/core/types/Components)

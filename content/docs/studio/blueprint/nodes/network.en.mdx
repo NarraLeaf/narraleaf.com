@@ -5,32 +5,38 @@ description: Making an HTTP request while the game runs, and reading what comes 
 
 Three nodes for reading something from outside the game at run time: an online notice board, patch notes, a leaderboard. `Fetch` makes the request and hands back a Response; `Read Response Text` and `Read Response JSON` turn that Response into a value.
 
+<Figure
+    src="/static/img/docs/studio/en/node-network.webp"
+    alt="The Network category in the node creation popup"
+/>
+
 These are not for assets. Images, audio and video are project content, they ship inside the game, and fetching one at run time would make the game depend on a server to look right.
 
 ## Conventions
 
-- **The project has to allow it.** [Network access](/docs/studio/security#network-access) is **Off** in every new project, and while it is off these nodes cannot run. Either of the other two positions — Allowlist or Any host — lets them run, and an Allowlist also decides which addresses they may reach. See [When the project does not allow HTTP](#when-the-project-does-not-allow-http) below.
+- **The project has to allow it.** [Network access](/docs/studio/security#network-access) is **No network access** in every new project, and while it is off these nodes cannot run. Either of the other two positions — **Allowlisted addresses only** or **Any address** — lets them run, and the allowlist also decides which addresses they may reach. See [When the project does not allow HTTP](#when-the-project-does-not-allow-http) below.
 - **`Fetch` is latent; the two readers are not.** `Fetch` waits for the request, so it cannot back a Blueprint Value. The readers work on a Response the host already holds, so they return immediately, but they are still exec nodes and still cannot back a Blueprint Value.
 - **Only `http` and `https`.** Any other scheme is refused before a request is made. This is what keeps `file:` out, and with it the possibility of using this node to read the player's disk.
-- **The request is made by the game's main process, not by the page.** That is why an ordinary third-party API works here without sending CORS headers. The Web export is the exception and is subject to CORS like any other page.
+- **Desktop builds make the request from the game's main process, not from the page.** That is why an ordinary third-party API works here without sending CORS headers. The **Web export** is not the only exception: a **Player** build (`nlgame`) reuses the compiled web payload and runs it as ordinary page code, so its requests are page-origin and subject to CORS, and the `http`/`https` restriction is not enforced there.
 - **No cookies are sent.** The game holds no session with anyone, and ambient credentials would be a surprise the author never asked for.
 - **A response is capped at 8 MiB** and refused, not truncated, past that. **A request times out after 10 seconds** unless the `Timeout (s)` pin says otherwise, up to a ceiling of 60.
 - **The editor canvas cannot run them.** There is no host on the author-time canvas, so `Fetch` fails there with `This node runs only in a running game. Open Dev Mode to run it.` In the story editor's Game UI preview it makes no request and leaves by `networkError`.
 
 ## When the project does not allow HTTP
 
-With Network access set to Off, the shipped game is confined to its own protocol and every HTTP request is cancelled, so a network node in the graph is code that cannot run. Three things say so, at falling distance from the author:
+With Network access set to **No network access**, the shipped game is confined to its own protocol and every HTTP request is cancelled, so a network node in the graph is code that cannot run. Four things say so, at falling distance from the author:
 
 | Where | What happens |
 | --- | --- |
 | Blueprint editor | The `network/fetch-disallowed` project check reports the node as an error. |
 | Production build | The build is refused and names the blueprint. This refusal is not part of the project-checks sweep and is not affected by its settings. |
 | Run time | The request is refused before it is issued, and `Fetch` leaves by `networkError`. |
+| Dev Mode preview | The preview window installs the same policy, so the request is refused there as well. |
 
-The remedy is either one: move Network access off Off — to Allowlist, naming the addresses, or to Any host — or remove the nodes.
+The remedy is either one: move Network access off **No network access** — to **Allowlisted addresses only**, naming the addresses, or to **Any address** — or remove the nodes.
 
 <Callout type="warn">
-The setting is not enforced in the **Web export**. It works through a content security policy and a request filter that only a desktop shell has, and a game served over HTTP(S) is already on the network by construction. Network nodes run in a Web build. The build refusal above still applies to Web targets, so a project with the setting off cannot produce one either way.
+**No network access** is not enforced in the **Web export** or in a **Player** build. Both serve the game over HTTP(S) and run it as page code, so network nodes run there; the Web export enforces the allowlist through its Content-Security-Policy, while Player builds do not enforce the HTTP restriction. The build refusal above still applies to both targets, so a project with the setting on **No network access** cannot produce either one.
 </Callout>
 
 ## Fetch
@@ -62,7 +68,7 @@ Sends a request and waits for it to finish. Which execution pin it leaves by dep
 
 `Request Body` is sent only by `POST`, `PUT` and `PATCH`; the other methods ignore the pin.
 
-`networkError` is the catch-all for "no HTTP response happened": DNS failure, connection refused, a scheme that is not http(s), a response over the size cap, a project whose Network access is Off, and an address an Allowlist does not name. They share a pin because an author's response to all of them is the same — there is no data, show the player something else — and the `Error` pin says which it was.
+`networkError` is the catch-all for "no HTTP response happened": DNS failure, connection refused, a scheme that is not http(s), a response over the size cap, a project whose Network access is **No network access**, and an address the allowlist does not name. They share a pin because an author's response to all of them is the same — there is no data, show the player something else — and the `Error` pin says which it was.
 
 **`Response` is produced on `httpError` too.** A REST API's 404 usually carries the JSON that says what was not found, and a graph that branches there needs to be able to read it.
 

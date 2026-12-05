@@ -78,7 +78,7 @@ game.getLiveGame().getStorable()
 ```typescript
 scene.action([
     Condition
-        .If(persis.equals("id", persis.get("player_id")), [
+        .If(persis.equals("name", "John Smith"), [
             character1.say("ID 匹配！")
         ])
 ]);
@@ -86,7 +86,7 @@ scene.action([
 // 或使用 lambda 处理程序
 scene.action([
     Condition
-        .If(persis.equals("id", (ctx) => ctx.storable.getNamespace("player").get("player_id")), [
+        .If(persis.equals("name", (ctx) => ctx.storable.getNamespace<PersisData>("persis").get("name")), [
             character1.say("玩家 ID 匹配！")
         ])
 ]);
@@ -108,7 +108,7 @@ scene.action([
 ```typescript
 scene.action([
     Condition
-        .If(persis.notEquals("id", persis.get("player_id")), [
+        .If(persis.notEquals("name", "Jane Doe"), [
             character1.say("ID 不匹配！")
         ])
 ]);
@@ -116,7 +116,7 @@ scene.action([
 // 或使用 lambda 处理程序
 scene.action([
     Condition
-        .If(persis.notEquals("id", (ctx) => ctx.storable.getNamespace("player").get("player_id")), [
+        .If(persis.notEquals("name", (ctx) => ctx.storable.getNamespace<PersisData>("persis").get("name")), [
             character1.say("玩家 ID 不匹配！")
         ])
 ]);

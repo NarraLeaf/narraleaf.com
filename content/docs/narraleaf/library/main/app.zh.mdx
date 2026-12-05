@@ -73,13 +73,7 @@ const saves = await app.listGameData();
 await app.deleteGameData("slot-1");
 ```
 
-存档 id 必须是安全 storage key。它可以包含字母、数字、`_`、`-` 和 `.`，不能包含路径分隔符或 `..`
-
-```ts
-import { assertSafeStorageKey } from "narraleaf";
-
-assertSafeStorageKey("slot-1", "Save id");
-```
+存档 id 就是存档后端保存该槽位时使用的名字。请只用一个路径段——字母、数字、`_`、`-` 与 `.`——因为 0.1.1 会原样传递该 id：路径分隔符或 `..` 在到达后端之前不会被拒绝
 
 ## JSON Stores
 

@@ -70,7 +70,7 @@ game.hooks.unhook("init", listener); // remove the hook
 <Steps>
 <Step>
 
-This hook is called when the game is initialized and before the player has rendered.
+This hook runs from the Player's `onReady` effect — after the Player has rendered — and only when an `onReady` prop is supplied. Without `onReady`, it never fires.
 
 ```typescript
 game.hooks.hook("init", () => {

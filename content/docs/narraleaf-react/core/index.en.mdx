@@ -150,7 +150,7 @@ import {Story} from "narraleaf-react";
 ...your scenes
 */
 
-const story = new Story();
+const story = new Story("My Story");
 story.entry(scene1);
 
 export default story;
@@ -242,9 +242,7 @@ Here is an example of a complete story.
         // Create a story
         const story = new Story("My Story");
         const scene1 = new Scene("Scene 1", {
-            background: {
-                url: "https://via.placeholder.com/1920x1080"
-            },
+            background: "https://via.placeholder.com/1920x1080",
         });
 
         // define your characters
@@ -274,13 +272,12 @@ Here is an example of a complete story.
         ```tsx
         "use client";
 
-        import { Game, GameProviders, Player } from "narraleaf-react";
-        import { useState } from "react";
+        import { GameProviders, Player } from "narraleaf-react";
         import { story } from "./story";
 
         export default function App() {
             return (
-                <GameProviders game={game}>
+                <GameProviders>
                     <Player 
                         // pass the story to the Player component
                         story={story} 

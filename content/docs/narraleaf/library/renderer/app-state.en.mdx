@@ -69,7 +69,7 @@ Current public state keys:
 
 ## Continue Game
 
-`continueGame()` loads the latest regular save if one exists.
+`continueGame()` picks the latest regular save and starts loading it. It does not await that load: the promise resolves to `true` as soon as a save is picked, before the game state has been restored. It resolves to `null` when there is no regular save.
 
 ```tsx
 const continued = await app.continueGame();

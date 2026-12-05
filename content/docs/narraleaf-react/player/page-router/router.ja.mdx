@@ -436,12 +436,11 @@ router.canGoForward();
 ### Layout と Page を組み合わせた例
 
 ```tsx
-import { RouterProvider, RootLayout, Layout, Page, useRouter } from "narraleaf-react";
+import { Layout, Page, useRouter } from "narraleaf-react";
 
 function MyPages() {
   return (
-    <RouterProvider>
-      <RootLayout>
+    <>
         {/* /home */}
         <Layout name="home">
           {/* default page: /home */}
@@ -461,8 +460,7 @@ function MyPages() {
             <About />
           </Page>
         </Layout>
-      </RootLayout>
-    </RouterProvider>
+    </>
   );
 }
 ```

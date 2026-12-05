@@ -19,13 +19,14 @@ type Notification = {
 
 ```tsx
 import { useState } from "react";
-import { INotificationsProps, useGame } from "narraleaf-react";
+import { Notifications, useGame } from "narraleaf-react";
+import type { INotificationsProps } from "narraleaf-react";
 ```
 
 2. 实现通知组件
 
 ```tsx
-function GameNotification({ notifications }: { notifications: Notification[] }) {
+function GameNotification({ notifications }: INotificationsProps) {
     return (
         <Notifications
             className="absolute top-0 left-0 w-full h-full"

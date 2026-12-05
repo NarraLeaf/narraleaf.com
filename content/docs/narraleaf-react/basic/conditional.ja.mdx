@@ -40,7 +40,7 @@ scene.action([
 ```ts
 scene.action([
     Condition.If(({ $ }) => {
-        const state = $("persistent:player");
+        const state = $<{ hasKey: boolean; coins: number }>("persistent:player");
         return state.get("hasKey") && state.get("coins") >= 10;
     }, [
         alice.say("門が開いた。"),

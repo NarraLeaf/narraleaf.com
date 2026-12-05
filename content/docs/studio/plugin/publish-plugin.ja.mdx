@@ -1,0 +1,197 @@
+---
+title: ストアに公開する
+description: 自分のリポジトリでリリースし、NarraLeaf/Plugins に登録のプルリクエストを 1 つ送って、プラグインを Studio のストアに掲載する
+---
+
+ストアへの掲載は、インストールの前提ではありません。誰でも[フォルダから](/ja/docs/studio/plugin/install-plugin#フォルダから)のインストールであなたのプラグインを入れられます。ストアが解決するのは、別の問題――利用者がどうやってそれを見つけ、どうやって更新を受け取るか――です。
+
+ストアの裏側にあるのは、[NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) リポジトリのインデックスです。このリポジトリは**プラグインのソースを置きません**。ソースとリリースはあなた自身のリポジトリに残り、レジストリはバージョンごとに 1 つのリリース zip を登録するだけです。登録が審査されてマージされると、その zip は Plugins リポジトリ自身のリリースにコピーされ、Studio はそのコピーをダウンロードします。
+
+| 手順 | 場所 | 内容 |
+| --- | --- | --- |
+| リリース | あなたのリポジトリ | `v<バージョン>` タグをプッシュすると、ワークフローが zip をビルドしてリリースを公開します。 |
+| 登録 | Plugins のフォーク | zip の URL で登録スクリプトを実行し、`plugin.json` を埋めます。 |
+| 審査 | Plugins のプルリクエスト | CI が zip をダウンロードしてバイト単位で比較し、メンテナーが動作と権限を審査します。 |
+| 掲載 | マージ後に自動 | zip が Plugins のリリースにコピーされ、インデックスが更新され、ストアに新しいバージョンが表示されます。 |
+
+事前に提案の issue を立てる必要はありません。プルリクエストを直接送ってください。ストアに合わないプラグインであれば審査でその理由を伝えます。コードはもともとあなたのリポジトリにあるので、無駄にはなりません。
+
+## ソースリポジトリを用意する
+
+Plugins リポジトリの [`template/`](https://github.com/NarraLeaf/Plugins/tree/master/template) は、それ自体が完結したリポジトリです。ビルドスクリプト、パッケージングスクリプト、リリースワークフローがすでに揃っています。これをコピーして自分のリポジトリの出発点にします。
+
+```bash
+cp -r Plugins/template yourname.hello
+cd yourname.hello
+git init
+corepack enable && yarn install && yarn build
+```
+
+名前の変更は[最初のプラグインを作る](/ja/docs/studio/plugin/create-first-plugin#名前を変更する)を参照してください。`manifest.json` と `package.json` の `version` は一致している必要があり、パッケージングスクリプトがこれを確認します。
+
+### zip の形
+
+ストアは、zip の中に**プラグイン ID と同じ名前のフォルダが 1 つだけ**あり、その中にビルド成果物と `manifest.json` が入っていることを要求します。利用者が展開したあとに「フォルダからインストール」で選ぶ、まさにそのフォルダです。
+
+<Files>
+  <Folder name="yourname.hello-1.0.0.zip" defaultOpen>
+    <Folder name="yourname.hello" defaultOpen>
+      <File name="manifest.json" />
+      <File name="main.js" />
+      <File name="runtime.js" />
+      <File name="icon.png" />
+    </Folder>
+  </Folder>
+</Files>
+
+テンプレートの `scripts/package.mjs` はまさにこの形を出力します。その前に、マニフェストが宣言するエントリー、アイコン、エージェントガイドがすべて `dist/` にあることも確認します。テンプレートを使わない場合は、同じ構成を自分で用意してください。
+
+## リリースする
+
+<Steps>
+<Step>
+
+### 手元で試す
+
+```bash
+yarn build && node scripts/package.mjs
+```
+
+zip は `.out/yourname.hello-1.0.0.zip` に書き出されます。展開したフォルダを Studio にインストールし、プラグインが読み込まれること、権限プロンプトに想定どおりの項目が並ぶことを確認してください。
+
+</Step>
+<Step>
+
+### タグをプッシュする
+
+`manifest.json` と `package.json` のバージョンを上げてコミットし、対応するタグをプッシュします。
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+テンプレートの `release.yml` が型チェック、ビルド、パッケージングを行い、zip をそのタグの GitHub リリースに添付します。タグとマニフェストのバージョンが食い違う場合、ワークフローは誤ったパッケージを公開せずに失敗します。
+
+</Step>
+</Steps>
+
+登録に使うのは、この zip のダウンロード URL です。たとえば `https://github.com/yourname/yourname.hello/releases/download/v1.0.0/yourname.hello-1.0.0.zip` のような形になります。
+
+## 登録する
+
+<Steps>
+<Step>
+
+### フォークして登録スクリプトを実行する
+
+[NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) をフォークし、`master` からブランチを切って、zip の URL でスクリプトを実行します。
+
+```bash
+node scripts/register.mjs https://github.com/yourname/yourname.hello/releases/download/v1.0.0/yourname.hello-1.0.0.zip \
+  --license MIT --category blueprint
+```
+
+スクリプトは zip をダウンロードし、その中の `manifest.json`(宣言されていればアイコンも)をそのまま `plugins/yourname.hello/` にコピーし、`plugin.json` を書き出して、`index.json` を再生成します。ソースリポジトリは既定で zip がリリースされている GitHub リポジトリになります。そうでない場合は `--repository <URL>` で指定してください。
+
+`package.json` にテンプレートと同じ `narraleaf` ブロックがあるなら、代わりに `--from-package <あなたのリポジトリ>/package.json` を渡すと、ライセンス、カテゴリー、キーワード、ホームページ、Studio のバージョン範囲、ローカライズされたストアの文言がそこから読み込まれます。
+
+</Step>
+<Step>
+
+### plugin.json を埋める
+
+`plugin.json` には、ストアが必要としてパッケージには含まれない情報だけを書きます。名前、説明、発行者、アイコン、貢献内容、権限はすべてマニフェストから取られるので、ここでは繰り返しません。
+
+```json title="plugins/yourname.hello/plugin.json"
+{
+  "$schema": "../../schema/registration.schema.json",
+  "repository": "https://github.com/yourname/yourname.hello",
+  "download": "https://github.com/yourname/yourname.hello/releases/download/v1.0.0/yourname.hello-1.0.0.zip",
+  "license": "MIT",
+  "categories": ["blueprint"],
+  "keywords": ["dialogue"],
+  "studioVersion": ">=2.0.0",
+  "locales": {
+    "ja": { "name": "ハロー", "description": "入門用のプラグイン" }
+  }
+}
+```
+
+| フィールド | 必須 | 意味 |
+| --- | --- | --- |
+| `repository` | はい | ソースリポジトリの `https` URL |
+| `download` | はい | このバージョンのリリース zip の `https` URL |
+| `license` | はい | `MIT` などの SPDX ライセンス識別子 |
+| `categories` | はい | `blueprint`、`ui`、`assets`、`story`、`workflow`、`integration`、`theme`、`other` のうち 1 つ以上 |
+| `keywords` | | ストアの検索に使うキーワード |
+| `homepage` | | プラグインのホームページまたはドキュメントの `https` URL |
+| `studioVersion` | | プラグインが動作する Studio のバージョン範囲(semver)。Studio はこれを強制します。範囲外のビルドにはインストールボタンの代わりに必要なバージョンが表示されます |
+| `locales` | | 言語タグごとのストア上の名前と説明 |
+
+</Step>
+<Step>
+
+### 手元で検査する
+
+```bash
+node scripts/validate.mjs yourname.hello          # オフライン:登録とマニフェストの検査
+node scripts/verify-packages.mjs yourname.hello   # zip をダウンロードして登録と比較
+node scripts/generate-index.mjs                   # plugin.json を編集したあとに再生成
+```
+
+</Step>
+<Step>
+
+### プルリクエストを送る
+
+`plugins/yourname.hello/` と `index.json` をコミットし、`master` に向けてプルリクエストを作成して、テンプレートを埋めます。**権限は 1 つずつ理由を書いてください。** プラグインはサンドボックスで動かないため、権限の承認は本物の信頼です。理由のない申請は差し戻されます。
+
+</Step>
+</Steps>
+
+## CI が検査すること
+
+プルリクエストの `Registry` チェックが通らなければマージできません。このチェックは次のことを行います。
+
+- `plugin.json` を検証し、コピーされた `manifest.json` を Studio がインストール時に使うのと同じ規則で検証する
+- ディレクトリ名がプラグイン ID と一致することを確認する
+- zip をダウンロードし、ID と同じ名前のフォルダが 1 つだけあること、`plugin.json` の隣にある `manifest.json` とアイコンが中身と**バイト単位で一致**すること、マニフェストが宣言するすべてのファイル――エントリー、アイコン、エージェントガイド、同梱バイナリとその `sha256`――がパッケージ内にあることを確認する
+- アイコンを宣言している場合、`.png`、`.webp`、`.jpg`、`.jpeg` のいずれかで、正方形、64〜512 ピクセル、512 KB 以下であることを求める
+- そのバージョンがすでに公開済みなら、zip が公開時とまったく同じファイルであることを求める
+- `index.json` が再生成されていることを確認する
+
+登録済みプラグインの更新では、登録済みバージョンからの権限の変化も結果に一覧表示されます。
+
+## 審査で見ること
+
+CI を通ったことは、パッケージが揃っていることを意味するだけです。メンテナーはさらに次の点を見ます。
+
+- **権限は最小限に。** ファイルシステムや外部 API に関わる権限は特に念入りに審査されます。プラグインが実際に使う能力だけを申請してください
+- **登録するものはすべて宣言する。** `register*` に渡すブループリントノードとウィジェットの型はすべて `contributes` に現れ、プラグイン ID を接頭辞に持っている必要があります。そうでなければ Studio は読み込み時にエラーを投げます
+- **ホストのモジュールは外部のままに。** `react`、`react-dom`、`narraleaf-studio/*` をバンドルしないでください。ホストが import map で提供します。テンプレートの `build.mjs` はすでにそう設定されています
+- **バージョン番号は正直に。** 貢献済みの型の削除や名前変更、ピンの削除にはメジャーバージョンの更新が必要で、プルリクエストでの説明も求められます。規則は[最初のプラグインを作る](/ja/docs/studio/plugin/create-first-plugin#公開)を参照してください
+
+## マージのあと
+
+`master` にマージされると、公開ワークフローが zip をもう一度ダウンロードしてすべての検査を繰り返し、Plugins リポジトリの `yourname.hello@1.0.0` リリースに添付して、GitCode ミラーに同期します。インデックスはこれらのコピーだけを指すので、次のようになります。
+
+- ストアからのダウンロードはあなたのリポジトリに依存しません。あとで自分のリリースを削除したり変更したりしても、掲載済みのバージョンには影響しません
+- **公開済みのバージョンは変更できません。** 同じバージョン番号で別の zip を出すと CI が拒否します。バージョンを上げてリリースし直してください
+- 利用者の Studio が GitHub と GitCode のどちらから読み込んでも、ダウンロードされるのは同じファイルです
+
+Studio は次にストアを更新したときに新しいプラグインを表示し、古いバージョンをインストール済みの利用者には Installed リストに **Update available** が表示されます。
+
+## 新しいバージョンをリリースする
+
+自分のリポジトリで新しいバージョンのタグをプッシュし、リリースができたら、Plugins のフォークで新しい zip の URL を使って登録スクリプトをもう一度実行します。
+
+```bash
+node scripts/register.mjs https://github.com/yourname/yourname.hello/releases/download/v1.1.0/yourname.hello-1.1.0.zip
+```
+
+`plugin.json` の他のフィールドはそのまま残り、変わるのは `download` と、コピーされたマニフェストとアイコンだけです。上と同じように検査し、コミットしてプルリクエストを送ってください。審査では新しいバージョンで何が増えたか、とりわけ新しい権限が重点的に見られます。
+
+## 公式プラグイン
+
+ID が `narraleaf.` で始まる公式プラグインは、[NarraLeaf/Official-Plugins](https://github.com/NarraLeaf/Official-Plugins) で開発・審査されています。登録の仕組みは同じです。リリースワークフローが Plugins に登録のプルリクエストを自動で作成し、`Registry` チェックが通るとマージされます。CI はコミュニティプラグインとまったく同じようにパッケージを比較します。

@@ -1,8 +1,8 @@
 ---
 title: "useRouter"
-description: useRouter 钩子，创建或获取操作 LayoutRouter 的 Router 实例
+description: useRouter 钩子，返回 RouterProvider 提供的 Router 实例
 ---
-创建一个路由器实例
+获取路由器实例。`useRouter` 不接受参数；路由器由游戏创建，并通过 `RouterProvider` 共享。在 provider 之外调用会抛出错误
 
 ```tsx
 import { useRouter } from "narraleaf-react";
@@ -15,7 +15,7 @@ const router = useRouter();
 ## 定义
 
 ```typescript
-function useRouter(defaultId?: string): Router;
+function useRouter(): Router;
 ```
 
 有关路由器实例的更多信息，请查看 [Router](/zh/docs/narraleaf-react/player/page-router/router)

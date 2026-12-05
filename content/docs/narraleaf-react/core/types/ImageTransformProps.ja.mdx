@@ -1,33 +1,16 @@
 ---
 title: "ImageTransformProps"
-description: 画像の変換がその間をアニメーションする、不透明度・スケール・回転・位置の各プロパティ
+description: 画像の変換がその間をアニメーションする、表示可能要素と視覚効果のプロパティ
 ---
 ```ts
-type ImageTransformProps = {
-    opacity: number;
-    scale: number;
-    rotation: number;
-    display: boolean;
-} & {
-    position: RawPosition | IPosition;
-};
+type ImageTransformProps = CommonDisplayableConfig & VisualEffectTransformProps;
 ```
 
-## opacity
-
-画像の不透明度です。値は 0 から 1 の間である必要があります。
-
-## scale
-
-画像の拡大率です。値は 0 より大きい必要があります。
+`CommonDisplayableConfig` はすべての表示可能要素が共有するチャンネル（`rotation`、`position`、`opacity`、`alt`、`scaleX`、`scaleY`、`zoom`）を持ち、`VisualEffectTransformProps` が CSS 効果のチャンネルを追加します。
 
 ## rotation
 
 画像の回転角度です。単位は度です。
-
-## display
-
-このプロパティは使用しないでください。
 
 ## position
 
@@ -47,3 +30,29 @@ type ImageTransformProps = {
 >     }
 > ], {}));
 > ```
+
+## opacity
+
+画像の不透明度です。値は 0 から 1 の間である必要があります。
+
+## alt
+
+画像の代替テキストです。
+
+## scaleX
+
+水平方向の拡大率です。負の値は画像を反転します。
+
+## scaleY
+
+垂直方向の拡大率です。負の値は画像を反転します。
+
+## zoom
+
+ズーム倍率です。`1` で元のサイズを保ちます。画像を縦横比を保って拡大縮小する通常の方法です。
+
+## 視覚効果
+
+`VisualEffectTransformProps` は `maskImage`、`maskSize`、`maskPosition`、`maskRepeat`、`maskMode`、`clipPath`、`filter`、`backdropFilter`、`mixBlendMode` を追加します。値は同名の CSS プロパティと同じです。
+
+`CommonDisplayableConfig` については、[CommonDisplayableConfig](/ja/docs/narraleaf-react/core/types/CommonDisplayableConfig) を参照してください。

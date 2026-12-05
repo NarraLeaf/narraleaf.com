@@ -40,7 +40,7 @@ Return shape:
 - `quickSave()`: stores the current game using NarraLeaf's quick-save id.
 - `quickRead()`: reads the quick save.
 
-`save`, `quickSave`, and bridge failures throw errors.
+`save` and `quickSave` resolve even when the main process reports a failure — only `read` and `readGame` inspect the result, so a bridge failure while saving is not surfaced as an exception.
 
 ## Current Snapshot
 
@@ -93,12 +93,6 @@ It throws on bridge failure and returns `null` when the save is missing or does 
 
 ## Save Id Rules
 
-Save ids are validated in the main process. They must:
-
-- be non-empty strings
-- be at most `200` characters
-- be a single path segment
-- not contain `..`
-- match `^[a-zA-Z0-9_.-]+$`
+Save ids are passed to the main process unchanged and are not validated. The storage layer joins the id with the save directory (`<id>.dat`), so an id containing a path separator or `..` can write outside it. Treat ids as trusted constants you control, not as user input.
 
 > **Note:** The main process has lower-level delete-save support, but the current renderer public APIs do not expose a delete helper. Use a custom main event if your app needs delete UI today.

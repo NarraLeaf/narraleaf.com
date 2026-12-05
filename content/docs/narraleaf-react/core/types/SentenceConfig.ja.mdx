@@ -23,7 +23,7 @@ type SentenceConfig = {
 
 台詞を話すボイスです。
 
-`voice` を指定した場合、`voiceId` は無視されます。
+両方を指定した場合、シーンのボイスマップで解決できる `voiceId` が優先され、解決できないときだけ `voice` が使われます。
 
 ```ts
 character1.say("hello!", {

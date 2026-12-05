@@ -40,7 +40,7 @@ export function SaveButton() {
 - `quickSave()`：使用 NarraLeaf 的 quick-save id 保存当前游戏
 - `quickRead()`：读取快速存档
 
-`save`、`quickSave` 以及 bridge 失败都会抛出错误
+`save` 与 `quickSave` 即使主进程报告失败也会正常解析——只有 `read` 与 `readGame` 会检查结果，因此保存时的 bridge 失败不会以异常形式暴露
 
 ## 当前快照
 
@@ -93,12 +93,6 @@ const savedGame = await readGame("slot-1");
 
 ## Save Id 规则
 
-存档 id 会在主进程校验。它必须：
-
-- 是非空字符串
-- 最长 `200` 个字符
-- 是单个路径片段
-- 不包含 `..`
-- 匹配 `^[a-zA-Z0-9_.-]+$`
+存档 id 会原样传给主进程，不做校验。存储层把 id 与存档目录拼接（`<id>.dat`），因此含路径分隔符或 `..` 的 id 可以写到目录之外。请把 id 当作由你控制的受信常量，而不是用户输入
 
 > **注意：** 主进程有更底层的删除存档支持，但当前 renderer 公共 API 尚未暴露 delete helper。如果你的应用现在需要删除 UI，请使用自定义主进程事件

@@ -1,29 +1,39 @@
 ---
 title: "TransformDefinitions.CommonTransformProps"
-description: 每个变换定义共有的持续时间、缓动、延迟与同步选项
+description: 所有变换定义共有的时长、缓动、延迟与序列位置选项
 ---
 ```typescript
 type CommonTransformProps = {
     duration: number;
     ease: EasingDefinition;
     delay: number;
+    at: TransformDefinitions.SequenceAtDefinition;
 } & {
-    sync: boolean;
+    /** @deprecated 无效果：没有代码读取它 */
+    sync?: boolean;
 };
 ```
 
 ## duration
 
-过渡的持续时间，以毫秒为单位
+变换的时长，单位为毫秒
 
 ## ease
 
-过渡的缓动函数，参见 [EasingDefinition](/zh/docs/narraleaf-react/core/types/EasingDefinition)
+变换的缓动函数，参见 [EasingDefinition](/zh/docs/narraleaf-react/core/types/EasingDefinition)
 
 ## delay
 
-过渡的延迟时间，以毫秒为单位
+变换的延迟，单位为毫秒
+
+## at
+
+这一步在序列中的起点：从 0 开始的下标，或用 `+n`、`-n` 表示的相对当前步的偏移
+
+```ts
+type SequenceAtDefinition = number | `+${number}` | `-${number}`;
+```
 
 ## sync
 
-为 `true` 时，当前步骤完成后才执行下一步
+已弃用且无效果。保留在类型中仅为兼容，没有代码读取它
