@@ -74,6 +74,7 @@ interface ReleaseAsset {
 
 interface Release {
   tag_name: string;
+  html_url: string;
   draft: boolean;
   prerelease: boolean;
   assets: ReleaseAsset[];
@@ -147,10 +148,9 @@ async function fetchReleases(): Promise<Release[]> {
 
     const releases = (await response.json()) as Release[];
 
-    // Newest first, as GitHub returns them. Drafts are invisible to visitors
-    // anyway, and `nightly` is a prerelease that is re-cut constantly — neither
-    // is what someone landing on the download page is asking for.
-    return releases.filter((release) => !release.draft && !release.prerelease);
+    // Drafts are invisible to visitors anyway. Pre-releases are kept: the beta
+    // announcement reads the same cached list and picks the newest one.
+    return releases.filter((release) => !release.draft);
   } catch {
     // A failed lookup degrades to the releases page rather than breaking the page.
     return [];
@@ -198,7 +198,7 @@ function formatSize(bytes: number): string {
  * boundary.
  */
 export async function getStudioRelease(): Promise<StudioReleaseInfo> {
-  const releases = await fetchReleases();
+  const releases = (await fetchReleases()).filter((release) => !release.prerelease);
 
   // One release for every row, rather than the newest asset per platform: a page
   // offering a 0.5.0 Windows build beside a 0.4.0 macOS build under a single
@@ -224,5 +224,34 @@ export async function getStudioRelease(): Promise<StudioReleaseInfo> {
         size: asset ? formatSize(asset.size) : null,
       };
     }),
+  };
+}
+
+export type StudioPrereleaseInfo = {
+  tag: string;
+  /** The tag without its leading `v`, hyphens read as spaces: `2.0.0 Beta`. */
+  version: string;
+  url: string;
+};
+
+/**
+ * The announcement banner's pre-release, if there is one.
+ *
+ * `nightly` is a prerelease that is re-cut constantly and is not something to
+ * announce, so it is left out. `null` when there is no pre-release or the lookup
+ * failed; the banner is then omitted rather than pointing at a guess.
+ */
+export async function getStudioPrerelease(): Promise<StudioPrereleaseInfo | null> {
+  const releases = await fetchReleases();
+  const release = releases.find(
+    (candidate) => candidate.prerelease && candidate.tag_name.toLowerCase() !== 'nightly',
+  );
+
+  if (!release) return null;
+
+  return {
+    tag: release.tag_name,
+    version: release.tag_name.replace(/^v/i, '').replace(/-/g, ' '),
+    url: release.html_url,
   };
 }

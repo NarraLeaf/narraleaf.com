@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, BookOpen, ExternalLink, ShieldAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, ExternalLink, FlaskConical, ShieldAlert } from 'lucide-react';
 import { docsRoute } from '@/lib/shared';
 import { isLocale, type Locale, localizedPath } from '@/lib/i18n';
 import {
   DEFAULT_DOWNLOAD_SOURCE,
   STUDIO_RELEASES_PAGE,
+  getStudioPrerelease,
   getStudioRelease,
 } from '@/lib/studio-release';
 import { jsonLdScript, landingMetadata } from '@/lib/seo';
@@ -24,6 +25,12 @@ type DownloadPageCopy = {
   title: string;
   description: string;
   panel: DownloadPanelCopy;
+  prerelease: {
+    /** `{version}` is replaced with the pre-release's version. */
+    title: string;
+    body: string;
+    cta: string;
+  };
   requirements: {
     title: string;
     columns: [string, string, string];
@@ -58,6 +65,11 @@ const copyByLocale = {
           mirror: 'GitCode mirror',
         },
       },
+    },
+    prerelease: {
+      title: '{version} is available on GitHub',
+      body: 'The pre-release is a preview build and may still change before it becomes stable.',
+      cta: 'View the pre-release',
     },
     requirements: {
       title: 'Requirements',
@@ -95,6 +107,11 @@ const copyByLocale = {
         },
       },
     },
+    prerelease: {
+      title: '{version} 已在 GitHub 发布',
+      body: '该预发布版本仍属预览，稳定版发布前可能有改动',
+      cta: '查看预发布',
+    },
     requirements: {
       title: '系统要求',
       columns: ['平台', '最低版本', '架构'],
@@ -130,6 +147,11 @@ const copyByLocale = {
           mirror: 'GitCode ミラー',
         },
       },
+    },
+    prerelease: {
+      title: '{version} を GitHub で公開しています',
+      body: 'プレリリース版はプレビューです。安定版になる前に変更される可能性があります。',
+      cta: 'プレリリースを見る',
     },
     requirements: {
       title: '動作環境',
@@ -169,6 +191,7 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
   const locale = lang as Locale;
   const copy = copyByLocale[locale];
   const release = await getStudioRelease();
+  const prerelease = await getStudioPrerelease();
   const docsUrl = (path: string) => localizedPath(`${docsRoute}${path}`, locale);
 
   return (
@@ -208,6 +231,29 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
             copy={copy.panel}
             defaultSource={DEFAULT_DOWNLOAD_SOURCE}
           />
+
+          {prerelease ? (
+            <section className="flex gap-3 rounded-xl border border-fd-primary/25 bg-fd-primary/5 p-4">
+              <FlaskConical className="mt-0.5 size-5 shrink-0 text-fd-primary" />
+              <div className="space-y-1">
+                <p className="text-sm font-medium">
+                  {copy.prerelease.title.replace('{version}', prerelease.version)}
+                </p>
+                <p className="text-sm leading-6 text-fd-muted-foreground">
+                  {copy.prerelease.body}
+                </p>
+                <a
+                  href={prerelease.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-fd-primary hover:underline"
+                >
+                  {copy.prerelease.cta}
+                  <ArrowRight className="size-4" />
+                </a>
+              </div>
+            </section>
+          ) : null}
 
           <section className="space-y-3">
             <h2 className="text-sm font-medium tracking-wide text-fd-muted-foreground uppercase">

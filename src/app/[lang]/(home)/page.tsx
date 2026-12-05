@@ -1,6 +1,6 @@
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Download, ExternalLink } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, ExternalLink, FlaskConical } from 'lucide-react';
 import { studioSlides } from '@/assets/studio-slides';
 import studioWorkspaceImage from '@/assets/home/studio-workspace.webp';
 import {
@@ -16,7 +16,7 @@ import {
 import { isLocale, type Locale, localizedPath } from '@/lib/i18n';
 import { jsonLdScript, landingMetadata } from '@/lib/seo';
 import { studioApplicationJsonLd } from '@/lib/structured-data';
-import { getStudioRelease } from '@/lib/studio-release';
+import { getStudioPrerelease, getStudioRelease } from '@/lib/studio-release';
 import { StudioVideo } from '@/components/studio-video';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -44,6 +44,13 @@ type SectionCopy = {
   eyebrow: string;
   title: string;
   description: string;
+};
+
+type ReleaseBannerCopy = {
+  /** `{version}` is replaced with the pre-release's version. */
+  title: string;
+  description: string;
+  cta: string;
 };
 
 type HeroCopy = SectionCopy & {
@@ -88,6 +95,7 @@ type FooterCopy = {
 };
 
 type HomePageCopy = {
+  releaseBanner: ReleaseBannerCopy;
   hero: HeroCopy;
   solutionIntro: SectionCopy;
   editorIntro: EditorIntroCopy;
@@ -104,6 +112,11 @@ type HomePageCopy = {
 
 const homeCopy = {
   en: {
+    releaseBanner: {
+      title: 'NarraLeaf Studio {version} is now available',
+      description: 'A preview of the next major version.',
+      cta: 'View the pre-release',
+    },
     hero: {
       eyebrow: '',
       title: 'Visual novels, built like modern software.',
@@ -298,6 +311,11 @@ const homeCopy = {
     },
   },
   zh: {
+    releaseBanner: {
+      title: 'NarraLeaf Studio {version} 已发布',
+      description: '下一个大版本的预览版现已开放下载',
+      cta: '查看预发布',
+    },
     hero: {
       eyebrow: 'NarraLeaf Project',
       title: '像现代软件一样构建视觉小说',
@@ -488,6 +506,11 @@ const homeCopy = {
     },
   },
   ja: {
+    releaseBanner: {
+      title: 'NarraLeaf Studio {version} を公開しました',
+      description: '次期メジャーバージョンのプレビュー版を先行公開しています',
+      cta: 'プレリリースを見る',
+    },
     hero: {
       eyebrow: 'NarraLeaf Project',
       title: '現代の手法で作るビジュアルノベル',
@@ -784,6 +807,9 @@ export default async function HomePage(props: PageProps<'/[lang]'>) {
   // The version the page already fetches for the download button, reused so the
   // software listing names the release a visitor would actually get.
   const release = await getStudioRelease();
+  // The announcement reads the newest pre-release, so a new beta replaces the
+  // old one without touching this page.
+  const prerelease = await getStudioPrerelease();
 
   return (
     <>
@@ -792,6 +818,26 @@ export default async function HomePage(props: PageProps<'/[lang]'>) {
         dangerouslySetInnerHTML={jsonLdScript(studioApplicationJsonLd(locale, release.version))}
       />
       <main className="flex flex-1 flex-col">
+      {prerelease ? (
+        <a
+          href={prerelease.url}
+          target="_blank"
+          rel="noreferrer"
+          className="group border-b border-black/10 bg-fd-primary/5 transition-colors hover:bg-fd-primary/10 dark:border-white/10"
+        >
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 py-3 text-center text-sm">
+            <FlaskConical className="size-4 shrink-0 text-fd-primary" />
+            <span className="font-medium">
+              {copy.releaseBanner.title.replace('{version}', prerelease.version)}
+            </span>
+            <span className="text-fd-muted-foreground">{copy.releaseBanner.description}</span>
+            <span className="inline-flex items-center gap-1 font-medium text-fd-primary">
+              {copy.releaseBanner.cta}
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </div>
+        </a>
+      ) : null}
       <section className="relative overflow-hidden border-b border-black/10 dark:border-white/10 lg:overflow-visible">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-6 py-20 sm:py-24 lg:min-h-[760px] lg:flex-row lg:items-center lg:gap-10 lg:py-24 xl:gap-16">
           <div className="relative z-10 max-w-2xl space-y-8 lg:w-[40%] lg:shrink-0">
