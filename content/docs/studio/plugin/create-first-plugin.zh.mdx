@@ -233,6 +233,7 @@ export default definePlugin({
         const unregister = app.services.ui.panels.register({
             id: `${PLUGIN_ID}.panel`,
             title: "Hello",
+            icon: <span aria-hidden>H</span>,
             position: PanelPosition.Left,
             component: () => (
                 <ui.Panel.Root>
@@ -273,6 +274,7 @@ export default definePlugin({
         app.services.ui.panels.register({
             id: `${PLUGIN_ID}.panel`,
             title: i18n.t("panel.title"),
+            icon: <span aria-hidden>H</span>,
             position: PanelPosition.Left,
             component: () => <PanelBody t={i18n.t} />,
         });
@@ -283,7 +285,7 @@ export default definePlugin({
 });
 ```
 
-`i18n.t(key)` 先在当前编辑器语言的表中解析，然后是 `fallbackLocale`，最后返回该 key 本身。`i18n.locale`、`formatNumber`、`formatDate` 和 `formatList` 也都可用，全部绑定到编辑器的当前语言。这是编辑器的 UI 语言——它与游戏面向玩家的本地化无关，而 runtime 入口拿不到后者
+`i18n.t(key)` 先在当前编辑器语言的表中解析，然后是 `fallbackLocale`，最后返回该 key 本身。`i18n.locale`、`formatNumber`、`formatDate` 和 `formatList` 也都可用，全部绑定到编辑器的当前语言。这是编辑器的 UI 语言。游戏面向玩家的语言是另一回事：清单声明 `locale` 能力后，runtime 入口通过 `app.game.locale` 读取游戏当前语言与工程文本
 
 ## 发布 Studio 语言包 [#ship-a-studio-language-pack]
 
@@ -293,7 +295,7 @@ export default definePlugin({
 {
   "contributes": {
     "locales": [
-      { "code": "ja", "nativeName": "日本語", "intl": "ja-JP", "messages": "locales/ja.json" },
+      { "code": "fr", "nativeName": "Français", "intl": "fr-FR", "messages": "locales/fr.json" },
       { "code": "zh", "messages": "locales/zh-extra.json" }
     ]
   }
@@ -304,18 +306,18 @@ export default definePlugin({
 
 ```json
 {
-  "settings.categories.general.label": "一般",
-  "workspace.menu.file": "ファイル"
+  "settings.categories.general.label": "Général",
+  "workspace.menu.file": "Fichier"
 }
 ```
 
-新语言（`ja`）会出现在设置 → 语言中，并作用于整个编辑器。扩展内置语言（`zh`）会补全 Studio 未翻译的任何 key。规则如下：
+Studio 未提供的新语言（`fr`）会出现在设置 → 语言中，并作用于整个编辑器。扩展内置语言（`zh`）会补全 Studio 未翻译的任何 key。规则如下：
 
 - 新增**一种语言**，或**补全**内置语言的缺失项，都是允许的
 - 对于内置语言，你**无法覆盖** Studio 已经翻译的 key——内置翻译优先，Studio 会记录一条警告。语言包只补全缺失项，不会分叉已发布的翻译
 - 为新语言设置 `nativeName`（它是选择器中显示的本地名称）。`intl` 是用于日期/数字格式化的 BCP-47 标签；默认取 `code` 的值
 
-语言包不需要任何 `studio` 入口代码——只包含 `contributes.locales` 的清单就是一个有效插件。它们需要能识别 `contributes.locales` 的 Studio 构建；较旧的构建会拒绝该清单
+语言包仍然是插件：每份清单都必须至少声明 `entries.studio` 或 `entries.runtime` 之一，因此语言包需要一个 `setup` 可以为空的入口。只含 `contributes.locales` 的清单会在安装时被拒绝。它需要能识别 `contributes.locales` 的 Studio 构建；较旧的构建会拒绝该清单
 
 ## 构建
 

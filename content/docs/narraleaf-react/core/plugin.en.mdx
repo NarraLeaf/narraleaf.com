@@ -27,7 +27,7 @@ interface IGamePluginRegistry {
 ```
 
 - The `name` property uniquely identifies the plugin.
-- The `register` method is invoked during game initialization.
+- The `register` method is called synchronously by `game.use(plugin)`, at the moment `use()` runs.
 - The `unregister` method is called when the game is destroyed, providing an opportunity to clean up any side effects.
 
 Here's an example of a plugin that listens to the `init` event:
@@ -41,8 +41,8 @@ const plugin: IGamePluginRegistry = {
     name: "test_plugin",
 
     register: (game: Game) => {
-        // This logic executes once the game is initialized
-        // and before the player component is rendered
+        // This runs when game.use(plugin) is called,
+        // not at game initialization
         listenerToken = game.hooks.hook("init", () => {
             console.log("Game initialized");
         });

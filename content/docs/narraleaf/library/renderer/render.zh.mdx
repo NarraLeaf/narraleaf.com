@@ -58,7 +58,7 @@ await render({
 - React major version 是 `19`
 - `metadata.story` 存在
 
-如果 preload bridge 无法返回平台信息，NarraLeaf 会终止宿主进程并直接返回，不再挂载
+如果 preload bridge 无法返回平台信息，NarraLeaf 会终止宿主进程，但渲染调用仍会继续，并以 `null` 的 `appInfo` 挂载
 
 ## Error Fallback
 

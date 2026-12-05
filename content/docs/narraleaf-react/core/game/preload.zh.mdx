@@ -25,7 +25,7 @@ description: 播放器按 gate、soon、idle 分区预加载场景资源的方�
 
 | 分区 | 内容 | 运行方式 |
 | --- | --- | --- |
-| **Gate** | 开场画面。默认是场景自己的背景与图片；设为 `preloadGate: "scene"` 时，是场景注册的全部图片 | 不做节流，并且是唯一会阻塞 `event:preloaded.complete` 与首帧绘制的分区 |
+| **Gate** | 开场背景——一张图。设为 `preloadGate: "scene"` 时，是场景注册的全部图片 | 不做节流，并且是唯一会阻塞 `event:preloaded.complete` 与首帧绘制的分区 |
 | **Soon** | 当前场景注册的其余图片，加上它跳转到的场景的直接背景 | 全速开始，不阻塞当前帧 |
 | **Idle** | 可达场景的前瞻集合，去掉前两个分区已有的内容 | 最后运行，由 `preloadDelay` 节流；新的预加载时点会放弃旧任务 |
 

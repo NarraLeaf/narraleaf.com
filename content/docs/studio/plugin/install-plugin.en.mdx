@@ -72,16 +72,19 @@ The prompt is not a summary a plugin author wrote — most of it is **computed f
 | --- | --- |
 | Filesystem access to a path | The author writing a `filesystem` permission. Affects the editor only. |
 | An API capability such as `bash.execute` | The author writing an `api` permission. Editor only. |
-| A game-side capability — storage, story variables, saves, an on-screen overlay, packaged assets, the game language | Each entry the plugin declared in `contributes.runtimeCapabilities`. |
+| A game-side capability — one per entry in `contributes.runtimeCapabilities`: `store`, `events`, `state.read`, `state.write`, `saves.read`, `saves.write`, `ui.overlay`, `assets`, `locale`, `menu`, `story.compile`, `diagnostics`, `process.memory` | Each entry the plugin declared in `contributes.runtimeCapabilities`. |
 | A native program bundled into games you build | Each declared sidecar, with the platforms it ships binaries for and its fingerprint. |
 | Binaries downloaded when you build | Each declared build dependency, with the hostnames it fetches from. |
+| Addresses the plugin may open outside the game | Each entry in `contributes.externalLinks`. |
+| Hosts the plugin's runtime code may request bytes from | Each entry in `contributes.network`. |
+| Tools offered to AI agents, and how many of them write | Each entry in `contributes.agentTools`. |
 
-The last three are **derived**: Studio computes them from `contributes` and rejects a manifest that tries to write them by hand. That is what stops "what the prompt said" from drifting away from "what the plugin can reach" — a capability is declared in exactly one place, and the plugin's API surface is built from that same declaration. An undeclared capability is not merely un-prompted; it is absent from the plugin's API object entirely.
+The six game-side rows are **derived**: Studio computes them from `contributes` and rejects a manifest that tries to write them by hand. That is what stops "what the prompt said" from drifting away from "what the plugin can reach" — a capability is declared in exactly one place, and the plugin's API surface is built from that same declaration. An undeclared capability is not merely un-prompted; it is absent from the plugin's API object entirely.
 
 Two entries deserve a second look before you approve:
 
 - **Overwriting saves.** A plugin with `saves.write` can overwrite a save slot and load one, which replaces the running playthrough. Quick-save plugins legitimately need this; most plugins do not.
-- **A bundled native program.** This is code that will reach your players' machines inside the game you ship. Studio verifies its fingerprint at install and again when packaging, so a tampered package fails rather than shipping quietly — but the decision to include it is yours.
+- **A bundled native program.** This is code that will reach your players' machines inside the game you ship. Studio verifies its fingerprint when packaging, so a tampered package fails rather than shipping quietly — but the decision to include it is yours.
 
 Declining leaves the plugin installed but not authorized. It stays disabled and the list marks it **Needs authorization**; **Authorize** brings the prompt back.
 

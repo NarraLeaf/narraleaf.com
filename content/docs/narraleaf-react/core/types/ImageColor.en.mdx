@@ -1,9 +1,9 @@
 ---
 title: "ImageColor"
-description: The union of a `Color` value or a hex string literal accepted wherever an image color is configured.
+description: "Removed. Image colours use the `Color` union, including hex strings."
 ---
-```typescript
-type ImageColor = color | `#${string}`;
-```
+<Callout type="warning">
+    Removed
+</Callout>
 
-For color, see [color](/docs/narraleaf-react/core/types/color).
+`ImageColor` is no longer exported. Every colour in the engine is the `Color` union (`NamedColor | RGBAColor | HexColor`), and a `#${string}` literal is part of `HexColor`. See [color](/docs/narraleaf-react/core/types/color).

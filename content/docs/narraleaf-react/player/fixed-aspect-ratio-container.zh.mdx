@@ -41,8 +41,11 @@ export default function MyViewport() {
 - `debounceMs?: number` — 尺寸更新去抖时间（ms），默认延续播放器的 `ratioUpdateInterval` 语义；`0` 关闭去抖
 - `onUpdate?: (metrics: { width; height; scale; containerWidth; containerHeight }) => void` — 尺寸计算完成回调
 - `children?: React.ReactNode` — 舞台内容
-- `id?: string` — 透传给最外层容器
-- `className?: string` — 透传给最外层容器
-- `[data-*?: string]` — 其余 HTML 属性透传到最外层容器
+- `id?: string` — 设置在最外层容器上，便于 CSS/选择器对齐
+- `style?: React.CSSProperties` — 应用到内层缩放舞台，合并在计算出的变换之上
+- `className?: string` — 应用到内层缩放舞台，而不是最外层容器
+- `dataAttributes?: Record<string, string>` — 设置在最外层容器上的 `data-*` 属性
+
+组件不透传其他 props；需要额外属性时请通过 `dataAttributes` 传入
 
 组件内部使用 `ResizeObserver` 监听父容器尺寸变化，自动居中、缩放并保持 `position: relative` / `margin: auto` 的布局

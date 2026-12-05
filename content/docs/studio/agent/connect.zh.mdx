@@ -82,7 +82,7 @@ description: 在 Studio 中开启 Agent 接入，把 Studio 添加到 MCP 客户
 | --- | --- |
 | 状态行 | 已连接的客户端及其状态，例如 **Agent：Claude Code · 工作中**，不可点击 |
 | **暂停 Agent** / **继续 Agent** | 在继续之前，拒绝 Agent 对本项目的所有修改 |
-| **跟随 Agent 的编辑** | 打开每次修改所在的编辑器 |
+| **跟随 Agent 的修改** | 打开每次修改所在的编辑器 |
 | **Agent 日志** | 打开本项目所有调用的日志 |
 | **启用 Agent 接入** | 与 **允许 Agent 连接** 是同一个开关 |
 | **允许 Agent 修改项目** | 与设置中的同名开关相同，打开时需要确认。完全访问开启期间显示为已打开，且不能切换 |
@@ -258,7 +258,6 @@ Studio 更新之后按一次 **重新安装**，Skill 就与这一版 Studio 一
     <File name="AGENTS.md" />
     <Folder name="mcp-configs" />
     <Folder name="narraleaf-make-game" />
-    <Folder name="narraleaf-port-renpy" />
   </Folder>
 </Files>
 
@@ -268,7 +267,7 @@ Skill 就是 `narraleaf-make-game` 文件夹。把整个文件夹（而不只是
 
 装有 Node.js 时，第三方命令 [`skills`](https://github.com/vercel-labs/skills) 可以直接从仓库安装：`npx skills add NarraLeaf/Skills -g`，`-g` 表示装给当前用户，此后用 `npx skills update` 取较新的版本
 
-移植 Ren'Py 游戏还需要 `narraleaf-port-renpy`。Studio 导出的文件夹里带有一份，但它与 Ren2Leaf 向导一同发布在 [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf)，那里的版本可能更新。它的安装方式与 `narraleaf-make-game` 相同，两者都要安装；服务器不以指南的形式提供它，Agent 需从文件夹中读取。见[移植 Ren'Py 游戏](/zh/docs/studio/agent/make-a-game#renpy)
+移植 Ren'Py 游戏还需要 `narraleaf-port-renpy`。Studio 不随附它：该 Skill 与 Ren2Leaf 向导一同发布在 [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf)。请从该仓库安装，方式与 `narraleaf-make-game` 相同，两者都要安装；服务器不以指南的形式提供它，Agent 从 Skill 文件夹中读取。见[移植 Ren'Py 游戏](/zh/docs/studio/agent/make-a-game#renpy)
 
 ### 没有 Skill 时 [#no-skill]
 

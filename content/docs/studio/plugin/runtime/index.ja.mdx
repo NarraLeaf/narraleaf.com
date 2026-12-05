@@ -61,7 +61,7 @@ export default defineRuntimePlugin({
 | `state.read` | [`app.game.state`](/ja/docs/studio/plugin/runtime/state) — `get`、`onChange` | ストーリー変数を読み取り、観察する。 |
 | `state.write` | `app.game.state.set` | ストーリー変数を書き込む。`state.read` を含意する。 |
 | `saves.read` | [`app.game.saves`](/ja/docs/studio/plugin/runtime/saves) — `listIds`、`readMetadata` | セーブスロットを一覧表示し、そのメタデータを読み取る。 |
-| `saves.write` | `app.game.saves.write` / `.load` | スロットを上書きする、または実行中のプレイスルーを置き換える。 |
+| `saves.write` | `app.game.saves.write` / `.load` | スロットを上書きする、または実行中のプレイスルーを置き換える。`saves.read` も必要です。`app.game.saves` 名前空間は `saves.read` が宣言されたときだけ存在します。 |
 | `ui.overlay` | [`app.game.ui.overlay`](/ja/docs/studio/plugin/runtime/overlay) | ゲームの上に要素を描画する。 |
 | `assets` | [`app.game.assets`](/ja/docs/studio/plugin/runtime/assets-locale) | パッケージ化されたアセット id を URL に解決する。 |
 | `locale` | [`app.game.locale`](/ja/docs/studio/plugin/runtime/assets-locale) | ゲームの表示言語を読み取り、観察する。その言語でプロジェクトの翻訳キーとプラグイン自身の文字を読む。 |

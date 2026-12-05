@@ -2,7 +2,7 @@
 title: "场景"
 description: 涵盖动作序列、背景与图层、局部存储、NVL 模式与场景跳转的 `Scene` 类
 ---
-> 该类继承自 [Displayble](/zh/docs/narraleaf-react/core/elements/displayable)
+> Scene 不是 Displayable：它承载动作，本身没有变换、透明度或显示/隐藏。把图像、图层等 [Displayable](/zh/docs/narraleaf-react/core/elements/displayable) 放进场景里。
 
 Scene 包含可以在场景上执行的多个操作
 
@@ -123,9 +123,8 @@ scene.displayableLayer.opacity(0.5, 1000, "linear")
 ```ts
 story.entry(
     new Scene("scene 1").action(scene => [
-        scene
-            .setBackground(background)
-            .sleep(1000),
+        scene.setBackground(background),
+        Control.sleep(1000),
     ])
 );
 ```

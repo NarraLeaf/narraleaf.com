@@ -62,19 +62,9 @@ const config = new AppConfig()
 
 ## カスタムのセーブバックエンド
 
-デフォルトのファイルベースのセーブプロバイダを置き換えたい場合は、`store` を指定します。
+デフォルトのファイルベースのセーブプロバイダを置き換えたい場合は、`store` を指定します。プロバイダの型はパッケージからエクスポートされていません。下の 5 つのメソッドを持つオブジェクトを渡せば受け付けられ、TypeScript がコンストラクターの引数に対して検査します。
 
-```ts
-import { AppConfig, type StoreProvider } from "narraleaf";
-
-declare const store: StoreProvider;
-
-const app = new AppConfig({
-    store,
-}).create();
-```
-
-`StoreProvider` は次を実装する必要があります。
+プロバイダは次を実装する必要があります。
 
 - `get(name)`
 - `metadata(name)`
@@ -82,7 +72,7 @@ const app = new AppConfig({
 - `list()`
 - `delete(name)`
 
-`App` を経由するセーブ id は、プロバイダに到達する前に検証されます。
+セーブ id はプロバイダにそのまま届きます。
 
 ## App を作成する
 

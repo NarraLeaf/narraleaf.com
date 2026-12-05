@@ -25,8 +25,8 @@ description: グラフを開始するイベント Head、それぞれが運ぶ p
 
 | オーナー | 提供される Head |
 | --- | --- |
-| **App logic**（アプリロジック、`globalMain`） | `App Boot`、`On Game Ready`、`On Fullscreen Changed`、`On Window Focus Changed`、`On Window Close Requested`、`On Action`、4つのキーボード Head、4つのゲームパッド Head、2つの preference Head |
-| Surface ブループリント（`surfaceMain`） | `Surface Init`、`Surface Unmount`、`Before Surface Exit`、`After Surface Enter`、`Mouse Click`、`Right Click`、`On Fullscreen Changed`、`On Window Focus Changed`、`On Window Close Requested`、`On Action`、4つのキーボード Head、4つのゲームパッド Head、2つの preference Head、2つの broadcast Head、`Element Flush`、`Element Click` |
+| **App logic**（アプリロジック、`globalMain`） | `App Boot`、`On Game Ready`、`On Fullscreen Changed`、`On Window Focus Changed`、`On Window Close Requested`、`On Action`、4つのキーボード Head、4つのゲームパッド Head、2つの preference Head、`On Saved Var Changed`、`On Persistent Changed` |
+| Surface ブループリント（`surfaceMain`） | `Surface Init`、`Surface Unmount`、`Before Surface Exit`、`After Surface Enter`、`Mouse Click`、`Right Click`、`On Fullscreen Changed`、`On Window Focus Changed`、`On Window Close Requested`、`On Action`、4つのキーボード Head、4つのゲームパッド Head、2つの preference Head、`On Saved Var Changed`、`On Persistent Changed`、2つの broadcast Head、`Element Flush`、`Element Click` |
 | ウィジェットブループリント（`widgetMain`） | そのウィジェット型が宣言する内容による。下表を参照 |
 | コンポーネント定義内のウィジェット（`componentWidgetMain`） | `Init`、`On Flush`、`Unmount`、`Before Surface Exit`、`After Surface Enter`と、下表でそのウィジェット型が宣言する Head。キーボード、ゲームパッド、ウィンドウ、broadcast、紐づけ要素の Head はありません。 |
 | Blueprint Value（`widgetValue`） | `Init`と`On Flush` |
@@ -36,7 +36,7 @@ description: グラフを開始するイベント Head、それぞれが運ぶ p
 
 | ウィジェット型 | Head |
 | --- | --- |
-| 私有ブループリントを持つすべてのウィジェット | `Init`、`On Flush`、`Unmount`、`Before Surface Exit`、`After Surface Enter`、4つのキーボード Head、4つのゲームパッド Head、`On Fullscreen Changed`、`On Window Focus Changed`、`On Broadcast`、`On Any Broadcast`、`Element Flush`、`Element Click` |
+| 私有ブループリントを持つすべてのウィジェット | `Init`、`On Flush`、`Unmount`、`Before Surface Exit`、`After Surface Enter`、4つのキーボード Head、4つのゲームパッド Head、`On Fullscreen Changed`、`On Window Focus Changed`、`On Saved Var Changed`、`On Persistent Changed`、`On Broadcast`、`On Any Broadcast`、`Element Flush`、`Element Click` |
 | `nl.container`、`nl.text`、`nl.image`、`nl.button`、`nl.dialog.sentence`、`nl.nvl.texts` | 9つのマウス Head、`Focus`、`Blur`、`List Item Refresh` |
 | `nl.video` | 9つのマウス Head、`Focus`、`Blur`、`Playback Ended` |
 | `nl.puppet` | 9つのマウス Head、`Focus`、`Blur` |
@@ -791,6 +791,44 @@ Playback Ended（再生終了）は、`nl.video` の私有ブループリント�
 | ピン | 方向 | 型 | 備考 |
 | --- | --- | --- | --- |
 | `then` | out · exec | — | |
+
+## ストーリー変数
+
+2 つの Head は、ストーリーの保存状態にある値を監視します——1 つは保存変数、もう 1 つは永続変数です。どちらも App logic、Surface、ウィジェットのブループリントで提供され、値がどこから書き込まれても発火します——ストーリー、別のブループリント、スクリプトのいずれでもです。変更は書き込み元までさかのぼらないため、ノードから読める値は書き込まれた値そのものであり、書き込み元の出力型ではありません。
+
+### On Saved Var Changed
+
+`blueprint.event.head.savedVariableChanged`
+
+選択した保存変数が変化したときに発火します。
+
+| ピン | 方向 | 型 | 備考 |
+| --- | --- | --- | --- |
+| `then` | out · exec | — | |
+| `value` | out · data | `any` | 書き込まれた値。 |
+
+**カード上のフィールド**
+
+| フィールド | 内容 |
+| --- | --- |
+| `Saved variable` | 監視する保存変数。 |
+
+### On Persistent Changed
+
+`blueprint.event.head.persistentVariableChanged`
+
+選択した永続変数が変化したときに発火します。
+
+| ピン | 方向 | 型 | 備考 |
+| --- | --- | --- | --- |
+| `then` | out · exec | — | |
+| `value` | out · data | `any` | 書き込まれた値。 |
+
+**カード上のフィールド**
+
+| フィールド | 内容 |
+| --- | --- |
+| `Persistent` | 監視する永続変数。 |
 
 ## Game preferences
 

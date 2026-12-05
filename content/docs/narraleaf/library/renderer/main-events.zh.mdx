@@ -3,7 +3,7 @@ title: "Main Events"
 description: 从 NarraLeaf 渲染器调用主进程 handlers
 ---
 
-NarraLeaf 提供用户级 renderer-to-main event API。在应用代码中，先在 `AppWindow` 上注册 handler，再从渲染器使用 `requestMain` 或 `invokeMainEvent` 调用
+NarraLeaf 提供用户级 renderer-to-main event API。在应用代码中，先在 `AppWindow` 上注册 handler，再从渲染器使用 `requestMain` 调用
 
 应用自己的功能不需要导入 `IPCEventType`、实现 `IPCHandler`，也不需要知道 NarraLeaf 内置 channel 名称
 
@@ -41,33 +41,6 @@ const result = await requestMain<{ id: string }, { ok: boolean }>(
 ```
 
 当主进程报告失败时，`requestMain` 会抛出错误
-
-## 类型化 Events
-
-通过 TypeScript declaration merging 扩展 `MainProcessEventMap`，然后调用 `invokeMainEvent`
-
-```ts title="renderer/narraleaf-events.d.ts"
-import type { MainProcessEventEntry } from "narraleaf/renderer";
-
-declare module "narraleaf/renderer" {
-    interface MainProcessEventMap {
-        "example:ping": MainProcessEventEntry<
-            { id: string },
-            { ok: boolean }
-        >;
-    }
-}
-```
-
-```ts
-import { invokeMainEvent } from "narraleaf/renderer";
-
-const result = await invokeMainEvent("example:ping", {
-    id: "intro",
-});
-```
-
-在扩展 `MainProcessEventMap` 之前，不存在可用的类型化 event key
 
 ## 何时使用
 

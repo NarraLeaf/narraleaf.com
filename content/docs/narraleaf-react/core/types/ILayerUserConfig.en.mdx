@@ -3,7 +3,7 @@ title: "ILayerUserConfig"
 description: The user-facing configuration for a `Layer`, extending the common displayable options with a stacking `zIndex` and camera parallax.
 ---
 ```typescript
-interface ILayerUserConfig extends CommonDisplayableConfig {
+interface ILayerUserConfig extends TransformDefinitions.ImageTransformProps {
     /**
      * The z-index of the layer, higher z-index will be rendered on top of the lower z-index, allows negative values.
      *
@@ -21,5 +21,7 @@ interface ILayerUserConfig extends CommonDisplayableConfig {
 ```
 
 For CommonDisplayableConfig, see [CommonDisplayableConfig](/docs/narraleaf-react/core/types/CommonDisplayableConfig)
+
+`ImageTransformProps` is `CommonDisplayableConfig & VisualEffectTransformProps`, so the mask, filter, backdrop-filter, clip-path and mix-blend-mode props are accepted too.
 
 `parallax` is available since `1.4.0`. See [Layer parallax](/docs/narraleaf-react/core/elements/layer#camera-parallax).

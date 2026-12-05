@@ -105,7 +105,7 @@ Format Time Localized（按语言格式化时间）按某种语言的书写习�
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `timestamp` | in · data | `float` | 支持卡片字面量|
-| `locale` | in · data | `string` | 支持卡片字面量。BCP 47 标记，如 `en-US`、`zh-CN`。留空表示玩家的系统语言|
+| `locale` | in · data | `string` | 支持卡片字面量。BCP 47 标记，如 `en-US`、`zh-CN`。留空表示游戏文本所用的语言|
 | `result` | out · data | `string` | |
 
 **卡片字段**
@@ -115,10 +115,10 @@ Format Time Localized（按语言格式化时间）按某种语言的书写习�
 | `日期样式` | `无`、`短`、`中`、`长`、`完整`。默认为 `中`|
 | `时间样式` | 同样五项。默认为 `无`|
 
-两个样式都设为 `无` 时结果为空字符串。系统无法识别的标记回退到玩家的语言
+两个样式都设为 `无` 时结果为空字符串。`Intl` 无法识别的标记回退到机器语言，标签不会因此留空
 
 <Callout type="info">
-该节点不会读取游戏当前语言。把 [`Get Current Language`](/zh/docs/studio/blueprint/nodes/localization#get-current-language) 接到 `locale`，日期即跟随玩家在游戏中选择的语言
+`locale` 留空时，该节点本就跟随游戏当前语言——在运行中的游戏里，就是玩家选择的语言。只有在需要覆盖它时，才接入标记或 [`Get Current Language`](/zh/docs/studio/blueprint/nodes/localization#get-current-language)
 </Callout>
 
 ## Format Relative Time
@@ -289,7 +289,7 @@ Get Time Zone（获取时区）读取游戏运行所在的时区
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `timestamp` | in · data | `float` | 支持卡片字面量。要询问的时刻——夏令时会让同一个时区在一年中有不同的偏移|
-| `offsetMinutes` | out · data | `float` | 早于 UTC 的分钟数。UTC+8 为 `480`|
+| `offsetMinutes` | out · data | `float` | 超前 UTC 的分钟数。UTC+8 为 `480`|
 | `name` | out · data | `string` | IANA 名称，如 `Asia/Shanghai`。系统不提供时为空字符串|
 
 ## 显示存档的写入时间

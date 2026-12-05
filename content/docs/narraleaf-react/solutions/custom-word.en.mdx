@@ -16,7 +16,8 @@ Four pieces do the work:
 The component is handed the laid-out text as `children`. Render it as it comes: ruby, vertical writing mode and tate-chu-yoko are already inside it.
 
 ```tsx
-import { WordRenderProps } from "narraleaf-react";
+import { useState } from "react";
+import type { WordRenderProps } from "narraleaf-react";
 
 type GlossaryData = { entry: string };
 
@@ -59,7 +60,9 @@ A popup positioned inside the word is clipped by the text box, and one portalled
 Measure the word, then position the popup in the coordinates `measure` reports.
 
 ```tsx
-import { useDialogOverlay, WordRenderProps } from "narraleaf-react";
+import { useRef, useState } from "react";
+import { useDialogOverlay } from "narraleaf-react";
+import type { WordRenderProps } from "narraleaf-react";
 
 function GlossaryTerm({children, revealed, data}: WordRenderProps<GlossaryData>) {
     const [open, setOpen] = useState(false);

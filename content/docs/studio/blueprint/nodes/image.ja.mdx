@@ -71,7 +71,7 @@ description: nl.image ウィジェットのアセット、フィルモード、�
 
 | ピン | 方向 | 型 | 備考 |
 | --- | --- | --- | --- |
-| `fitMode` | out · data | `string` | `cover`、`contain`、`stretch`、`crop`、`tile` のいずれかです。ウィジェットにまだフィルがない場合は `cover` です。 |
+| `fitMode` | out · data | `string` | `cover`、`contain`、`stretch`、`crop`、`tile`、`nineSlice` のいずれかです。ウィジェットにまだフィルがない場合は `cover` です。 |
 
 **モード**
 
@@ -82,6 +82,7 @@ description: nl.image ウィジェットのアセット、フィルモード、�
 | `stretch` | アスペクト比を無視してボックスに引き伸ばされます。 |
 | `crop` | 切り抜き矩形によって配置されます。 |
 | `tile` | 元のサイズのまま左上から繰り返し並べられます。 |
+| `nineSlice` | 9 分割：四隅は元のサイズのまま、辺は一軸方向に、中央は両軸方向に伸びるため、枠付きパネルを歪ませずに任意のサイズへ変えられます。既定の切り分けは各辺 16 ピクセルです。 |
 
 ## Set Image Fit Mode
 
@@ -93,7 +94,7 @@ description: nl.image ウィジェットのアセット、フィルモード、�
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `next` | out · exec | — | |
-| `fitMode` | in · data | `string` | カード上にリテラル値を入力できます。5 つのモード以外の値は無視され、現在のモードが維持されます。 |
+| `fitMode` | in · data | `string` | カード上にリテラル値を入力できます。6 つのモード以外の値は無視され、現在のモードが維持されます。 |
 
 ## Get Image Crop Rect
 

@@ -1,9 +1,9 @@
 ---
 title: "ImageColor"
-description: 图像颜色可接受的 Color 值或十六进制字符串联合类型
+description: 已移除。图像颜色使用 `Color` 联合类型，十六进制字符串也在其中
 ---
-```typescript
-type ImageColor = color | `#${string}`;
-```
+<Callout type="warning">
+    已移除
+</Callout>
 
-关于 color，参见 [color](/zh/docs/narraleaf-react/core/types/color)
+`ImageColor` 不再导出。引擎中的颜色统一使用 `Color` 联合类型（`NamedColor | RGBAColor | HexColor`），`#${string}` 字面量属于 `HexColor`。参见 [color](/zh/docs/narraleaf-react/core/types/color)

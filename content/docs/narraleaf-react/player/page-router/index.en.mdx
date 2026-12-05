@@ -13,12 +13,11 @@ This document gives a quick overview; detailed APIs are in:
 ## Quick example
 
 ```tsx
-import { RouterProvider, RootLayout, Layout, Page, useRouter } from "narraleaf-react";
+import { Layout, Page, useRouter } from "narraleaf-react";
 
 function UI() {
   return (
-    <RouterProvider>
-      <RootLayout>
+    <>
         {/* /home */}
         <Layout name="home">
           <Page name={null}> // default page /home
@@ -35,8 +34,7 @@ function UI() {
             <About />
           </Page>
         </Layout>
-      </RootLayout>
-    </RouterProvider>
+    </>
   );
 }
 
@@ -47,6 +45,8 @@ function MenuButton() {
   );
 }
 ```
+
+`GameProviders` mounts the router and `Player` mounts the root layout, so this UI can be rendered inside `Player` as it is.
 
 ## Path patterns (slugs & wildcards)
 
@@ -74,15 +74,17 @@ const params = router.extractParams(router.getCurrentPath(), "/user/:id/profile"
 console.log(params.id); // "42"
 ```
 
-Wildcard example – match everything under `/docs/**`:
+Wildcard example – `*` matches exactly one segment under `/docs`:
 
 ```tsx
 <Layout name="docs">
-  <Page name="*"> {/* /docs/installation, /docs/api/x, ... */}
+  <Page name="*"> {/* /docs/installation, /docs/api — but not /docs/api/x */}
     <DocViewer />
   </Page>
 </Layout>
 ```
+
+There is no recursive `**` wildcard. To match deeper paths, nest another `Layout` with its own `<Page name="*">`.
 
 ## Why the change?
 

@@ -73,9 +73,7 @@ game.keyMap.setKeyBinding(KeyBindingType.skipAction, "Control");
 
 为游戏分配新的配置
 
-> **注意：** 此方法设计为在游戏初始化之前使用
-> 
-> 在游戏初始化之后调用此方法将不会生效或不会立即生效。设置在 [Preference](/zh/docs/narraleaf-react/core/game/preference/preference) 中的配置会立即生效
+> **注意：** 此方法可在任何时候调用。新值会合并进当前配置，并立即作用于所有实时读取的字段；播放器也会重新刷新布局。少数字段只在游戏创建时读取——尤其是音频总线树的形状——这些字段要在下一次游戏中才生效。[Preference](/zh/docs/narraleaf-react/core/game/preference/preference) 中的配置始终立即生效
 
 ```typescript
 const game = useGame();

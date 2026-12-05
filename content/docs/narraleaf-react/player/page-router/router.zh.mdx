@@ -87,12 +87,11 @@ router.onExitComplete(() => {
 ### 与 Layout & Page 搭配示例
 
 ```tsx
-import { RouterProvider, RootLayout, Layout, Page } from "narraleaf-react";
+import { Layout, Page } from "narraleaf-react";
 
 function MyPages() {
   return (
-    <RouterProvider>
-      <RootLayout>
+    <>
         {/* /home */}
         <Layout name="home">
           {/* 默认页面：/home */}
@@ -112,8 +111,7 @@ function MyPages() {
             <About />
           </Page>
         </Layout>
-      </RootLayout>
-    </RouterProvider>
+    </>
   );
 }
 ```

@@ -159,7 +159,7 @@ import {Story} from "narraleaf-react";
 ...your scenes
 */
 
-const story = new Story();
+const story = new Story("My Story");
 story.entry(scene1);
 
 export default story;
@@ -252,9 +252,7 @@ scene1.action([
         // ストーリーを作成する
         const story = new Story("My Story");
         const scene1 = new Scene("Scene 1", {
-            background: {
-                url: "https://via.placeholder.com/1920x1080"
-            },
+            background: "https://via.placeholder.com/1920x1080",
         });
 
         // キャラクターを定義する
@@ -284,13 +282,12 @@ scene1.action([
         ```tsx
         "use client";
 
-        import { Game, GameProviders, Player } from "narraleaf-react";
-        import { useState } from "react";
+        import { GameProviders, Player } from "narraleaf-react";
         import { story } from "./story";
 
         export default function App() {
             return (
-                <GameProviders game={game}>
+                <GameProviders>
                     <Player 
                         // ストーリーを Player コンポーネントへ渡す
                         story={story} 

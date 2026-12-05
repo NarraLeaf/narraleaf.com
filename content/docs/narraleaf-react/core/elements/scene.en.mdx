@@ -2,7 +2,7 @@
 title: "Scene"
 description: The `Scene` class, covering its actions, background and layers, scene-local storage, NVL mode, and jumping between scenes.
 ---
-> This class extends [Displayble](/docs/narraleaf-react/core/elements/displayable)
+> Scene is not a Displayable: it holds actions and has no transform, opacity or show/hide of its own. Put [Displayables](/docs/narraleaf-react/core/elements/displayable) such as images and layers inside it.
 
 Scene contains multiple actions that can be performed on the scene. 
 
@@ -124,9 +124,8 @@ In some cases, you may want to make a shortcut to the scene instance
 ```ts
 story.entry(
     new Scene("scene 1").action(scene => [
-        scene
-            .setBackground(background)
-            .sleep(1000),
+        scene.setBackground(background),
+        Control.sleep(1000),
     ])
 );
 ```

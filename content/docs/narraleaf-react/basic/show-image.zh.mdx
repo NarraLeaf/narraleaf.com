@@ -117,7 +117,7 @@ const image = new Image({
             ["trousers", "skirt", "shorts"], // 组 3
         ],
         defaults: ["happy", "shirt", "trousers"], // 默认外观
-        resolve: (emotion, top, bottom) => `https://你的/图片/路径/${emotion}_${top}_${bottom}.png`,
+        resolve: (emotion: string, top: string, bottom: string) => `https://你的/图片/路径/${emotion}_${top}_${bottom}.png`,
     } as const,
 });
 // 默认图片将是 `https://你的/图片/路径/happy_shirt_trousers.png`
@@ -169,7 +169,7 @@ scene1.preloadImage("tears.png");
 你可以使用 [Transform](/zh/docs/narraleaf-react/core/animation/transform) 对图片进行动画处理
 
 ```ts
-import { Transform } from "narraleaf-react";
+import { Transform, CommonPositionType } from "narraleaf-react";
 ```
 
 ```typescript
@@ -177,7 +177,7 @@ import { Transform } from "narraleaf-react";
 scene1.action([
     character1Happy.transform(
         Transform.create()
-            .position("right")
+            .position(CommonPositionType.Right)
             .commit({ duration: 120, ease: "easeOut" })
     ),
 ]);

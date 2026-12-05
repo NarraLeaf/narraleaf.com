@@ -27,19 +27,68 @@ namespace TransformDefinitions {
         delay: number;
         at: TransformDefinitions.SequenceAtDefinition;
     } & {
-        /**@deprecated */
+        /**@deprecated Has no effect. */
         sync?: boolean;
     };
+    export type RepeatType = "loop" | "reverse" | "mirror";
     export type TransformConfig = {
         sync: boolean;
         repeat?: number;
         repeatDelay?: number;
+        repeatType?: RepeatType;
     };
-    export type ImageTransformProps = CommonDisplayableConfig & {};
+    export type LoopOptions = {
+        repeatType?: RepeatType;
+        repeatDelay?: number;
+    };
+    export type LoopStopOptions = {
+        duration?: number;
+        ease?: EasingDefinition;
+    };
+    export type VisualEffectTransformProps = {
+        maskImage?: React.CSSProperties["maskImage"];
+        maskSize?: React.CSSProperties["maskSize"];
+        maskPosition?: React.CSSProperties["maskPosition"];
+        maskRepeat?: React.CSSProperties["maskRepeat"];
+        maskMode?: React.CSSProperties["maskMode"];
+        clipPath?: React.CSSProperties["clipPath"];
+        filter?: React.CSSProperties["filter"];
+        backdropFilter?: React.CSSProperties["backdropFilter"];
+        mixBlendMode?: React.CSSProperties["mixBlendMode"];
+    };
+    export type CameraLensProps = {
+        shutter?: number;
+        shutterColor?: string;
+        vignette?: number;
+        vignetteColor?: string;
+        vignetteInner?: string;
+        vignetteOuter?: string;
+    };
+    export type VisualEffectOptions = Partial<CommonTransformProps>;
+    export type MaskOptions = VisualEffectOptions & Pick<
+        VisualEffectTransformProps,
+        "maskSize" | "maskPosition" | "maskRepeat" | "maskMode"
+    >;
+    export type WipeDirection = "left" | "right" | "top" | "bottom";
+    export type CircleClipOptions = VisualEffectOptions & {
+        center?: string;
+        from?: number;
+        to?: number;
+        clearClip?: boolean;
+    };
+    export type CircleRevealOptions = CircleClipOptions;
+    export type CircleCloseOptions = CircleClipOptions;
+    export type WipeOptions = VisualEffectOptions & {
+        direction?: WipeDirection;
+        reverse?: boolean;
+        clearClip?: boolean;
+    };
+    export type ImageTransformProps = CommonDisplayableConfig & VisualEffectTransformProps;
     export type TextTransformProps = CommonDisplayableConfig & {
         fontColor?: Color;
-    };
-    export type Types = CommonDisplayableConfig & ImageTransformProps & TextTransformProps;
+    } & VisualEffectTransformProps;
+    export type CameraTransformProps = ImageTransformProps & CameraLensProps;
+    export type Types = CommonDisplayableConfig & ImageTransformProps & TextTransformProps & CameraLensProps;
     export type SequenceProps<T> = Partial<T>;
     export type SequenceOptions = Partial<CommonTransformProps>;
     export type Sequence<T> = {

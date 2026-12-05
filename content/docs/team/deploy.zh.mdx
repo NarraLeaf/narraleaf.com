@@ -1,6 +1,6 @@
 ---
 title: 部署服务器
-description: 用容器运行 NarraLeaf Team 1.0，设置地址与端口，打开控制台并做好备份
+description: 用容器运行 NarraLeaf Team 1.1，设置地址与端口，打开控制台并做好备份
 ---
 
 Team 服务器运行在一台机器上，它拥有的一切都保存在一个目录下。容器镜像包含版本控制服务器、文档内核和 Web 控制台。
@@ -12,10 +12,14 @@ Team 服务器运行在一台机器上，它拥有的一切都保存在一个目
 ```yaml
 services:
   team:
-    image: ghcr.io/narraleaf/team:1.0.5
+    image: ghcr.io/narraleaf/team:1.1.2
     restart: unless-stopped
     environment:
       NLTEAM_HOSTNAME: team.example.com
+    # 把这个名字解析到本容器。内部的版本控制服务器会连接客户端登录所用的地址；
+    # 没有这一项，所有仓库调用都会失败。改主机名时一并修改。
+    extra_hosts:
+      - "team.example.com:127.0.0.1"
     ports:
       - "54080:54080"
       - "41337:41337/tcp"

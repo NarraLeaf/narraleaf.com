@@ -1,6 +1,6 @@
 ---
 title: "LiveGameEvent"
-description: The payload map for `LiveGame`'s built-in events — `character.prompt` and `menu.choose` — keyed by event name.
+description: The payload map for `LiveGame`'s built-in events — `character.prompt`, `menu.choose` and `action.current` — keyed by event name.
 ---
 ```typescript
 type LiveGameEvent = {
@@ -27,6 +27,16 @@ type LiveGameEvent = {
          * The text of the sentence
          */
         text: string;
+    }];
+    "event:action.current": [{
+        /**
+         * The id of the action that just began executing, or null for an action with no id.
+         */
+        actionId: string | null,
+        /**
+         * The action's type, such as `"character:say"`.
+         */
+        actionType: string | null;
     }];
 };
 ```

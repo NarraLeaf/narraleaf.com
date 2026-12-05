@@ -1,6 +1,6 @@
 ---
 title: サーバーをデプロイする
-description: コンテナで NarraLeaf Team 1.0 を動かし、アドレスとポートを決め、コンソールを開き、バックアップする
+description: コンテナで NarraLeaf Team 1.1 を動かし、アドレスとポートを決め、コンソールを開き、バックアップする
 ---
 
 Team サーバーは 1 台のマシンで動き、所有するすべてを 1 つのディレクトリに保存します。コンテナイメージにはバージョン管理サーバー、ドキュメントカーネル、Web コンソールが含まれます。
@@ -12,10 +12,15 @@ Team サーバーは 1 台のマシンで動き、所有するすべてを 1 つ
 ```yaml
 services:
   team:
-    image: ghcr.io/narraleaf/team:1.0.5
+    image: ghcr.io/narraleaf/team:1.1.2
     restart: unless-stopped
     environment:
       NLTEAM_HOSTNAME: team.example.com
+    # その名前をこのコンテナに解決します。内側のバージョン管理サーバーは
+    # クライアントがサインインするアドレスに接続するため、これがないと
+    # すべてのリポジトリ呼び出しが失敗します。ホスト名を変えたら一緒に変えてください。
+    extra_hosts:
+      - "team.example.com:127.0.0.1"
     ports:
       - "54080:54080"
       - "41337:41337/tcp"

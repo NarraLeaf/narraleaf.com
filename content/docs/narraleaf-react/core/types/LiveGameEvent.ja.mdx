@@ -28,5 +28,15 @@ type LiveGameEvent = {
          */
         text: string;
     }];
+    "event:action.current": [{
+        /**
+         * 実行を開始したばかりのアクションの id。id のないアクションでは null
+         */
+        actionId: string | null,
+        /**
+         * アクションの種類（例: `"character:say"`）
+         */
+        actionType: string | null;
+    }];
 };
 ```

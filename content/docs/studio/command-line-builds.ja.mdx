@@ -15,7 +15,6 @@ narraleaf-studio --build /projects/my-game
 
 - Windows: インストールディレクトリの `NarraLeaf Studio.exe`
 - macOS: `NarraLeaf Studio.app/Contents/MacOS/NarraLeaf Studio`
-- Linux: 展開先ディレクトリの `narraleaf-studio`
 
 以下の例では `narraleaf-studio` と書きます。
 
@@ -24,9 +23,9 @@ narraleaf-studio --build /projects/my-game
 | オプション | 値 | 既定 |
 | --- | --- | --- |
 | `--build` | プロジェクトフォルダ | 必須 |
-| `--build-variant` | ビルドバリアントの id | `main` |
-| `--build-target` | `windows`、`macos`、`linux`、`web`、`android`、`ios` | 実行中のシステム |
-| `--build-format` | そのプラットフォームのフォーマット 1 つ | デスクトップと Web は `zip`、Android は `apk`、iOS は `ipa` |
+| `--build-variant` | ビルドバリアントの名前（`main` または作者が付けた名前） | `main` |
+| `--build-target` | `windows`、`macos`、`linux`、`web`、`player`、`android`、`ios` | 実行中のシステム |
+| `--build-format` | そのプラットフォームのフォーマット 1 つ | デスクトップと Web は `zip`、Player は `nlgame`、Android は `apk`、iOS は `ipa` |
 | `--build-arch` | `x64`、`arm64`、`universal` | 自分と同じプラットフォームなら実行環境のアーキテクチャ、ほかのシステムで macOS 向けにビルドする場合は `universal`、それ以外は `x64` |
 | `--build-output` | 出力ディレクトリ | プロジェクト内の `dist` |
 | `--build-report` | レポートの書き出し先 | レポートなし |
@@ -34,10 +33,15 @@ narraleaf-studio --build /projects/my-game
 | `--build-user-data-dir` | この実行で使うプロファイルのディレクトリ | インストール済みのプロファイル |
 | `--build-signing` | この実行で使う認証情報のファイル | プロファイルに取り込み済みの認証情報 |
 | `--build-setting` | `key=value`、繰り返し可 | プロファイルの設定 |
+| `--build-plugin=` | この実行で有効にするプラグイン。名前または manifest id で指定、繰り返し可 | プロファイルで有効なプラグイン |
 
 `--オプション 値` と `--オプション=値` のどちらの書き方も受け付けます。`--build-arch` はデスクトップのターゲットにのみ適用されます。`--build` を伴わないビルドオプションは拒否されます。
 
-デスクトップと Web のフォーマットは `zip`、`dir`、およびそのプラットフォームのインストーラー（Windows は `nsis`、macOS は `dmg`、Linux は `appimage`）です。Android は `apk` または `aab`、iOS は `ipa` を生成します。各システムで作れるデスクトップのフォーマットは[ビルドマシンの条件](#ビルドマシンの条件)にまとめています。
+`--build-plugin` は `--build-plugin=名前` の形式のみ受け付けます。`--build-user-data-dir` で新しく作ったプロファイルでは Gallery と Menu Bar が無効です。スターターテンプレートのプロジェクトは Gallery を宣言しているため、`--build-plugin=Gallery` を付けないと実行はコード `4` で止まります。
+
+`--build-variant` はバリアントの名前（`main` または作者が付けた名前）を取り、大文字小文字を区別しません。保存に使われる id は自動生成の uuid で、id を渡すと拒否され、代わりに書くべき名前が表示されます。
+
+デスクトップと Web のフォーマットは `zip`、`dir`、およびそのプラットフォームのインストーラー（Windows は `nsis`、macOS は `dmg`、Linux は `appimage`）です。Player は `nlgame` を生成します。Android は `apk` または `aab`、iOS は `ipa` を生成します。各システムで作れるデスクトップのフォーマットは[ビルドマシンの条件](#ビルドマシンの条件)にまとめています。
 
 ## 終了コード
 
@@ -67,7 +71,7 @@ narraleaf-studio --build /projects/my-game --build-report /artifacts/report.json
 
 **Check before building**（ビルド前に検査）がオンの間は、ビルドがプロジェクトの検査も実行し、[レベル](/ja/docs/studio/getting-started/workspace-overview#levels)に書かれたとおりにビルドを止めます。
 
-コード署名を付けられるターゲットで認証情報が設定されていない場合、ビルドは中止します。署名のない成果物を受け入れる場合は `--build-allow-unsigned` を付けます。
+コード署名を付けられるターゲットで認証情報が設定されていない場合、ビルドは中止します。ただし Player は例外で、署名のない `.nlgame` は警告にとどまり、ビルドを止めません。署名のない成果物を受け入れる場合は `--build-allow-unsigned` を付けます。
 
 ## ビルド用のプロファイル
 
@@ -83,7 +87,7 @@ narraleaf-studio --build /projects/my-game --build-user-data-dir /var/lib/narral
 
 ## 署名の認証情報
 
-ビルドダイアログの**Signing**（署名）セクションから取り込んだ認証情報は、そのプロファイルのコマンドラインビルドすべてで使われます。オプションは不要です。
+**プロジェクト ▸ 設定 ▸ 署名**で追加した認証情報は、そのプロファイルのコマンドラインビルドすべてで使われます。オプションは不要です。
 
 `--build-signing` は、その 1 回の実行のためだけに認証情報を渡します。ファイルに書かれたプラットフォームに適用され、プロジェクト側の選択より優先され、プロファイルには取り込まれません。
 
@@ -101,11 +105,12 @@ narraleaf-studio --build /projects/my-game --build-signing /run/secrets/signing.
     "notaryKeyFile": "certs/notary.p8",
     "notaryKeyId": "ABCD1234",
     "notaryIssuerId": "6a0e1111-2222-3333-4444-555566667777"
-  }
+  },
+  "player": { "kind": "player-ed25519", "keyFile": "certs/player-publisher.pem" }
 }
 ```
 
-各項目はプラットフォーム名をキーにします。`windows`、`macos`、`linux`、`android`、`ios` です。ファイルのパスは、認証情報ファイルが置かれたフォルダを基準に解決されます。
+各項目はプラットフォーム名をキーにします。`windows`、`macos`、`linux`、`player`、`android`、`ios` です。ファイルのパスは、認証情報ファイルが置かれたフォルダを基準に解決されます。
 
 | `kind` | フィールド |
 | --- | --- |
@@ -117,6 +122,7 @@ narraleaf-studio --build /projects/my-game --build-signing /run/secrets/signing.
 | `android-keystore` | `file`、`alias`、`storePassword`、`keyPassword` |
 | `ios-apple` | `p12File`、`provisioningProfileFile`、`p12Password` |
 | `linux-gpg` | `keyId`。gpg が PATH にない場合は `gpgPath` も |
+| `player-ed25519` | `keyFile` |
 
 macOS の 2 つの kind は、`notaryKeyFile`、`notaryKeyId`、`notaryIssuerId` を伴う場合に公証を行います。この 3 つは必ず揃えて指定します。
 
@@ -170,6 +176,25 @@ narraleaf-studio --lint /projects/my-game --lint-report /artifacts/lint.json
 | `skipped` | プロジェクトでオフにしたルール |
 
 軽微な警告の `severity` は `"minor"` で、`counts.minor` に数えられます。
+
+## テスト
+
+`--test` はプロジェクトに登録された 1 つのテストを、**Run ▸ Test**（実行 ▸ テスト）と同じ実行コントローラーで実行し、終了コードを返します。1 回の呼び出しで答えるのは 1 つの問いだけです。`--test` は `--lint` や `--build` と同時に指定できません。
+
+| オプション | 値 | 既定 |
+| --- | --- | --- |
+| `--test` | プロジェクトフォルダ、または最近開いたプロジェクト名 | 必須 |
+| `--test-id` | 登録済みテストの id | `--test-list` がない限り必須 |
+| `--test-list` | 値なし。実行せず登録済みテストを一覧 | — |
+| `--test-parameter` | `id=value`、繰り返し可 | 各パラメーターの既定値 |
+| `--test-as-shipped` | 値なし、または `=true` / `=false` | ルーズファイル |
+| `--test-variant=` | ビルドバリアントの名前 | `main` |
+| `--test-dlc=` | DLC 名または id。カンマ区切り、繰り返し可 | DLC なし |
+| `--test-plugin=` | この実行で有効にするプラグイン。名前または id、繰り返し可 | プロファイルのプラグイン |
+| `--test-report` | レポートの書き出し先 | レポートなし |
+| `--test-user-data-dir` | この実行で使うプロファイルのディレクトリ | インストール済みのプロファイル |
+
+`--test-id` と `--test-parameter` は `--オプション 値` と `--オプション=値` の両方を受け付けます。`--test-as-shipped` は値を取りませんが、`=true` または `=false` を受け付けます。`--test-variant`、`--test-dlc`、`--test-plugin` は `--オプション=値` の形式のみです。終了コードはビルドと同じです。`0` 成功、`1` テスト失敗、`2` コマンドラインを実行できない、`3` テストが拒否された、`4` Studio が結果を出せない。
 
 ## ビルドマシンの条件
 

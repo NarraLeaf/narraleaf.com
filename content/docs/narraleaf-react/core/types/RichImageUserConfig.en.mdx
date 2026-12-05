@@ -1,21 +1,22 @@
 ---
 title: "RichImageUserConfig"
-description: "The configuration for a rich `Image`: a plain `src`, or a tag-based `src` resolver paired with its tag definitions."
+description: "Removed. Tag-based images are configured with `IImageUserConfig`."
 ---
+<Callout type="warning">
+    Removed
+</Callout>
+
+`RichImageUserConfig` and `TagDefinitions<T>` are no longer exported. Pass a tag-based `src` to `IImageUserConfig` instead:
+
 ```typescript
-type TagGroupDefinition = string[][];
-type TagSrcResolver<T extends TagGroupDefinition> = (...tags: SelectElementFromEach<T>) => string;
-type RichImageUserConfig<T extends TagGroupDefinition | null> = ImageConfig & {} & (T extends null ? {
-    src: string | StaticImageData;
-    tag?: never;
-} : T extends TagGroupDefinition ? {
-    src: TagSrcResolver<T>;
-    tag: TagDefinitions<T>;
-} : never);
+const image = new Image({
+    name: "alice",
+    src: {
+        groups: [["happy", "sad"]],
+        defaults: ["happy"],
+        resolve: (expression: string) => `/alice-${expression}.webp`,
+    },
+});
 ```
 
-The configuration of the rich image.
-
-If you are using tag-based image, you need to provide the tag definitions and the tag source resolver.
-
-For ImageConfig, see [ImageConfig](/docs/narraleaf-react/core/types/ImageConfig).
+See [IImageUserConfig](/docs/narraleaf-react/core/types/IImageUserConfig) and [Image](/docs/narraleaf-react/core/elements/image).

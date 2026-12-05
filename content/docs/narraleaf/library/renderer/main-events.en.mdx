@@ -3,7 +3,7 @@ title: "Main Events"
 description: Call main-process handlers from the NarraLeaf renderer.
 ---
 
-NarraLeaf provides a user-level renderer-to-main event API. In app code, register handlers on `AppWindow`, then call them from the renderer with `requestMain` or `invokeMainEvent`.
+NarraLeaf provides a user-level renderer-to-main event API. In app code, register handlers on `AppWindow`, then call them from the renderer with `requestMain`.
 
 You do not need to import `IPCEventType`, implement `IPCHandler`, or know NarraLeaf's built-in channel names for app-specific features.
 
@@ -41,33 +41,6 @@ const result = await requestMain<{ id: string }, { ok: boolean }>(
 ```
 
 `requestMain` throws when the main process reports failure.
-
-## Typed Events
-
-Use TypeScript declaration merging with `MainProcessEventMap`, then call `invokeMainEvent`.
-
-```ts title="renderer/narraleaf-events.d.ts"
-import type { MainProcessEventEntry } from "narraleaf/renderer";
-
-declare module "narraleaf/renderer" {
-    interface MainProcessEventMap {
-        "example:ping": MainProcessEventEntry<
-            { id: string },
-            { ok: boolean }
-        >;
-    }
-}
-```
-
-```ts
-import { invokeMainEvent } from "narraleaf/renderer";
-
-const result = await invokeMainEvent("example:ping", {
-    id: "intro",
-});
-```
-
-Until you augment `MainProcessEventMap`, no typed event keys are valid.
 
 ## When to Use
 

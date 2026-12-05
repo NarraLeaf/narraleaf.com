@@ -105,7 +105,7 @@ Renders a moment in the conventions of a language.
 | Pin | Direction | Type | Notes |
 | --- | --- | --- | --- |
 | `timestamp` | in · data | `float` | Accepts an on-card literal. |
-| `locale` | in · data | `string` | Accepts an on-card literal. A BCP 47 tag such as `en-US` or `zh-CN`. Empty means the player's system language. |
+| `locale` | in · data | `string` | Accepts an on-card literal. A BCP 47 tag such as `en-US` or `zh-CN`. Empty means the running game's current language (the player's selection), falling back to the project's source language. |
 | `result` | out · data | `string` | |
 
 **On-card fields**
@@ -115,10 +115,10 @@ Renders a moment in the conventions of a language.
 | `Date Style` | `None`, `Short`, `Medium`, `Long` or `Full`. Defaults to `Medium`. |
 | `Time Style` | The same five. Defaults to `None`. |
 
-With both styles set to `None` the result is empty. A tag the system does not recognise falls back to the player's language.
+With both styles set to `None` the result is empty. A tag `Intl` does not recognise falls back to the machine's language, so a label is never left blank.
 
 <Callout type="info">
-This node does not read the game's current language. Wire [`Get Current Language`](/docs/studio/blueprint/nodes/localization#get-current-language) into `locale` to make the date follow the language the player selected.
+With `locale` empty this node already follows the game's language — in a running game, the language the player selected. Wire a tag, or [`Get Current Language`](/docs/studio/blueprint/nodes/localization#get-current-language), only to override it.
 </Callout>
 
 ## Format Relative Time

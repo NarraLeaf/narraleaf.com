@@ -73,13 +73,7 @@ const saves = await app.listGameData();
 await app.deleteGameData("slot-1");
 ```
 
-セーブ id は安全な storage key である必要があります。文字、数字、`_`、`-`、`.` を含められますが、パス区切り文字や `..` を含めることはできません。
-
-```ts
-import { assertSafeStorageKey } from "narraleaf";
-
-assertSafeStorageKey("slot-1", "Save id");
-```
+セーブ id は、セーブバックエンドがそのスロットを保存するときの名前です。1 つのパス要素——文字、数字、`_`、`-`、`.`——だけを使ってください。0.1.1 は id をそのまま渡すため、パス区切り文字や `..` はバックエンドに届く前に拒否されません。
 
 ## JSON Stores
 

@@ -1,9 +1,9 @@
 ---
 title: "TextConfig"
-description: 已废弃的 `Text` 元素配置，包括对齐方式、字号、颜色与显示文本，已被 `ITextUserConfig` 取代
+description: 已弃用的 `Text` 元素内部配置，请改用 `ITextUserConfig`
 ---
 <Callout type="warning">
-    已废弃的接口，请改用 [ITextUserConfig](/zh/docs/narraleaf-react/core/types/ITextUserConfig)
+    已弃用的接口，请改用 [ITextUserConfig](/zh/docs/narraleaf-react/core/types/ITextUserConfig)
 </Callout>
 
 ```typescript
@@ -11,52 +11,30 @@ type TextConfig = {
     alignX: "left" | "center" | "right";
     alignY: "top" | "center" | "bottom";
     className?: string;
-    fontSize: number;
-    fontColor: color;
-    display: boolean;
-    text: string;
-} & CommonDisplayable;
+    layer: Layer | undefined;
+};
 ```
 
-关于 CommonDisplayable，参见 [CommonDisplayableConfig](/zh/docs/narraleaf-react/core/types/CommonDisplayableConfig)
-关于 color，参见 [color](/zh/docs/narraleaf-react/core/types/color)
+`TextConfig` 只保存引擎归一化后的布局字段。作者传给 `new Text(...)` 的字段（包括 `fontSize`、`fontColor`、`text` 以及变换通道）属于 [ITextUserConfig](/zh/docs/narraleaf-react/core/types/ITextUserConfig)
 
 ## alignX
 
-- Type: `"left" | "center" | "right"`
+- 类型：`"left" | "center" | "right"`
 
 文本的水平对齐方式
 
 ## alignY
 
-- Type: `"top" | "center" | "bottom"`
+- 类型：`"top" | "center" | "bottom"`
 
 文本的垂直对齐方式
 
 ## className
 
-- Type: `string`
+- 类型：`string`
 
 文本的类名
 
-## fontSize
+## layer
 
-- Type: `number`
-
-文本的字号
-
-## fontColor
-
-- Type: [color](/zh/docs/narraleaf-react/core/types/color)
-
-文本的字体颜色
-
-## display
-
-请勿使用此字段
-
-## text
-
-- Type: `string`
-
-初始文本内容
+文本所在的图层

@@ -1,21 +1,22 @@
 ---
 title: "RichImageUserConfig"
-description: 富文本 `Image` 的配置：普通 `src`，或与标签定义配套的按标签取 `src` 解析器
+description: 已移除。标签模式的图像使用 `IImageUserConfig` 配置
 ---
+<Callout type="warning">
+    已移除
+</Callout>
+
+`RichImageUserConfig` 与 `TagDefinitions<T>` 不再导出。请把标签模式的 `src` 直接传给 `IImageUserConfig`：
+
 ```typescript
-type TagGroupDefinition = string[][];
-type TagSrcResolver<T extends TagGroupDefinition> = (...tags: SelectElementFromEach<T>) => string;
-type RichImageUserConfig<T extends TagGroupDefinition | null> = ImageConfig & {} & (T extends null ? {
-    src: string | StaticImageData;
-    tag?: never;
-} : T extends TagGroupDefinition ? {
-    src: TagSrcResolver<T>;
-    tag: TagDefinitions<T>;
-} : never);
+const image = new Image({
+    name: "alice",
+    src: {
+        groups: [["happy", "sad"]],
+        defaults: ["happy"],
+        resolve: (expression: string) => `/alice-${expression}.webp`,
+    },
+});
 ```
 
-富图像的配置
-
-如果使用基于标签的图像，需要提供标签定义和标签源解析器
-
-关于 ImageConfig，参见 [ImageConfig](/zh/docs/narraleaf-react/core/types/ImageConfig)
+参见 [IImageUserConfig](/zh/docs/narraleaf-react/core/types/IImageUserConfig) 与 [Image](/zh/docs/narraleaf-react/core/elements/image)

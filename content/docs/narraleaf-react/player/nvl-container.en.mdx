@@ -89,7 +89,7 @@ DefaultNvlContainer is the default slot component. It receives `dialogs` and `re
 
 ### NvlDialogList
 
-NvlDialogList renders the entries themselves. `DefaultNvlContainer` uses it, and a custom container built on `NvlContainer` needs it (or its own equivalent) to draw the list. Each entry is wrapped in the dialog context, so `Nametag` and `Texts` rendered inside it read that entry rather than the ADV line.
+NvlDialogList renders the entries themselves. `DefaultNvlContainer` does not use it — it renders `NvlContainer` and maps the dialogs itself. A custom container built on `NvlContainer` can use `NvlDialogList` (or its own equivalent) to draw the list. Each entry is wrapped in the dialog context, so `Nametag` and `Texts` rendered inside it read that entry rather than the ADV line.
 
 - `children?: React.ReactNode` - A custom item element. It is cloned once per entry with `entry` and `index` injected.
 - `renderDialogItem?: NvlDialogItemRenderer` - Takes precedence over `children`. Receives `{ entry, index, isActive, nametag, texts }`.

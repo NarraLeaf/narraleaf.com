@@ -31,7 +31,7 @@ scene.action([
 
 テキストイベントが運ぶのは、キャラクターの表情切り替え、音の再生、またはその両方です。それがすべてであり、アクションのための汎用的な抜け道として設計されているわけではありません。
 
-テキストイベントが行うことは実行スタックには積まれないため、セーブデータには何も追加されません。その効果は通常の要素の状態に乗るもので、この状態は**シリアライズされ**、所属する`say`アクションが再評価されるたびに改めて適用されます。表情の切り替えにトランジションは伴いません。要素へ直接書き込まれる、瞬時の入れ替えです。
+テキストイベントが行うことは実行スタックには積まれないため、セーブデータには何も追加されません。その効果は通常の要素の状態に乗るもので、この状態は**シリアライズされ**、所属する`say`アクションが再評価されるたびに改めて適用されます。表情の切り替えには `transition`（`Dissolve` などの `ImageTransition`）を付けられ、タイプライターがそのトークンに到達したときに入れ替えを描画します。指定しない場合、およびスキップや一括表示のときは、要素へ直接書き込まれる瞬時の入れ替えになります。
 
 ## スキップと瞬間表示
 
@@ -50,7 +50,7 @@ scene.action([
 
 - `image: Image` - 見た目を切り替える対象の[Image](/ja/docs/narraleaf-react/core/elements/image)
 - `appearance: TextEventAppearance` - タグの配列、または静的な`src`／色。[`Image.char`](/ja/docs/narraleaf-react/core/elements/image#char)が受け付けるのと同じ形式です。`char`と同様、裸の文字列は`src`として解釈されるため、タグによる切り替えは**必ず**配列で書く必要があります。
-- `options?: {sound?: Sound}` - 同じ位置で再生する[Sound](/ja/docs/narraleaf-react/core/elements/sound)
+- `options?: {sound?: Sound; transition?: ImageTransition}` - 同じ位置で再生する[Sound](/ja/docs/narraleaf-react/core/elements/sound)と、見た目の入れ替えを描画する`ImageTransition`
 - 戻り値は`TextEvent`
 
 ```ts
@@ -101,5 +101,5 @@ new TextEvent({expression: {image: alice, appearance: ["angry"]}, sound: slap});
 | 型 | 形状 |
 |---|---|
 | `TextEventAppearance` | `ImageSrc \| Color \| string[]` — [ImageSrc](/ja/docs/narraleaf-react/core/types/ImageSrc)と[Color](/ja/docs/narraleaf-react/core/types/color)を参照 |
-| `TextEventExpression` | `{image: Image, appearance: TextEventAppearance}` |
+| `TextEventExpression` | `{image: Image, appearance: TextEventAppearance, transition?: ImageTransition}` |
 | `TextEventConfig` | `{expression?: TextEventExpression, sound?: Sound}` |

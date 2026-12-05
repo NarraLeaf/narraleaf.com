@@ -71,7 +71,7 @@ Removes the widget's image — the same thing as `Set Image Asset` with `null`, 
 
 | Pin | Direction | Type | Notes |
 | --- | --- | --- | --- |
-| `fitMode` | out · data | `string` | One of `cover`, `contain`, `stretch`, `crop`, `tile`. `cover` when the widget has no fill yet. |
+| `fitMode` | out · data | `string` | One of `cover`, `contain`, `stretch`, `crop`, `tile`, `nineSlice`. `cover` when the widget has no fill yet. |
 
 **Modes**
 
@@ -82,6 +82,7 @@ Removes the widget's image — the same thing as `Set Image Asset` with `null`, 
 | `stretch` | Stretched to the box, aspect ratio ignored. |
 | `crop` | Placed by the crop rectangle. |
 | `tile` | Repeated at its natural size from the top-left. |
+| `nineSlice` | The picture is cut into nine parts: corners keep their size, edges stretch along one axis and the centre along both, so a framed panel can be resized without distorting its border. The cut defaults to 16 px per edge. |
 
 ## Set Image Fit Mode
 
@@ -93,7 +94,7 @@ Changes how the picture fills the box, keeping the current asset and crop rectan
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `next` | out · exec | — | |
-| `fitMode` | in · data | `string` | Accepts an on-card literal. Anything outside the five modes is ignored and the current mode stays. |
+| `fitMode` | in · data | `string` | Accepts an on-card literal. Anything outside the six modes is ignored and the current mode stays. |
 
 ## Get Image Crop Rect
 

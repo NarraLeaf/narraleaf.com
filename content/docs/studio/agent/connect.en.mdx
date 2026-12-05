@@ -82,7 +82,7 @@ A project window's menu bar has an **Agent** menu:
 | --- | --- |
 | Status line | The connected client and its state, for example **Agent: Claude Code · Working**. Not clickable |
 | **Pause agent** / **Resume agent** | Refuses every change from agents in this project until resumed |
-| **Follow agent edits** | Opens the editor where each change lands |
+| **Follow the agent's edits** | Opens the editor where each change lands |
 | **Agent log** | Opens the log of every call in this project |
 | **Enable agent access** | The same switch as **Allow agents to connect** |
 | **Allow agents to change projects** | The same switch as the one in Settings, with a confirmation when turned on. While full access is on, it shows as on and cannot be switched |
@@ -258,7 +258,6 @@ An agent session that is already running keeps the text it has read, so start a 
     <File name="AGENTS.md" />
     <Folder name="mcp-configs" />
     <Folder name="narraleaf-make-game" />
-    <Folder name="narraleaf-port-renpy" />
   </Folder>
 </Files>
 
@@ -268,7 +267,7 @@ Agents that read `AGENTS.md`, such as opencode, Codex, Cursor and Gemini CLI wit
 
 With Node.js, the third-party [`skills`](https://github.com/vercel-labs/skills) command installs them straight from the repository: `npx skills add NarraLeaf/Skills -g`, where `-g` installs for your user. `npx skills update` fetches a newer version later.
 
-Porting a Ren'Py game also needs `narraleaf-port-renpy`. The folder Studio exports holds a copy, but the skill is published in [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) together with the Ren2Leaf wizard, where it can be newer. Install it the way you installed `narraleaf-make-game`, and install both. The server does not serve it as a guide; an agent reads it from the folder. See [Porting a Ren'Py game](/docs/studio/agent/make-a-game#renpy).
+Porting a Ren'Py game also needs `narraleaf-port-renpy`. Studio does not bundle it: the skill is published in [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) together with the Ren2Leaf wizard. Install it from that repository the way you installed `narraleaf-make-game`, and install both. The server does not serve it as a guide; an agent reads it from the skill folder. See [Porting a Ren'Py game](/docs/studio/agent/make-a-game#renpy).
 
 ### Without a skill [#no-skill]
 

@@ -7,7 +7,7 @@ interface IImageUserConfig<
     Tag extends TagGroupDefinition | null = TagGroupDefinition | null,
     Layers extends LayerGroupDefinition = LayerGroupDefinition,
 >
-    extends CommonDisplayableConfig {
+    extends TransformDefinitions.ImageTransformProps {
     /**
      * The name of the image, only for debugging purposes
      */
@@ -39,3 +39,5 @@ interface IImageUserConfig<
 ```
 
 For CommonDisplayableConfig, see [CommonDisplayableConfig](/docs/narraleaf-react/core/types/CommonDisplayableConfig)
+
+`ImageTransformProps` is `CommonDisplayableConfig & VisualEffectTransformProps`, so the mask, filter, backdrop-filter, clip-path and mix-blend-mode props are accepted too.

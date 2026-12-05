@@ -23,14 +23,14 @@ Studio 在安装时会弹出提示，列出所有声明项。`permissions` 为�
 文件系统访问，由 `filesystem` 权限控制
 
 - **对话框**——`selectFile(filters, multiple)`、`selectSaveFile(defaultFileName, filters)`
-- **读 / 写**——`requestRead(path, encoding)`、`requestReadRaw(path)`、`requestWrite(path, encoding)`、`requestWriteRaw(path)`、`ensureRegularFile(path, data, encoding?)`、`writeFileNoFollow(path, data, encoding?)`、`recoverCorruptedJsonFile(path, replacement, encoding?)`
+- **读 / 写**——`requestRead(path, encoding)`、`requestReadRaw(path)`、`requestWrite(path, encoding)`、`requestWriteRaw(path)`、`ensureRegularFile(path, data, encoding?)`、`writeFileNoFollow(path, data, encoding?)`
 - **检查**——`stat(path)`、`list(path)`、`details(path)`、`hash(path)`、`isFileExists(path)`、`isDirExists(path)`、`isFile(path)`、`isDir(path)`
 - **变更**——`createDir(path)`、`deleteFile(path)`、`deleteDir(path)`、`rename(oldPath, newName, isDir)`、`copyFile(src, dest)`、`copyDir(src, dest)`、`moveFile(src, dest)`、`moveDir(src, dest)`
 
 ```ts
 const res = await app.privileged.fs.requestRead("/path/to/file.txt", "utf-8");
-if (res.status === "success") {
-    // res.data 是读取结果
+if (res.success) {
+    // res.data 是 fs 结果：res.data.data 才是读到的文本
 }
 ```
 

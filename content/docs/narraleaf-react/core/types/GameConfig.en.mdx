@@ -130,6 +130,17 @@ type GameConfig = {
      */
     audioBuses: AudioBusDeclaration[];
     /**
+     * Which clips are streamed through an `<audio>` element instead of being decoded into memory
+     *
+     * - `"loops"` — stream a clip when its `streaming` option says so, or when it loops the whole
+     *   file (`loop` with no `endTime`)
+     * - `"declared"` — stream only clips whose `streaming` option is set; everything else is decoded
+     *
+     * A `data:` or `blob:` source is always decoded.
+     * @default "loops"
+     */
+    audioStreaming: "loops" | "declared";
+    /**
      * Src of the cursor image, if null, the game will show the default cursor
      * @default null
      */

@@ -130,6 +130,16 @@ type GameConfig = {
      */
     audioBuses: AudioBusDeclaration[];
     /**
+     * どのクリップをメモリにデコードせず `<audio>` 要素でストリーミングするか
+     *
+     * - `"loops"` —— クリップの `streaming` オプションがそう指定している場合、またはファイル全体をループする場合（`endTime` なしの `loop`）にストリーミングします
+     * - `"declared"` —— `streaming` オプションが設定されたクリップだけをストリーミングし、それ以外はデコードします
+     *
+     * `data:` や `blob:` のソースは常にデコードされます。
+     * @default "loops"
+     */
+    audioStreaming: "loops" | "declared";
+    /**
      * カーソル画像の src。null の場合、ゲームはデフォルトのカーソルを表示します
      * @default null
      */

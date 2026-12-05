@@ -62,19 +62,9 @@ The icon path is resolved relative to the project root by the window manager.
 
 ## Custom Save Backend
 
-Provide `store` when you want to replace the default file-backed save provider.
+Provide `store` when you want to replace the default file-backed save provider. The provider type is not exported by the package; an object with the five methods below is accepted, and TypeScript checks it against the constructor's parameter.
 
-```ts
-import { AppConfig, type StoreProvider } from "narraleaf";
-
-declare const store: StoreProvider;
-
-const app = new AppConfig({
-    store,
-}).create();
-```
-
-`StoreProvider` must implement:
+The provider must implement:
 
 - `get(name)`
 - `metadata(name)`
@@ -82,7 +72,7 @@ const app = new AppConfig({
 - `list()`
 - `delete(name)`
 
-Save ids routed through `App` are validated before reaching the provider.
+Save ids reach the provider unchanged.
 
 ## Create the App
 

@@ -82,7 +82,7 @@ game.getLiveGame().getStorable()
 ```typescript
 scene.action([
     Condition
-        .If(persis.equals("id", persis.get("player_id")), [
+        .If(persis.equals("name", "John Smith"), [
             character1.say("ID matches!")
         ])
 ]);
@@ -90,7 +90,7 @@ scene.action([
 // またはラムダハンドラーを使う場合
 scene.action([
     Condition
-        .If(persis.equals("id", (ctx) => ctx.$("player").get("player_id")), [
+        .If(persis.equals("name", (ctx) => ctx.storable.getNamespace<PersisData>("persis").get("name")), [
             character1.say("Player ID matches!")
         ])
 ]);
@@ -112,7 +112,7 @@ scene.action([
 ```typescript
 scene.action([
     Condition
-        .If(persis.notEquals("id", persis.get("player_id")), [
+        .If(persis.notEquals("name", "Jane Doe"), [
             character1.say("ID doesn't match!")
         ])
 ]);
@@ -120,7 +120,7 @@ scene.action([
 // またはラムダハンドラーを使う場合
 scene.action([
     Condition
-        .If(persis.notEquals("id", (ctx) => ctx.$("player").get("player_id")), [
+        .If(persis.notEquals("name", (ctx) => ctx.storable.getNamespace<PersisData>("persis").get("name")), [
             character1.say("Player ID doesn't match!")
         ])
 ]);

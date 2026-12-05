@@ -61,7 +61,7 @@ export default defineRuntimePlugin({
 | `state.read` | [`app.game.state`](/zh/docs/studio/plugin/runtime/state)——`get`、`onChange` | 读取并观察故事变量|
 | `state.write` | `app.game.state.set` | 写入故事变量。隐含 `state.read`|
 | `saves.read` | [`app.game.saves`](/zh/docs/studio/plugin/runtime/saves)——`listIds`、`readMetadata` | 列出存档槽位并读取它们的元数据|
-| `saves.write` | `app.game.saves.write` / `.load` | 覆盖一个槽位，或替换正在进行的游玩进程|
+| `saves.write` | `app.game.saves.write` / `.load` | 覆盖一个槽位，或替换正在进行的游玩进程。还必须同时声明 `saves.read`：整个 `app.game.saves` 命名空间只有在声明 `saves.read` 时才存在|
 | `ui.overlay` | [`app.game.ui.overlay`](/zh/docs/studio/plugin/runtime/overlay) | 在游戏之上绘制一个元素|
 | `assets` | [`app.game.assets`](/zh/docs/studio/plugin/runtime/assets-locale) | 把打包好的资源 id 解析成 URL|
 | `locale` | [`app.game.locale`](/zh/docs/studio/plugin/runtime/assets-locale) | 读取并观察游戏的显示语言，并读取项目的翻译键与插件自己的文字在该语言中的样子|

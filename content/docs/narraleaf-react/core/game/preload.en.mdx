@@ -25,7 +25,7 @@ A scene's asset list is transitive: it carries the asset set of every scene reac
 
 | Band | What it holds | How it runs |
 | --- | --- | --- |
-| **Gate** | The opening frame. By default this is the scene's own background and images; with `preloadGate: "scene"`, it is every image the scene registers | Unpaced, and the only band that gates `event:preloaded.complete` and the first painted frame |
+| **Gate** | The opening background — one picture. With `preloadGate: "scene"`, it is every image the scene registers | Unpaced, and the only band that gates `event:preloaded.complete` and the first painted frame |
 | **Soon** | The rest of the current scene's registered images, plus the immediate background of a scene it jumps to | Starts at full speed without blocking the frame |
 | **Idle** | The reachable scene's look-ahead set, minus what the other bands hold | Runs last, paced by `preloadDelay`; abandoned when a newer moment replaces it |
 

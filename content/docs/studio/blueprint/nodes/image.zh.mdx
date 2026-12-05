@@ -75,7 +75,7 @@ Get Image Fit Mode（获取图片适配模式）
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
-| `fitMode` | out · data | `string` | `cover`、`contain`、`stretch`、`crop`、`tile`之一。控件尚无填充时为`cover`|
+| `fitMode` | out · data | `string` | `cover`、`contain`、`stretch`、`crop`、`tile`、`nineSlice`之一。控件尚无填充时为`cover`|
 
 **模式**
 
@@ -86,6 +86,7 @@ Get Image Fit Mode（获取图片适配模式）
 | `stretch` | 拉伸到控件框，不保持宽高比|
 | `crop` | 由裁剪矩形决定摆放|
 | `tile` | 按原始尺寸从左上角起平铺|
+| `nineSlice` | 九宫格：四角保持原尺寸，四边单向拉伸，中心双向拉伸，因此带边框的面板可以任意缩放而不使边框变形。切分默认每边 16 像素|
 
 ## Set Image Fit Mode
 
@@ -97,7 +98,7 @@ Set Image Fit Mode（设置图片适配模式）改变图片如何填充控件�
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `next` | out · exec | — | |
-| `fitMode` | in · data | `string` | 可在节点卡片上填字面量。五种模式以外的值会被忽略，保持当前模式|
+| `fitMode` | in · data | `string` | 可在节点卡片上填字面量。六种模式以外的值会被忽略，保持当前模式|
 
 ## Get Image Crop Rect
 

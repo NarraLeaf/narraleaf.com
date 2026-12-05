@@ -5,9 +5,9 @@ description: Windows または macOS 向けに NarraLeaf Studio をダウンロ�
 
 <StudioDownloads lang="ja" />
 
-ダウンロードリンクは最新リリースを指しています。以前のバージョンは [releases ページ](https://github.com/NarraLeaf/NarraLeaf-Studio/releases) にあります。
+ダウンロードリンクは最新の安定版を指します。プレリリースとして公開されたバージョンは [releases ページ](https://github.com/NarraLeaf/NarraLeaf-Studio/releases) の Pre-releases から取得してください。
 
-このドキュメントは Studio 2.0.0 に対応します。
+このドキュメントは Studio 2.0 に対応します。
 
 ## 動作環境
 
@@ -25,7 +25,7 @@ Studio は Intel Mac では動作しません。Intel Mac はビルドターゲ�
 **macOS** — `.dmg` を開き、NarraLeaf Studio を Applications フォルダへドラッグします。
 
 <Callout type="warn">
-Studio はコード署名されていないため、初回起動時は手動で許可する必要があります。Windows では**詳細情報 → 実行**を選択します。macOS では**システム設定 → プライバシーとセキュリティ**で**このまま開く**を選択するか、隔離属性を削除します。
+Windows ビルドはコード署名されていないため、初回起動時は手動で許可する必要があります。**詳細情報 → 実行**を選択してください。macOS ビルドはプロジェクト独自の証明書で署名されています。それでも初回起動がブロックされる場合は、**システム設定 → プライバシーとセキュリティ**で**このまま開く**を選択するか、隔離属性を削除してください。
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/NarraLeaf Studio.app"
@@ -45,7 +45,7 @@ Studio は起動直後と、起動中は数時間ごとに新しいリリース�
 
 **Windows** — Studio は新しいバージョンをバックグラウンドでダウンロードして準備し、ワークスペースのタイトルバーにある更新ボタンが進み具合を示します。Studio を再起動すると更新が適用されます。各バージョンを **Updates**（更新）パネルから自分でダウンロードしたい場合は、**Download updates automatically**（更新を自動でダウンロード）をオフにします。
 
-**macOS** — Studio は新しいバージョンを通知するのみです。最新の `.dmg` をダウンロードし、Applications 内のアプリを置き換えてください。
+**macOS** — Studio は新しい zip をバックグラウンドでダウンロードし、終了時に Squirrel.Mac がアプリを置き換えます。これには証明書で署名された書き込み可能なコピーが必要です。署名なし、トランスロケート済み、または読み取り専用のコピーでは新しいバージョンの通知のみになるため、最新の `.dmg` をダウンロードして Applications 内のアプリを置き換えてください。
 
 ### 1.4.0 へのアップグレード [#upgrading-to-1-4-0]
 

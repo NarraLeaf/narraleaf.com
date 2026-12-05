@@ -13,12 +13,11 @@ description: LayoutRouter によるページルーティング API、ネスト�
 ## クイックな例
 
 ```tsx
-import { RouterProvider, RootLayout, Layout, Page, useRouter } from "narraleaf-react";
+import { Layout, Page, useRouter } from "narraleaf-react";
 
 function UI() {
   return (
-    <RouterProvider>
-      <RootLayout>
+    <>
         {/* /home */}
         <Layout name="home">
           <Page name={null}> // default page /home
@@ -35,8 +34,7 @@ function UI() {
             <About />
           </Page>
         </Layout>
-      </RootLayout>
-    </RouterProvider>
+    </>
   );
 }
 
@@ -47,6 +45,8 @@ function MenuButton() {
   );
 }
 ```
+
+`GameProviders` がルーターを、`Player` がルートレイアウトをマウントするため、この UI はそのまま `Player` 内に描画できます。
 
 ## パスパターン（スラッグとワイルドカード）
 
@@ -74,15 +74,17 @@ const params = router.extractParams(router.getCurrentPath(), "/user/:id/profile"
 console.log(params.id); // "42"
 ```
 
-ワイルドカードの例 - `/docs/**` 配下のすべてにマッチします。
+ワイルドカードの例 - `*` は `/docs` 直下の 1 セグメントだけにマッチします。
 
 ```tsx
 <Layout name="docs">
-  <Page name="*"> {/* /docs/installation, /docs/api/x, ... */}
+  <Page name="*"> {/* /docs/installation, /docs/api — /docs/api/x は含まない */}
     <DocViewer />
   </Page>
 </Layout>
 ```
+
+再帰的な `**` ワイルドカードはありません。より深いパスにマッチさせるには、`Layout` とその `<Page name="*">` をもう一段ネストしてください。
 
 ## なぜ変わったのか
 

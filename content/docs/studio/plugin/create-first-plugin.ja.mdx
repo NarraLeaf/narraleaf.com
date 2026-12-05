@@ -233,6 +233,7 @@ export default definePlugin({
         const unregister = app.services.ui.panels.register({
             id: `${PLUGIN_ID}.panel`,
             title: "Hello",
+            icon: <span aria-hidden>H</span>,
             position: PanelPosition.Left,
             component: () => (
                 <ui.Panel.Root>
@@ -273,6 +274,7 @@ export default definePlugin({
         app.services.ui.panels.register({
             id: `${PLUGIN_ID}.panel`,
             title: i18n.t("panel.title"),
+            icon: <span aria-hidden>H</span>,
             position: PanelPosition.Left,
             component: () => <PanelBody t={i18n.t} />,
         });
@@ -283,7 +285,7 @@ export default definePlugin({
 });
 ```
 
-`i18n.t(key)` はまず現在のエディターロケールのテーブルに対して解決を試み、次に `fallbackLocale`、最後にそのキー自体を返します。`i18n.locale`、`formatNumber`、`formatDate`、`formatList` も利用でき、いずれもエディターの現在の言語に連動します。これはエディターの UI 言語であり、ゲームのプレイヤー向けローカライゼーションとは無関係です。runtime エントリーは後者を受け取りません。
+`i18n.t(key)` はまず現在のエディターロケールのテーブルに対して解決を試み、次に `fallbackLocale`、最後にそのキー自体を返します。`i18n.locale`、`formatNumber`、`formatDate`、`formatList` も利用でき、いずれもエディターの現在の言語に連動します。これはエディターの UI 言語です。ゲームのプレイヤー向けの言語は別で、マニフェストが `locale` 機能を宣言していれば、runtime エントリーは `app.game.locale` からゲームの現在の言語とプロジェクトのテキストを読めます。
 
 ## Studio の言語パックを配布する [#ship-a-studio-language-pack]
 
@@ -293,7 +295,7 @@ export default definePlugin({
 {
   "contributes": {
     "locales": [
-      { "code": "ja", "nativeName": "日本語", "intl": "ja-JP", "messages": "locales/ja.json" },
+      { "code": "fr", "nativeName": "Français", "intl": "fr-FR", "messages": "locales/fr.json" },
       { "code": "zh", "messages": "locales/zh-extra.json" }
     ]
   }
@@ -304,18 +306,18 @@ export default definePlugin({
 
 ```json
 {
-  "settings.categories.general.label": "一般",
-  "workspace.menu.file": "ファイル"
+  "settings.categories.general.label": "Général",
+  "workspace.menu.file": "Fichier"
 }
 ```
 
-新しいロケール(`ja`)は設定 → 言語に表示され、エディター全体に適用されます。組み込みロケール(`zh`)を拡張すると、Studio が未翻訳のまま残しているキーを補います。ルールは次のとおりです。
+Studio が同梱していないロケール(`fr`)は設定 → 言語に表示され、エディター全体に適用されます。組み込みロケール(`zh`)を拡張すると、Studio が未翻訳のまま残しているキーを補います。ルールは次のとおりです。
 
 - **新しいロケール**の追加、または組み込みロケールの**欠落の補完**は自由に行えます。
 - 組み込みロケールについて、Studio がすでに翻訳しているキーを**上書きすることはできません**――組み込みの翻訳が優先され、Studio は警告を記録します。言語パックは欠落を埋めるものであり、公開済みの翻訳を分岐させるものではありません。
 - 新しいロケールには `nativeName` を設定してください(言語選択画面に表示される自称です)。`intl` は日付・数値の書式設定に使われる BCP-47 タグで、既定値は `code` です。
 
-言語パックには `studio` エントリーのコードは一切不要です――`contributes.locales` だけを含むマニフェストも有効なプラグインです。ただし `contributes.locales` を理解する Studio ビルドが必要で、古いビルドはそのマニフェストを拒否します。
+言語パックもプラグインです。すべてのマニフェストは `entries.studio` か `entries.runtime` の少なくとも一方を宣言する必要があるため、パックには `setup` が空でもよい小さなエントリーが必要です。`contributes.locales` だけのマニフェストはインストール時に拒否されます。`contributes.locales` を理解する Studio ビルドが必要で、古いビルドはそのマニフェストを拒否します。
 
 ## ビルド
 

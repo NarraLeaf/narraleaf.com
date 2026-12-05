@@ -1,6 +1,6 @@
 ---
 title: Deploying a server
-description: Run NarraLeaf Team 1.0 in a container, choose its address and ports, open the console, and back it up.
+description: Run NarraLeaf Team 1.1 in a container, choose its address and ports, open the console, and back it up.
 ---
 
 A Team server runs on one machine and keeps everything it owns under one directory. The container image carries the version-control server, the document kernel and the web console.
@@ -12,10 +12,15 @@ Write a `compose.yaml`. Change `NLTEAM_HOSTNAME` to the name people use. It goes
 ```yaml
 services:
   team:
-    image: ghcr.io/narraleaf/team:1.0.5
+    image: ghcr.io/narraleaf/team:1.1.2
     restart: unless-stopped
     environment:
       NLTEAM_HOSTNAME: team.example.com
+    # Resolve that name to this container. The version-control server inside
+    # connects to the address clients sign in at; without this, every
+    # repository call fails. Change it when you change the hostname.
+    extra_hosts:
+      - "team.example.com:127.0.0.1"
     ports:
       - "54080:54080"
       - "41337:41337/tcp"

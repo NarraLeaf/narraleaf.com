@@ -40,7 +40,7 @@ Condition
 
 // プレイヤーがフラグを持っているか確認
 Condition
-    .If(persis.isTrue("coin"), [
+    .If(persis.isTrue("flag"), [
         character1.say("you have the flag"),
     ])
 
@@ -75,18 +75,9 @@ Condition.If(({ $ }) => {
 </Step>
 </Steps>
 
-## 公開メソッド
-
-### constructor
-
-<Steps>
-<Step>
-
-- `config?: ConditionConfig` - [ConditionConfig](/ja/docs/narraleaf-react/core/types/ConditionConfig)
-</Step>
-</Steps>
-
 ## チェーン可能なメソッド
+
+`Condition` は直接構築できません。`Condition.If` が生成し、`ElseIf` と `Else` がそこから連なります。
 
 ### ElseIf
 

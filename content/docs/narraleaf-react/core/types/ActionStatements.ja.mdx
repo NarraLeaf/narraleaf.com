@@ -6,7 +6,7 @@ ActionStatements は、構造化されたナレーションスクリプトで使
 
 ```typescript
 export type ChainedActions = (Proxied<LogicAction.GameElement, Chained<LogicAction.Actions>> | LogicAction.Actions)[];
-export type ActionStatements = ChainedActions | string[];
+export type ActionStatements = (ChainedActions[number] | string)[];
 ```
 
 ## 例

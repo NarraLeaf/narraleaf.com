@@ -62,7 +62,7 @@ export default function Page() {
 
 > 任意
 
-プレイヤーの準備ができたときに呼び出されるコールバック関数です。[ScriptCtx](/ja/docs/narraleaf-react/core/types/ScriptCtx) オブジェクトを返します。
+プレイヤーの準備ができたときに呼ばれるコールバックで、`{ game, gameState, liveGame, storable }` を受け取ります。他のライフサイクルコールバックと同じコンテキストで、`ScriptCtx` ではなく `$` 名前空間もありません。
 
 `newGame()` はここで呼び出すものです。これはプリロードの完了や、最初の描画が済んだことを保証する**わけではありません**。下記の `onPreloadComplete` と `onFirstSceneReady` を参照してください。
 

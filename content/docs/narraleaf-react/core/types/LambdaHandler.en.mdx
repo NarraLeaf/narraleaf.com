@@ -80,13 +80,13 @@ interface LambdaCtx extends ScriptCtx {
 (ctx) => ctx.$("player").get("health")
 
 // Access game state
-(ctx) => ctx.gameState.currentScene?.id
+(ctx) => ctx.gameState.getLastScene()?.config.name
 
 // Access stored data
 (ctx) => ctx.storable.getNamespace("inventory").get("items")
 
 // Access live game data
-(ctx) => ctx.liveGame.getCurrentTime()
+(ctx) => ctx.liveGame.getCurrentActionId()
 ```
 
 ## Advanced Examples

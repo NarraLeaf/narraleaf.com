@@ -28,5 +28,15 @@ type LiveGameEvent = {
          */
         text: string;
     }];
+    "event:action.current": [{
+        /**
+         * 刚开始执行的动作 id；没有 id 的动作则为 null
+         */
+        actionId: string | null,
+        /**
+         * 动作类型，例如 `"character:say"`
+         */
+        actionType: string | null;
+    }];
 };
 ```

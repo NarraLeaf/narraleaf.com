@@ -1,33 +1,16 @@
 ---
 title: "ImageTransformProps"
-description: 图像变换在透明度、缩放、旋转与位置之间进行的属性定义
+description: 图像变换在可显示属性与视觉效果属性之间进行的定义
 ---
 ```ts
-type ImageTransformProps = {
-    opacity: number;
-    scale: number;
-    rotation: number;
-    display: boolean;
-} & {
-    position: RawPosition | IPosition;
-};
+type ImageTransformProps = CommonDisplayableConfig & VisualEffectTransformProps;
 ```
 
-## opacity
-
-图片的不透明度，取值范围为 0 到 1
-
-## scale
-
-图片的缩放比例，取值应大于 0
+`CommonDisplayableConfig` 提供所有可显示元素共有的通道：`rotation`、`position`、`opacity`、`alt`、`scaleX`、`scaleY` 与 `zoom`；`VisualEffectTransformProps` 追加 CSS 效果通道。
 
 ## rotation
 
 图片的旋转角度，以度为单位
-
-## display
-
-请勿使用此属性
 
 ## position
 
@@ -47,3 +30,29 @@ type ImageTransformProps = {
 >     }
 > ], {}));
 > ```
+
+## opacity
+
+图片的不透明度，取值范围为 0 到 1
+
+## alt
+
+图片的替代文本
+
+## scaleX
+
+水平缩放比例，负值会翻转图片
+
+## scaleY
+
+垂直缩放比例，负值会翻转图片
+
+## zoom
+
+缩放级别，`1` 表示保持原始大小。按比例缩放图片时通常使用这一项
+
+## 视觉效果
+
+`VisualEffectTransformProps` 追加 `maskImage`、`maskSize`、`maskPosition`、`maskRepeat`、`maskMode`、`clipPath`、`filter`、`backdropFilter` 与 `mixBlendMode`，取值与同名 CSS 属性一致
+
+关于 `CommonDisplayableConfig`，参见 [CommonDisplayableConfig](/zh/docs/narraleaf-react/core/types/CommonDisplayableConfig)

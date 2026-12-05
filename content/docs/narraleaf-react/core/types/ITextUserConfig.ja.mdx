@@ -3,7 +3,7 @@ title: "ITextUserConfig"
 description: Text 要素のユーザー向け設定。配置、フォントサイズ、フォントカラー、内容を扱う
 ---
 ```typescript
-interface ITextUserConfig extends CommonDisplayableConfig {
+interface ITextUserConfig extends TransformDefinitions.TextTransformProps {
     /**
      * Where to align the text horizontally
      * @default "center"
@@ -39,3 +39,5 @@ interface ITextUserConfig extends CommonDisplayableConfig {
 ```
 
 CommonDisplayableConfig については [CommonDisplayableConfig](/ja/docs/narraleaf-react/core/types/CommonDisplayableConfig) を参照してください。
+
+`TextTransformProps` は `CommonDisplayableConfig & { fontColor?: Color } & VisualEffectTransformProps` なので、mask・filter・backdrop-filter・clip-path・mix-blend-mode の各プロパティも受け付けます。

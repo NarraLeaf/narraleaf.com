@@ -36,7 +36,7 @@ An inline text effect uses the same id in both entries. The studio entry registe
 
 ## Everything else is capability-gated
 
-Beyond those six, each namespace on `app.game` exists **only if your manifest declared it** in `contributes.runtimeCapabilities`:
+Beyond those seven, each namespace on `app.game` exists **only if your manifest declared it** in `contributes.runtimeCapabilities`:
 
 ```json
 {
@@ -61,7 +61,7 @@ That is the whole contract. The install prompt lists exactly the domains present
 | `state.read` | [`app.game.state`](/docs/studio/plugin/runtime/state) — `get`, `onChange` | Read and observe story variables. |
 | `state.write` | `app.game.state.set` | Write story variables. Implies `state.read`. |
 | `saves.read` | [`app.game.saves`](/docs/studio/plugin/runtime/saves) — `listIds`, `readMetadata` | List save slots and read their metadata. |
-| `saves.write` | `app.game.saves.write` / `.load` | Overwrite a slot, or replace the running playthrough. |
+| `saves.write` | `app.game.saves.write` / `.load` | Overwrite a slot, or replace the running playthrough. Requires `saves.read` as well: the whole `app.game.saves` namespace exists only when `saves.read` is declared. |
 | `ui.overlay` | [`app.game.ui.overlay`](/docs/studio/plugin/runtime/overlay) | Draw an element on top of the game. |
 | `assets` | [`app.game.assets`](/docs/studio/plugin/runtime/assets-locale) | Resolve a packaged asset id to a URL. |
 | `locale` | [`app.game.locale`](/docs/studio/plugin/runtime/assets-locale) | Read and observe the game's display language, and read the project's translation keys and the plugin's own words in it. |

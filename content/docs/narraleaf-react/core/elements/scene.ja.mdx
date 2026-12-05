@@ -2,7 +2,7 @@
 title: "シーン"
 description: "`Scene` クラス。アクション、背景とレイヤー、シーンローカルなストレージ、NVL モード、シーン間のジャンプを扱う"
 ---
-> このクラスは [Displayable](/ja/docs/narraleaf-react/core/elements/displayable) を継承しています
+> Scene は Displayable ではありません。アクションを保持するもので、自身の変形・不透明度・表示/非表示は持ちません。画像やレイヤーなどの [Displayable](/ja/docs/narraleaf-react/core/elements/displayable) はシーンの中に置きます。
 
 Scene には、そのシーン上で実行できる複数のアクションが含まれます。 
 
@@ -124,9 +124,8 @@ scene.displayableLayer.opacity(0.5, 1000, "linear")
 ```ts
 story.entry(
     new Scene("scene 1").action(scene => [
-        scene
-            .setBackground(background)
-            .sleep(1000),
+        scene.setBackground(background),
+        Control.sleep(1000),
     ])
 );
 ```

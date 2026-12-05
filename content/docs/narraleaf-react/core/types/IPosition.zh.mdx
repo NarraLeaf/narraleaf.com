@@ -1,8 +1,18 @@
 ---
 title: "IPosition"
-description: CommonPosition 预设、Align 对齐与 Coord2D 坐标三种定位方式
+description: 元素接受的位置接口，以及实现它的三个类。
 ---
-IPosition 有 3 种类型：CommonPosition、Align 和 Coord2D
+`IPosition` 是元素接受的位置接口，只有一个成员：
+
+```ts
+interface IPosition {
+    toCSS(): D2Position;
+}
+```
+
+`CommonPosition`、`Align` 与 `Coord2D` 是实现它的类。任何带 `toCSS()` 方法并返回 `D2Position` 的对象都可以作为位置使用。
+
+
 
 ## CommonPosition
 

@@ -74,9 +74,7 @@ game.keyMap.setKeyBinding(KeyBindingType.skipAction, "Control");
 
 Assign a new configuration to the game
 
-> **Note:** This method is designed to be used before the game is initialized.
-> 
-> Calling this method after the game is initialized will not take effect or not taking effect immediately. Settings in the [Preference](/docs/narraleaf-react/core/game/preference/preference) will take effect immediately.
+> **Note:** This method may be called at any time. The new values are merged into the current configuration and applied at once to anything read live; the Player also re-flushes its layout. A few fields are read only when the game is created — notably the shape of the audio-bus tree — so those take effect on the next game. [Preference](/docs/narraleaf-react/core/game/preference/preference) settings always take effect immediately.
 
 ```typescript
 const game = useGame();

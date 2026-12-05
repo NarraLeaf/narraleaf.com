@@ -5,6 +5,13 @@ description: 自動前進、スキップ、ダイアログ速度、テキスト�
 ```typescript
 type GamePreference = {
     /**
+     * 新しく打たれた文字がフェードインするまでの時間（ミリ秒）。`0` で無効
+     *
+     * 各文字は薄い状態で現れ、タイプライターが進む間にこの時間をかけて表示されます。実際に一文字ずつ打たれるテキストにだけ適用され、一括表示・スキップ・セーブからの復元ではフェードインしません。
+     * @default 0
+     */
+    textRevealDuration: number;
+    /**
      * true の場合、現在の文が終わったら自動的に次の文へ進みます
      * @default false
      */
@@ -70,7 +77,7 @@ type GamePreference = {
      * するためのものです。
      *
      * 0 に設定すると、スキップキーを押した瞬間に即座にスキップします
-     * @default 500
+     * @default 0
      */
     skipDelay: number;
     /**
@@ -83,19 +90,25 @@ type GamePreference = {
 };
 ```
 
+## textRevealDuration
+
+新しく打たれた各文字がフェードインするまでの時間（ミリ秒）。
+
+各文字は薄い状態で現れ、タイプライターが進む間にこの時間をかけて表示されるため、行の最新の数文字は常に途中の状態にあります。実際に一文字ずつ打たれるテキストにだけ適用され、一括表示・スキップ・セーブからの復元ではフェードインせず、システムが視差効果の低減を求めているプレイヤーには表示されません。`cps` を上げると短くなります。
+
 ## autoForward
 
 ゲームを自動的に進めるかどうか。
 
 有効にすると、現在の文が完了したときにゲームは自動的に次の文へ進みます。
 
-ゲームは [GameConfig.elements.say.autoForwardDelay](/ja/docs/narraleaf-react/core/types/GameConfig) に指定した時間だけ待ってから進みます。
+ゲームは [GameConfig.autoForwardDelay](/ja/docs/narraleaf-react/core/types/GameConfig) に指定した時間だけ待ってから進みます。
 
 行は、テキストの表示が完了し、**かつ**ボイスの再生が終わった時点で「完了」とみなされます。0.24.0 以降、ボイス付きの行はクリップが終わるのを待ってから遅延のカウントを始めるため、自動モードが文の途中で進んでしまうことはありません。ボイスがない行、またはすでにクリップが終わっている行の挙動は、以前と変わりません。
 
 ## skip
 
-有効にすると、プレイヤーは [GameConfig.elements.say.nextKey](/ja/docs/narraleaf-react/core/types/GameConfig) を押すことで現在の文をスキップできます。
+有効にすると、プレイヤーは 次の文へ進むキー（[KeyMap](/ja/docs/narraleaf-react/core/game/key-map)を参照） を押すことで現在の文をスキップできます。
 
 ## showDialog
 

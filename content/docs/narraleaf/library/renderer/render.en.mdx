@@ -58,7 +58,7 @@ Before mounting, `render()` verifies:
 - React major version is `19`.
 - `metadata.story` is present.
 
-If the preload bridge cannot return platform information, NarraLeaf terminates the host process and returns without mounting.
+If the preload bridge cannot return platform information, NarraLeaf terminates the host process, but the render call still proceeds and mounts with a `null` `appInfo`.
 
 ## Error Fallback
 

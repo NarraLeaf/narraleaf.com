@@ -47,8 +47,11 @@ export default function MyStage() {
     containerHeight: number;
 }) => void` — Called after every resize calculation; `containerWidth`/`containerHeight` describe the available parent space.
 - `children?: React.ReactNode` — Content rendered inside the stage.
-- `id?: string` — Forwarded to the outermost wrapper for CSS/selector alignment.
-- `className?: string` — Forwarded to the outermost wrapper for layout or animation classes.
-- `[data-*?: string]` — Any other attributes are forwarded to the wrapper so the component can participate in existing styles.
+- `id?: string` — Set on the outermost wrapper for CSS/selector alignment.
+- `style?: React.CSSProperties` — Applied to the inner scaled stage, merged over its computed transform.
+- `className?: string` — Applied to the inner scaled stage, not the outermost wrapper.
+- `dataAttributes?: Record<string, string>` — `data-*` attributes set on the outermost wrapper.
+
+The component forwards no other props; pass any extra attributes through `dataAttributes`.
 
 Internally the component uses a `ResizeObserver` to watch the parent, automatically centers with `position: relative` on the parent and absolute centering inside, and keeps the stage scaled consistently whether it lives inside the player or a standalone layout.

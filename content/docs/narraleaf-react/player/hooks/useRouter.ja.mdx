@@ -1,8 +1,8 @@
 ---
 title: "useRouter"
-description: LayoutRouter のツリーをナビゲートするための Router インスタンスを作成または取得する useRouter フック
+description: RouterProvider が提供する Router インスタンスを返す useRouter フック
 ---
-router インスタンスを作成します。
+router インスタンスを取得します。`useRouter` は引数を取らず、router はゲームが作成して `RouterProvider` を通じて共有されます。provider の外で呼ぶと例外を投げます。
 
 ```tsx
 import { useRouter } from "narraleaf-react";
@@ -15,7 +15,7 @@ const router = useRouter();
 ## 定義
 
 ```typescript
-function useRouter(defaultId?: string): Router;
+function useRouter(): Router;
 ```
 
 router インスタンスの詳細については、[Router](/ja/docs/narraleaf-react/player/page-router/router) を参照してください。

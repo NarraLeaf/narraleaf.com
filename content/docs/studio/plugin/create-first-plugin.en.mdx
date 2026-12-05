@@ -60,7 +60,7 @@ Open `manifest.json` and `package.json` and replace the id, name, and publisher 
 
 ## The manifest
 
-`manifest.json` is the only file Studio reads without executing code. Every field:
+`manifest.json` is the only file Studio reads without executing code. The fields:
 
 | Field | Required | Notes |
 | --- | --- | --- |
@@ -233,6 +233,7 @@ export default definePlugin({
         const unregister = app.services.ui.panels.register({
             id: `${PLUGIN_ID}.panel`,
             title: "Hello",
+            icon: <span aria-hidden>H</span>,
             position: PanelPosition.Left,
             component: () => (
                 <ui.Panel.Root>
@@ -273,6 +274,7 @@ export default definePlugin({
         app.services.ui.panels.register({
             id: `${PLUGIN_ID}.panel`,
             title: i18n.t("panel.title"),
+            icon: <span aria-hidden>H</span>,
             position: PanelPosition.Left,
             component: () => <PanelBody t={i18n.t} />,
         });
@@ -283,7 +285,7 @@ export default definePlugin({
 });
 ```
 
-`i18n.t(key)` resolves against the active editor locale's table, then `fallbackLocale`, then returns the key. `i18n.locale`, `formatNumber`, `formatDate`, and `formatList` are also available, all bound to the editor's current language. This is the editor's UI language — it is unrelated to a game's player-facing localization, which the runtime entry does not receive.
+`i18n.t(key)` resolves against the active editor locale's table, then `fallbackLocale`, then returns the key. `i18n.locale`, `formatNumber`, `formatDate`, and `formatList` are also available, all bound to the editor's current language. This is the editor's UI language. The game's player-facing language is separate: the runtime entry reads it, and the project's text, through `app.game.locale` when the manifest declares the `locale` capability.
 
 ## Ship a Studio language pack
 
@@ -293,7 +295,7 @@ A plugin can also translate **Studio itself** — add a new language, or fill ga
 {
   "contributes": {
     "locales": [
-      { "code": "ja", "nativeName": "日本語", "intl": "ja-JP", "messages": "locales/ja.json" },
+      { "code": "fr", "nativeName": "Français", "intl": "fr-FR", "messages": "locales/fr.json" },
       { "code": "zh", "messages": "locales/zh-extra.json" }
     ]
   }
@@ -304,18 +306,18 @@ The catalog is a flat map of Studio's own translation keys to strings:
 
 ```json
 {
-  "settings.categories.general.label": "一般",
-  "workspace.menu.file": "ファイル"
+  "settings.categories.general.label": "Général",
+  "workspace.menu.file": "Fichier"
 }
 ```
 
-A new locale (`ja`) appears in Settings → Language and applies across the whole editor. Extending a built-in locale (`zh`) fills any key Studio leaves untranslated. The rules:
+A locale Studio does not ship (`fr`) appears in Settings → Language and applies across the whole editor. Extending a built-in locale (`zh`) fills any key Studio leaves untranslated. The rules:
 
 - Adding a **new locale** or **filling a gap** in a built-in locale is free.
 - You **cannot override** a key Studio already translates for a built-in locale — the built-in wins and Studio logs a warning. Language packs fill gaps; they do not fork shipped translations.
 - Set `nativeName` for a new locale (it is the endonym shown in the picker). `intl` is the BCP-47 tag used for date/number formatting; it defaults to `code`.
 
-Language packs need no `studio` entry code — a manifest with only `contributes.locales` is a valid plugin. They require a Studio build that understands `contributes.locales`; older builds reject the manifest.
+A language pack is still a plugin: every manifest must declare at least one of `entries.studio` or `entries.runtime`, so a pack needs a tiny entry whose `setup` may do nothing. A manifest with only `contributes.locales` is refused at install. The pack requires a Studio build that understands `contributes.locales`; older builds reject the manifest.
 
 ## Build
 

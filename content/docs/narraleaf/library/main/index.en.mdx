@@ -24,7 +24,6 @@ import {
     App,
     AppConfig,
     AppWindow,
-    assertSafeStorageKey,
 } from "narraleaf";
 ```
 
@@ -53,12 +52,10 @@ import {
 - `App`: Electron application host.
 - `AppConfig`: chainable configuration builder that creates `App`.
 - `AppWindow`: `BrowserWindow` wrapper returned by `app.launchApp()`.
-- `StoreProvider`: type for custom save backends.
-- `assertSafeStorageKey`, `MAX_STORAGE_KEY_LENGTH`: validation helpers for save ids and JSON store names.
 
 ## Main Events
 
-For app-level renderer-to-main calls, register handlers with `AppWindow.handleUserEvent()` and call them from the renderer with `requestMain()` or `invokeMainEvent()`.
+For app-level renderer-to-main calls, register handlers with `AppWindow.handleUserEvent()` and call them from the renderer with `requestMain()`.
 
 <Cards>
     <Card
@@ -67,7 +64,3 @@ For app-level renderer-to-main calls, register handlers with `AppWindow.handleUs
         href="/docs/narraleaf/library/renderer/main-events"
     />
 </Cards>
-
-## Low-Level Contract Types
-
-The package also exports low-level IPC contract types such as `IPCEventType`, `Namespace`, `IPCEvents`, and `RequestStatus`. They describe NarraLeaf's built-in preload bridge and default handlers. Most applications should not import them for ordinary app features.

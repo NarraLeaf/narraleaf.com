@@ -1,8 +1,8 @@
 ---
 title: "useRouter"
-description: The useRouter hook, which creates or retrieves a Router instance for navigating the LayoutRouter tree.
+description: The useRouter hook, which returns the Router instance supplied by RouterProvider.
 ---
-Create a router instance.
+Retrieve the router instance. `useRouter` takes no arguments; the router is created by the game and shared through `RouterProvider`. Calling it outside a provider throws.
 
 ```tsx
 import { useRouter } from "narraleaf-react";
@@ -15,7 +15,7 @@ const router = useRouter();
 ## Definition
 
 ```typescript
-function useRouter(defaultId?: string): Router;
+function useRouter(): Router;
 ```
 
 For more information about the router instance, please check [Router](/docs/narraleaf-react/player/page-router/router).

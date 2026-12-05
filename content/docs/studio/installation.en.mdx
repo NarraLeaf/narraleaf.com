@@ -5,9 +5,9 @@ description: Download and install NarraLeaf Studio for Windows or macOS.
 
 <StudioDownloads />
 
-Download links point at the current release. Earlier versions are on the [releases page](https://github.com/NarraLeaf/NarraLeaf-Studio/releases).
+Download links point at the latest stable release. A version published as a pre-release is on the [releases page](https://github.com/NarraLeaf/NarraLeaf-Studio/releases) under pre-releases.
 
-This documentation follows Studio 2.0.0.
+This documentation follows Studio 2.0.
 
 ## Requirements
 
@@ -25,7 +25,7 @@ Studio does not run on an Intel Mac. Intel Mac remains available as a build targ
 **macOS** — open the `.dmg` and drag NarraLeaf Studio into Applications.
 
 <Callout type="warn">
-Studio is not code-signed, and the first launch has to be allowed manually. On Windows, select **More info → Run anyway**. On macOS, select **Open Anyway** under **System Settings → Privacy & Security**, or remove the quarantine attribute:
+The Windows build is not code-signed, so the first launch has to be allowed manually: select **More info → Run anyway**. macOS builds are signed with the project's own certificate; if macOS still blocks the first launch, select **Open Anyway** under **System Settings → Privacy & Security**, or remove the quarantine attribute:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/NarraLeaf Studio.app"
@@ -45,7 +45,7 @@ Studio checks for a newer release shortly after launch and every few hours while
 
 **Windows** — Studio downloads a new version and prepares it in the background, and the update button in the workspace title bar shows how far it has got. Restarting Studio applies the update. To download each version yourself from the **Updates** panel instead, turn off **Download updates automatically**.
 
-**macOS** — Studio reports the new version only. Download the current `.dmg` and replace the app in Applications.
+**macOS** — Studio downloads the new zip in the background and Squirrel.Mac replaces the app when Studio quits. This needs a certificate-signed copy in a writable location; an unsigned, translocated, or read-only copy falls back to reporting the new version only, so download the current `.dmg` and replace the app in Applications.
 
 ### Upgrading to 1.4.0 [#upgrading-to-1-4-0]
 

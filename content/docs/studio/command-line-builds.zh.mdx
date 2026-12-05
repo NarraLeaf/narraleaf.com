@@ -15,7 +15,6 @@ narraleaf-studio --build /projects/my-game
 
 - Windows：安装目录下的 `NarraLeaf Studio.exe`
 - macOS：`NarraLeaf Studio.app/Contents/MacOS/NarraLeaf Studio`
-- Linux：解包目录下的 `narraleaf-studio`
 
 下面的示例一律写作 `narraleaf-studio`。
 
@@ -24,9 +23,9 @@ narraleaf-studio --build /projects/my-game
 | 选项 | 取值 | 默认 |
 | --- | --- | --- |
 | `--build` | 项目目录 | 必填 |
-| `--build-variant` | 构建变体 id | `main` |
-| `--build-target` | `windows`、`macos`、`linux`、`web`、`android`、`ios` | 当前系统 |
-| `--build-format` | 该平台的一种格式 | 桌面与 Web 为 `zip`，Android 为 `apk`，iOS 为 `ipa` |
+| `--build-variant` | 构建变体名称（`main` 或作者起的名字） | `main` |
+| `--build-target` | `windows`、`macos`、`linux`、`web`、`player`、`android`、`ios` | 当前系统 |
+| `--build-format` | 该平台的一种格式 | 桌面与 Web 为 `zip`，Player 为 `nlgame`，Android 为 `apk`，iOS 为 `ipa` |
 | `--build-arch` | `x64`、`arm64`、`universal` | 构建本机平台时取本机架构；在其他系统上构建 macOS 时取 `universal`，其余取 `x64` |
 | `--build-output` | 输出目录 | 项目内的 `dist` |
 | `--build-report` | 写出报告的文件 | 不写报告 |
@@ -34,10 +33,15 @@ narraleaf-studio --build /projects/my-game
 | `--build-user-data-dir` | 本次运行使用的配置目录 | 已安装的配置 |
 | `--build-signing` | 本次运行使用的凭据文件 | 配置中已导入的凭据 |
 | `--build-setting` | `key=value`，可重复 | 配置中的设置 |
+| `--build-plugin=` | 本次运行启用的插件，按名称或 manifest id；可重复 | 配置中已启用的插件 |
 
 `--选项 值` 与 `--选项=值` 两种写法都接受。`--build-arch` 只对桌面目标有效。给了构建选项却没给 `--build` 会被拒绝。
 
-桌面与 Web 的格式为 `zip`、`dir`，以及该平台的安装包（Windows 为 `nsis`，macOS 为 `dmg`，Linux 为 `appimage`）。Android 产出 `apk` 或 `aab`，iOS 产出 `ipa`。每种系统能产出哪些桌面格式，见[对构建机的要求](#对构建机的要求)。
+`--build-plugin` 只接受 `--build-plugin=名称`。用 `--build-user-data-dir` 新建的配置中，Gallery 与 Menu Bar 默认关闭；入门模板创建的项目声明了 Gallery，因此要加上 `--build-plugin=Gallery`，否则运行会以状态码 `4` 中止。
+
+`--build-variant` 取变体的名称 —— `main` 或作者设置的名字 —— 不区分大小写。变体存储用的 id 是自动生成的 uuid；传入 id 会被拒绝，并提示应写的名称。
+
+桌面与 Web 的格式为 `zip`、`dir`，以及该平台的安装包（Windows 为 `nsis`，macOS 为 `dmg`，Linux 为 `appimage`）。Player 产出 `nlgame`。Android 产出 `apk` 或 `aab`，iOS 产出 `ipa`。每种系统能产出哪些桌面格式，见[对构建机的要求](#对构建机的要求)。
 
 ## 状态码
 
@@ -67,7 +71,7 @@ narraleaf-studio --build /projects/my-game --build-report /artifacts/report.json
 
 开启**构建前检查**时，构建还会运行项目检查，并按[级别](/zh/docs/studio/getting-started/workspace-overview#levels)一节所述中止构建。
 
-目标平台可以携带代码签名却没有配置凭据时，构建中止。要接受未签名的产物，加上 `--build-allow-unsigned`。
+目标平台可以携带代码签名却没有配置凭据时，构建中止；Player 是例外，未签名的 `.nlgame` 只是警告，不会阻塞构建。要接受未签名的产物，加上 `--build-allow-unsigned`。
 
 ## 为构建准备独立配置
 
@@ -83,7 +87,7 @@ narraleaf-studio --build /projects/my-game --build-user-data-dir /var/lib/narral
 
 ## 签名凭据
 
-从构建窗口的**签名**一节导入的凭据，该配置下的每一次命令行构建都会使用，无需任何选项。
+在**项目 ▸ 设置 ▸ 签名**中添加的凭据，该配置下的每一次命令行构建都会使用，无需任何选项。
 
 `--build-signing` 改为只为这一次运行提供凭据。它对文件中列出的平台生效，覆盖项目自身的选择，并且不会被导入到配置中。
 
@@ -101,11 +105,12 @@ narraleaf-studio --build /projects/my-game --build-signing /run/secrets/signing.
     "notaryKeyFile": "certs/notary.p8",
     "notaryKeyId": "ABCD1234",
     "notaryIssuerId": "6a0e1111-2222-3333-4444-555566667777"
-  }
+  },
+  "player": { "kind": "player-ed25519", "keyFile": "certs/player-publisher.pem" }
 }
 ```
 
-每一项按平台命名：`windows`、`macos`、`linux`、`android`、`ios`。文件路径相对于凭据文件所在目录解析。
+每一项按平台命名：`windows`、`macos`、`linux`、`player`、`android`、`ios`。文件路径相对于凭据文件所在目录解析。
 
 | `kind` | 字段 |
 | --- | --- |
@@ -117,6 +122,7 @@ narraleaf-studio --build /projects/my-game --build-signing /run/secrets/signing.
 | `android-keystore` | `file`、`alias`、`storePassword`、`keyPassword` |
 | `ios-apple` | `p12File`、`provisioningProfileFile`、`p12Password` |
 | `linux-gpg` | `keyId`；gpg 不在 PATH 上时另加 `gpgPath` |
+| `player-ed25519` | `keyFile` |
 
 两种 macOS 凭据在带上 `notaryKeyFile`、`notaryKeyId`、`notaryIssuerId` 时会做公证，这三项必须同时给出。
 
@@ -170,6 +176,25 @@ narraleaf-studio --lint /projects/my-game --lint-report /artifacts/lint.json
 | `skipped` | 项目中设为关闭的规则 |
 
 次要警告的 `severity` 为 `"minor"`，计入 `counts.minor`。
+
+## 测试
+
+`--test` 运行项目中注册的一个测试，走与**运行 ▸ 测试**相同的运行控制器，并以状态码退出。一次调用只回答一个问题：`--test` 不能与 `--lint` 或 `--build` 同时使用。
+
+| 选项 | 取值 | 默认 |
+| --- | --- | --- |
+| `--test` | 项目目录，或最近打开过的项目名 | 必填 |
+| `--test-id` | 已注册测试的 id | 除非给出 `--test-list`，否则必填 |
+| `--test-list` | 无取值；列出已注册的测试而不运行 | — |
+| `--test-parameter` | `id=value`，可重复 | 各参数自身的默认值 |
+| `--test-as-shipped` | 无取值，或 `=true` / `=false` | 散文件 |
+| `--test-variant=` | 构建变体名称 | `main` |
+| `--test-dlc=` | DLC 名称或 id，逗号分隔；可重复 | 不带 DLC |
+| `--test-plugin=` | 本次运行启用的插件，按名称或 id；可重复 | 配置中的插件 |
+| `--test-report` | 写出报告的文件 | 不写报告 |
+| `--test-user-data-dir` | 本次运行使用的配置目录 | 已安装的配置 |
+
+`--test-id` 与 `--test-parameter` 接受 `--选项 值` 和 `--选项=值`；`--test-as-shipped` 不单独取值，但接受 `=true` 或 `=false`；`--test-variant`、`--test-dlc`、`--test-plugin` 只接受 `--选项=值`。状态码与构建相同：`0` 通过，`1` 测试失败，`2` 命令行无法执行，`3` 测试被拒绝，`4` Studio 无法给出结果。
 
 ## 对构建机的要求
 

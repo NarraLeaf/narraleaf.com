@@ -105,7 +105,7 @@ description: 時刻を読み取り、日付を扱い、ある瞬間をテキス�
 | ピン | 方向 | 型 | 備考 |
 | --- | --- | --- | --- |
 | `timestamp` | in · data | `float` | カード上での直接入力に対応します。 |
-| `locale` | in · data | `string` | カード上での直接入力に対応します。`en-US` や `zh-CN` のような BCP 47 タグです。空の場合はプレイヤーのシステム言語を意味します。 |
+| `locale` | in · data | `string` | カード上での直接入力に対応します。`en-US` や `zh-CN` のような BCP 47 タグです。空の場合はゲームのテキストが使っている言語を意味します。 |
 | `result` | out · data | `string` | |
 
 **カード上のフィールド**
@@ -115,10 +115,10 @@ description: 時刻を読み取り、日付を扱い、ある瞬間をテキス�
 | `Date Style` | `None`、`Short`、`Medium`、`Long`、`Full` のいずれかです。既定は `Medium` です。 |
 | `Time Style` | 同じ5種類です。既定は `None` です。 |
 
-両方のスタイルを `None` にすると、結果は空になります。システムが認識しないタグは、プレイヤーの言語にフォールバックします。
+両方のスタイルを `None` にすると、結果は空になります。`Intl` が認識しないタグはマシンの言語にフォールバックするため、ラベルが空になることはありません。
 
 <Callout type="info">
-このノードはゲームの現在の言語を読み取りません。[`Get Current Language`](/ja/docs/studio/blueprint/nodes/localization#get-current-language) を `locale` に接続すると、日付がプレイヤーの選択した言語に追従するようになります。
+`locale` が空のとき、このノードはすでにゲームの現在の言語に追従します——実行中のゲームでは、プレイヤーが選択した言語です。上書きしたい場合にのみ、タグまたは [`Get Current Language`](/ja/docs/studio/blueprint/nodes/localization#get-current-language) を接続してください。
 </Callout>
 
 ## Format Relative Time

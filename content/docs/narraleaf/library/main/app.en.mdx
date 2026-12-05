@@ -73,13 +73,7 @@ const saves = await app.listGameData();
 await app.deleteGameData("slot-1");
 ```
 
-Save ids must be safe storage keys. They may contain letters, digits, `_`, `-`, and `.`, and must not contain path separators or `..`.
-
-```ts
-import { assertSafeStorageKey } from "narraleaf";
-
-assertSafeStorageKey("slot-1", "Save id");
-```
+A save id is the name the save backend stores the slot under. Give it a single path segment — letters, digits, `_`, `-` and `.` — because version 0.1.1 passes the id through unchanged: nothing rejects a separator or `..` before it reaches the backend.
 
 ## JSON Stores
 

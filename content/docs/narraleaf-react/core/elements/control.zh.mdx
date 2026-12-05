@@ -8,10 +8,10 @@ description: 涵盖顺序、并发、循环、标签跳转与等待点击的 `Co
 Control.do([
     character1.say("hello"),
 
-    // 并行执行
+    // 同时播放声音并隐藏图像
     Control.allAsync([
         sound.play(),
-        shake(image1),
+        image1.hide(),
     ]),
 ]);
 ```

@@ -22,7 +22,7 @@ app.onReady(async () => {
 `launchApp` 接收 `Partial<WindowConfig>`
 
 - `isolated`：窗口是否使用 context isolation。默认是 `true`
-- `autoFocus`：窗口是否自动聚焦。默认是 `true`
+- `autoFocus`：在配置类型中声明，但 0.1.1 的窗口构造函数从不读取它，设置后没有效果
 - `options`：Electron `BrowserWindowConstructorOptions`
 
 ```ts
@@ -84,7 +84,7 @@ win.handleUserEvent<{ id: string }, { ok: boolean }>(
 );
 ```
 
-渲染器可以使用 `requestMain` 或类型化的 `invokeMainEvent` wrapper 调用它
+渲染器使用 `requestMain` 调用它
 
 ```ts
 import { requestMain } from "narraleaf/renderer";

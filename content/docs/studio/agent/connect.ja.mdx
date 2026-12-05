@@ -82,7 +82,7 @@ description: Studio でエージェント連携をオンにし、MCP クライ�
 | --- | --- |
 | 状態の行 | 接続中のクライアントとその状態。たとえば**エージェント：Claude Code · 作業中**。クリックはできません |
 | **エージェントを一時停止** / **エージェントを再開** | 再開するまで、このプロジェクトに対するエージェントの変更をすべて拒否します |
-| **エージェントの編集を追う** | 変更が反映されたエディタを開きます |
+| **エージェントの変更を追う** | 変更が反映されたエディタを開きます |
 | **エージェントログ** | このプロジェクトでのすべての呼び出しのログを開きます |
 | **エージェント連携を有効にする** | **エージェントの接続を許可**と同じスイッチです |
 | **エージェントによるプロジェクトの変更を許可** | 設定にある同じ名前のスイッチで、オンにするときに確認があります。フルアクセスがオンの間はオンと表示され、切り替えられません |
@@ -258,7 +258,6 @@ Studio を更新したら**再インストール**を一度押せば、スキル
     <File name="AGENTS.md" />
     <Folder name="mcp-configs" />
     <Folder name="narraleaf-make-game" />
-    <Folder name="narraleaf-port-renpy" />
   </Folder>
 </Files>
 
@@ -268,7 +267,7 @@ Studio を更新したら**再インストール**を一度押せば、スキル
 
 Node.js があれば、サードパーティの [`skills`](https://github.com/vercel-labs/skills) コマンドでリポジトリから直接入れられます。`npx skills add NarraLeaf/Skills -g` の `-g` は現在のユーザーに入れるという意味で、あとから `npx skills update` で新しい版を取得できます。
 
-Ren'Py のゲームを移植するには `narraleaf-port-renpy` も必要です。Studio が書き出すフォルダーにも 1 部入っていますが、このスキルは Ren2Leaf ウィザードとともに [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) で公開されており、そちらのほうが新しいことがあります。入れ方は `narraleaf-make-game` と同じで、両方を入れます。サーバーはこれをガイドとして提供しないため、エージェントはフォルダーから読み取ります。[Ren'Py のゲームを移植する](/ja/docs/studio/agent/make-a-game#renpy)を参照してください。
+Ren'Py のゲームを移植するには `narraleaf-port-renpy` も必要です。Studio はこれを同梱していません。このスキルは Ren2Leaf ウィザードとともに [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) で公開されています。入れ方は `narraleaf-make-game` と同じで、そのリポジトリから両方を入れます。サーバーはこれをガイドとして提供しないため、エージェントはスキルのフォルダーから読み取ります。[Ren'Py のゲームを移植する](/ja/docs/studio/agent/make-a-game#renpy)を参照してください。
 
 ### スキルがない場合 [#no-skill]
 

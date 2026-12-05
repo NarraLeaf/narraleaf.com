@@ -62,19 +62,9 @@ const config = new AppConfig()
 
 ## 自定义存档后端
 
-当你需要替换默认文件存档 provider 时，传入 `store`
+当你需要替换默认文件存档 provider 时，传入 `store`。包并不导出 provider 的类型；只要对象实现了下面五个方法就会被接受，TypeScript 会按构造函数的参数检查它。
 
-```ts
-import { AppConfig, type StoreProvider } from "narraleaf";
-
-declare const store: StoreProvider;
-
-const app = new AppConfig({
-    store,
-}).create();
-```
-
-`StoreProvider` 需要实现：
+provider 需要实现：
 
 - `get(name)`
 - `metadata(name)`
@@ -82,7 +72,7 @@ const app = new AppConfig({
 - `list()`
 - `delete(name)`
 
-通过 `App` 路由的存档 id 会在到达 provider 前完成校验
+存档 id 会原样到达 provider
 
 ## 创建 App
 

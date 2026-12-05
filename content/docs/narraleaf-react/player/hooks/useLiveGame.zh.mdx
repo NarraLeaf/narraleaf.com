@@ -12,7 +12,7 @@ function useLiveGame(): LiveGame;
 
 - 关于 `LiveGame` 的说明见 [LiveGame](/zh/docs/narraleaf-react/core/game/live-game)
 
-`LiveGame` 身上只有三个属性 —— `game`、`events`、`story`，其余一律是方法。故事当前所在的场景用 `getLastScene()` 取，玩家偏好则属于它正在跑的 `Game`（`liveGame.game.preference`）。
+`LiveGame` 身上只有三个属性 —— `game`、`events`、`story`，其余一律是方法。故事当前所在的场景用 `getGameState()?.getLastScene()` 取，玩家偏好则属于它正在跑的 `Game`（`liveGame.game.preference`）。
 
 ## 用法
 
@@ -29,7 +29,7 @@ function myComponent() {
         const gallery = liveGame.story?.getService<Gallery>("gallery");
 
         // 故事当前所在的场景
-        const currentScene = liveGame.getLastScene();
+        const currentScene = liveGame.getGameState()?.getLastScene();
 
         // 玩家偏好属于 Game，不在 LiveGame 上
         const cps = liveGame.game.preference.getPreference("cps");
@@ -70,7 +70,7 @@ function GameStatusComponent() {
     
     return (
         <div>
-            <p>当前场景: {liveGame.getLastScene()?.config.name}</p>
+            <p>当前场景: {liveGame.getGameState()?.getLastScene()?.config.name}</p>
             <p>是否在播放: {String(liveGame.isPlaying())}</p>
         </div>
     );

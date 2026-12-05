@@ -69,7 +69,7 @@ export function PauseButton() {
 
 ## 继续游戏
 
-`continueGame()` 会在存在普通存档时加载最近的一个
+`continueGame()` 会挑选最近的普通存档并开始加载它。它不等待加载完成：只要选中存档，Promise 就会解析为 `true`，此时游戏状态尚未恢复；没有普通存档时解析为 `null`
 
 ```tsx
 const continued = await app.continueGame();

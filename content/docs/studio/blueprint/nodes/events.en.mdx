@@ -25,8 +25,8 @@ The palette filters heads by the blueprint's owner. A head that is not listed fo
 
 | Owner | Heads offered |
 | --- | --- |
-| **App logic** (`globalMain`) | `App Boot`, `On Game Ready`, `On Fullscreen Changed`, `On Window Focus Changed`, `On Window Close Requested`, `On Action`, the four keyboard heads, the four gamepad heads, both preference heads |
-| Surface blueprint (`surfaceMain`) | `Surface Init`, `Surface Unmount`, `Before Surface Exit`, `After Surface Enter`, `Mouse Click`, `Right Click`, `On Fullscreen Changed`, `On Window Focus Changed`, `On Window Close Requested`, `On Action`, the four keyboard heads, the four gamepad heads, both preference heads, both broadcast heads, `Element Flush`, `Element Click` |
+| **App logic** (`globalMain`) | `App Boot`, `On Game Ready`, `On Fullscreen Changed`, `On Window Focus Changed`, `On Window Close Requested`, `On Action`, the four keyboard heads, the four gamepad heads, both preference heads, `On Saved Var Changed`, `On Persistent Changed` |
+| Surface blueprint (`surfaceMain`) | `Surface Init`, `Surface Unmount`, `Before Surface Exit`, `After Surface Enter`, `Mouse Click`, `Right Click`, `On Fullscreen Changed`, `On Window Focus Changed`, `On Window Close Requested`, `On Action`, the four keyboard heads, the four gamepad heads, both preference heads, `On Saved Var Changed`, `On Persistent Changed`, both broadcast heads, `Element Flush`, `Element Click` |
 | Widget blueprint (`widgetMain`) | whatever that widget type declares; see the table below |
 | Widget inside a component definition (`componentWidgetMain`) | `Init`, `On Flush`, `Unmount`, `Before Surface Exit`, `After Surface Enter` and the heads its type declares in the table below. No keyboard, gamepad, window, broadcast or bound element heads. |
 | Blueprint Value (`widgetValue`) | `Init` and `On Flush` |
@@ -36,7 +36,7 @@ For a widget the owner is only half the rule: each built-in widget type declares
 
 | Widget type | Heads |
 | --- | --- |
-| every widget with a private blueprint | `Init`, `On Flush`, `Unmount`, `Before Surface Exit`, `After Surface Enter`, the four keyboard heads, the four gamepad heads, `On Fullscreen Changed`, `On Window Focus Changed`, `On Broadcast`, `On Any Broadcast`, `Element Flush`, `Element Click` |
+| every widget with a private blueprint | `Init`, `On Flush`, `Unmount`, `Before Surface Exit`, `After Surface Enter`, the four keyboard heads, the four gamepad heads, `On Fullscreen Changed`, `On Window Focus Changed`, `On Saved Var Changed`, `On Persistent Changed`, `On Broadcast`, `On Any Broadcast`, `Element Flush`, `Element Click` |
 | `nl.container`, `nl.text`, `nl.image`, `nl.button`, `nl.dialog.sentence`, `nl.nvl.texts` | the nine mouse heads, `Focus`, `Blur`, `List Item Refresh` |
 | `nl.video` | the nine mouse heads, `Focus`, `Blur`, `Playback Ended` |
 | `nl.puppet` | the nine mouse heads, `Focus`, `Blur` |
@@ -791,6 +791,44 @@ To start, stop or move the clip from a graph, use the [Video nodes](/docs/studio
 | Pin | Direction | Type | Notes |
 | --- | --- | --- | --- |
 | `then` | out · exec | — | |
+
+## Story variables
+
+Two heads watch a value in the story's stored state: one for a saved variable, one for a persistent. Both are offered on App logic, Surface and widget blueprints, and they fire when the value is written from anywhere — the story, another blueprint, or a script. The change is not followed back to its writer, so a value read from the node is whatever was written, not the writer's output typed.
+
+### On Saved Var Changed
+
+`blueprint.event.head.savedVariableChanged`
+
+Fires when the selected saved variable changes.
+
+| Pin | Direction | Type | Notes |
+| --- | --- | --- | --- |
+| `then` | out · exec | — | |
+| `value` | out · data | `any` | The value that was written. |
+
+**On-card fields**
+
+| Field | What |
+| --- | --- |
+| `Saved variable` | The saved variable to watch. |
+
+### On Persistent Changed
+
+`blueprint.event.head.persistentVariableChanged`
+
+Fires when the selected persistent variable changes.
+
+| Pin | Direction | Type | Notes |
+| --- | --- | --- | --- |
+| `then` | out · exec | — | |
+| `value` | out · data | `any` | The value that was written. |
+
+**On-card fields**
+
+| Field | What |
+| --- | --- |
+| `Persistent` | The persistent variable to watch. |
 
 ## Game preferences
 

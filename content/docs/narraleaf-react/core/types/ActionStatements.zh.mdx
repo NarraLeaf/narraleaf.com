@@ -6,7 +6,7 @@ description: "`Scene.action` 剧本体接受的链式动作与叙事字符串联
 
 ```typescript
 export type ChainedActions = (Proxied<LogicAction.GameElement, Chained<LogicAction.Actions>> | LogicAction.Actions)[];
-export type ActionStatements = ChainedActions | string[];
+export type ActionStatements = (ChainedActions[number] | string)[];
 ```
 
 ## 示例
@@ -31,3 +31,4 @@ scene.action([
     "从前，有一个叫爱丽丝的女孩。",
     "她是一个喜欢读书的女孩。",
 ]);
+```

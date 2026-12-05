@@ -87,7 +87,7 @@ NVL 模式的外层容器，处理可见性、过渡动画和宽高比缩放
 
 ### NvlDialogList
 
-NvlDialogList 负责渲染条目本身。`DefaultNvlContainer` 用的就是它；基于 `NvlContainer` 自建的容器需要它（或自己的等价物）来画出列表。每个条目都被包进对话上下文，因此在其中渲染的 `Nametag` 与 `Texts` 读的是该条目，而不是 ADV 那一行
+NvlDialogList 负责渲染条目本身。`DefaultNvlContainer` 并没有用它——它直接渲染 `NvlContainer` 并自行遍历对话；基于 `NvlContainer` 自建的容器可以用 `NvlDialogList`（或自己的等价物）来画出列表。每个条目都被包进对话上下文，因此在其中渲染的 `Nametag` 与 `Texts` 读的是该条目，而不是 ADV 那一行
 
 - `children?: React.ReactNode` - 自定义的条目元素。它会按条目逐个克隆，并注入 `entry` 与 `index`
 - `renderDialogItem?: NvlDialogItemRenderer` - 优先级高于 `children`。接收 `{ entry, index, isActive, nametag, texts }`

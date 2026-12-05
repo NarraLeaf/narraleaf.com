@@ -61,6 +61,7 @@ Choose a platform, format, and architecture. The available targets depend on the
 - macOS artifacts can be built on any supported desktop system. On a Mac every format and architecture is offered: Studio itself runs only on Apple Silicon, and packages for Intel Mac players just the same. On Windows only `zip` is offered, built as a universal app by default so that it runs on every Mac. It cannot carry a certificate signature, so players allow its first launch under **System Settings → Privacy & Security**.
 - Linux artifacts can be built on any supported desktop system. On Windows, `zip` and `appimage` are offered.
 - Web, Android, and iOS artifacts can be built on any supported desktop system.
+- NarraLeaf Player packages (`.nlgame`) can be built on any supported desktop system. Players install them in the NarraLeaf Player. The package uses a publisher key, configured in **Project ▸ Settings ▸ Signing**, instead of a certificate.
 
 Android produces an APK for direct installation, an AAB for the Play Store upload, or both. iOS produces an IPA.
 </Step>
@@ -78,7 +79,7 @@ The dialog also lists the bundled plugins, locales, network policy, and asset pr
 
 Choose a writable directory. Existing artifacts with the same names are overwritten, and the Artifacts list names the files the selected targets will produce before the build starts. Two switches sit here as well: open the output folder when the build finishes, and — for a variant that has any — build this variant's DLC alongside it, each into its own folder beside the installers.
 
-How much the shipped assets are compressed is not decided here. It belongs to the project, under **Project → Settings → Compression**, and it is one switch each for images, audio and video.
+How much the shipped assets are compressed is not decided here. It belongs to the project, under **Project → Settings**, in three separate groups: **Image compression**, **Audio compression** and **Video compression**, one switch each.
 </Step>
 <Step>
 

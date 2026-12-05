@@ -128,6 +128,16 @@ type GameConfig = {
      */
     audioBuses: AudioBusDeclaration[];
     /**
+     * 哪些音频通过 `<audio>` 元素流式播放，而不是解码进内存
+     *
+     * - `"loops"` —— 当片段的 `streaming` 选项如此指定，或它整段循环（`loop` 且没有 `endTime`）时流式播放
+     * - `"declared"` —— 只流式播放设了 `streaming` 选项的片段，其余一律解码
+     *
+     * `data:` 或 `blob:` 来源总是解码。
+     * @default "loops"
+     */
+    audioStreaming: "loops" | "declared";
+    /**
      * 光标图片的源地址，如果为null，游戏将显示默认光标
      * @default null
      */

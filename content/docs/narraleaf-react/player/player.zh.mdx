@@ -50,7 +50,7 @@ Player 的 CSS 类名
 
 ### onReady
 
-Player 就绪时的回调，返回 [ScriptCtx](/zh/docs/narraleaf-react/core/types/ScriptCtx) 对象
+Player 就绪时调用的回调，接收 `{ game, gameState, liveGame, storable }`——与其他生命周期回调相同的上下文；它不是 `ScriptCtx`，也没有 `$` 命名空间
 
 `newGame()` 应在此处调用。它**不保证**预加载完成或已渲染——参见下方 `onPreloadComplete` 和 `onFirstSceneReady`
 

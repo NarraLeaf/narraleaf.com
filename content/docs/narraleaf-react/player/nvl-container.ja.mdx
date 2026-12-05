@@ -89,7 +89,7 @@ DefaultNvlContainer は既定の slot コンポーネントです。プレイヤ
 
 ### NvlDialogList
 
-NvlDialogList はエントリそのものを描画します。`DefaultNvlContainer` はこれを使っており、`NvlContainer` の上に構築するカスタムコンテナも、リストを描画するためにこれ（またはそれに相当する独自実装）を必要とします。各エントリはダイアログのコンテキストで包まれるため、その内部で描画される `Nametag` や `Texts` は、ADV の行ではなくそのエントリを読み取ります。
+NvlDialogList はエントリそのものを描画します。`DefaultNvlContainer` はこれを使わず、`NvlContainer` を描画してダイアログを自前で並べます。`NvlContainer` の上に構築するカスタムコンテナは、リストの描画に `NvlDialogList`（またはそれに相当する独自実装）を使えます。各エントリはダイアログのコンテキストで包まれるため、その内部で描画される `Nametag` や `Texts` は、ADV の行ではなくそのエントリを読み取ります。
 
 - `children?: React.ReactNode` - カスタムの項目要素。エントリごとに 1 回ずつ複製され、`entry` と `index` が注入されます。
 - `renderDialogItem?: NvlDialogItemRenderer` - `children` より優先されます。`{ entry, index, isActive, nametag, texts }` を受け取ります。

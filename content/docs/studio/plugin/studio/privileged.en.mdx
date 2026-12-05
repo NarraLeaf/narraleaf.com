@@ -29,8 +29,8 @@ Filesystem access, gated by `filesystem` permissions.
 
 ```ts
 const res = await app.privileged.fs.requestRead("/path/to/file.txt", "utf-8");
-if (res.status === "success") {
-    // res.data holds the read result
+if (res.success) {
+    // res.data is the fs result: res.data.data holds the text
 }
 ```
 

@@ -117,7 +117,7 @@ const image = new Image({
             ["trousers", "skirt", "shorts"], // group 3
         ],
         defaults: ["happy", "shirt", "trousers"], // default appearance
-        resolve: (emotion, top, bottom) => `https://your/image/src/${emotion}_${top}_${bottom}.png`,
+        resolve: (emotion: string, top: string, bottom: string) => `https://your/image/src/${emotion}_${top}_${bottom}.png`,
     } as const,
 });
 // The default image will be `https://your/image/src/happy_shirt_trousers.png`
@@ -169,7 +169,7 @@ See [Image](/docs/narraleaf-react/core/elements/image) for `null` layers, functi
 You can animate the image with [Transform](/docs/narraleaf-react/core/animation/transform).
 
 ```ts
-import { Transform } from "narraleaf-react";
+import { Transform, CommonPositionType } from "narraleaf-react";
 ```
 
 ```typescript
@@ -177,7 +177,7 @@ import { Transform } from "narraleaf-react";
 scene1.action([
     character1Happy.transform(
         Transform.create()
-            .position("right")
+            .position(CommonPositionType.Right)
             .commit({ duration: 120, ease: "easeOut" })
     ),
 ]);

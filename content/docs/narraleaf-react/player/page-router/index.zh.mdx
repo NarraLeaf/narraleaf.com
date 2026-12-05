@@ -10,6 +10,8 @@ description: LayoutRouter 路由总览，含嵌套 Layout、Page、路径模式�
 - [`Layout`](/zh/docs/narraleaf-react/player/page-router/layout)
 - [`Page`](/zh/docs/narraleaf-react/player/page-router/page)
 
+`GameProviders` 已挂载路由，`Player` 已挂载根布局，因此这段 UI 可以直接放在 `Player` 内渲染
+
 ## 路径模式（通配符 & 参数）
 
 `Layout` 和 `Page` 的 `name` 支持两种特殊写法：
@@ -36,25 +38,26 @@ const params = router.extractParams(router.getCurrentPath(), "/user/:id/profile"
 console.log(params.id); // "42"
 ```
 
-通配符示例——匹配 `/docs/**` 下所有路径：
+通配符示例——`*` 只匹配 `/docs` 下的一段路径：
 
 ```tsx
 <Layout name="docs">
-  <Page name="*"> {/* /docs/installation、/docs/api 等 */}
+  <Page name="*"> {/* /docs/installation、/docs/api，但不含 /docs/api/x */}
     <DocViewer />
   </Page>
 </Layout>
 ```
 
+没有递归的 `**` 通配符。需要匹配更深的路径时，再嵌套一层 `Layout` 和它自己的 `<Page name="*">`。
+
 ## 快速示例
 
 ```tsx
-import { RouterProvider, RootLayout, Layout, Page, useRouter } from "narraleaf-react";
+import { Layout, Page, useRouter } from "narraleaf-react";
 
 function UI() {
   return (
-    <RouterProvider>
-      <RootLayout>
+    <>
         {/* /home */}
         <Layout name="home">
           <Page name={null}> {/* 默认页面 /home */}
@@ -71,8 +74,7 @@ function UI() {
             <About />
           </Page>
         </Layout>
-      </RootLayout>
-    </RouterProvider>
+    </>
   );
 }
 
@@ -102,55 +104,6 @@ function MenuButton() {
 2. 学习 [`Layout`](/zh/docs/narraleaf-react/player/page-router/layout) 及路径模式
 3. 更新项目：将 `Page id` 替换为 `Page name`，用 `Layout` 包裹相关页面，并改用 `router.navigate`
 
-```tsx
-import { Page, Player, useRouter } from "narraleaf-react";
-```
-
-## 页面路由 API
-
-### useRouter
-
-在页面路由 API 中，路由实例用于在页面之间导航  
-你可以使用 `useRouter` 钩子获取路由实例
-
-```tsx
-import { useEffect } from "react";
-import { useRouter } from "narraleaf-react";
-```
-
-```tsx
-const router = useRouter();
-
-// 你可以使用 `router` 实例导航到页面
-useEffect(() => {
-    router.push("about");
-    router.back();
-    router.forward();
-    router.cleanHistory();
-}, []);
-
-// 并访问当前页面 ID
-console.log(router.getCurrentId());
-```
-
-有关更多信息，请查看 [Router](/zh/docs/narraleaf-react/player/page-router/router) 和 [useRouter](/zh/docs/narraleaf-react/player/hooks/useRouter)
-
-### Page
-
-Page 用于定义页面的内容
-
-```tsx
-import { Page } from "narraleaf-react";
-```
-
-```tsx
-<Page id="about" className="...">
-    <span>about</span>
-    <p>...</p>
-</Page>
-```
-
-有关更多信息，请查看 [Page](/zh/docs/narraleaf-react/player/page-router/page)
 
 ## 组件动画
 
