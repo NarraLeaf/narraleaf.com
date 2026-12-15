@@ -1,0 +1,114 @@
+---
+title: Host API
+description: 游戏读写存档、持久化、进度、窗口控制与日志所用的接口
+---
+
+游戏运行在 Player 提供的 WebView 中。运行时并不直接与 Electron 或 Android 通信，每个宿主都会在任何游戏脚本运行前注入同一个对象：
+
+```js
+window.__NL_PLAYER_HOST__ = {
+  protocol: 1,
+  capabilities: ["launch.quickStart", "saves.file", "persistence.store", "progress.transfer", "window.fullscreen"],
+  launchOptions: { mode: "start" },
+  request(method, params) { /* Promise<Response> */ }
+};
+```
+
+只有 `request` 一个入口，每个原生宿主只需要一个分发器，origin 校验也只有一处。`launchOptions` 是同步属性，因为运行时在渲染前就要读到它；`launch.options` 保留给测试和以后可能出现的异步宿主
+
+## 请求与响应
+
+```ts
+type Response<T> =
+  | { ok: true; result: T }
+  | { ok: false; error: { code: ErrorCode; message: string; data?: unknown } };
+```
+
+参数与结果都是 JSON 值。存档截图这类二进制在 v1 中用 base64 字符串，不传 `Uint8Array`，以免三端序列化不同。宿主必须校验每个参数，因为游戏是外部输入。超时由游戏侧适配层负责，宿主不实现取消
+
+| 错误码 | 含义 |
+| --- | --- |
+| `unsupported` | 本宿主或本版本没有这个能力 |
+| `invalid_argument` | 参数不合法 |
+| `not_found` | 存档槽或键不存在 |
+| `conflict` | 并发冲突，或游戏正在运行 |
+| `denied` | origin 或权限不允许 |
+| `io_error` | 磁盘或平台 API 失败 |
+| `internal` | 未分类错误 |
+
+## 方法
+
+| 方法 | 参数 | 结果 |
+| --- | --- | --- |
+| `host.info` | 无 | `HostInfo`：协议版本、Player 版本、平台、能力 |
+| `launch.options` | 无 | `LaunchOptions` |
+| `saves.list` | 无 | `SaveHeader[]`，不含存档正文与截图 |
+| `saves.read` | `{ id }` | `SaveRecord \| null` |
+| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds? }` | `{ written: true }` |
+| `saves.delete` | `{ id }` | `{ deleted: boolean }` |
+| `saves.readPreview` | `{ id }` | 截图 data URL 或 `null` |
+| `persistence.getAll` | 无 | `Record<string, unknown>` |
+| `persistence.getValue` | `{ key }` | 取值，不存在为 `null` |
+| `persistence.setValue` | `{ key, value }` | `null` |
+| `persistence.removeValue` | `{ key }` | `null` |
+| `progress.read` | 无 | `PlayerProgressImportResult` |
+| `progress.write` | `PlayerProgressExportRequest` | `PlayerProgressExportResult` |
+| `window.getFullscreen` | 无 | `boolean` |
+| `window.setFullscreen` | `{ fullscreen }` | `null` |
+| `window.getScale` | 无 | `number`，不支持时为 `1` |
+| `window.setScale` | `{ scale }` | `null` |
+| `app.close` | 无 | 关闭游戏窗口，回到启动器 |
+| `app.restart` | 无 | 重启游戏窗口，存档与持久化保留 |
+| `log.write` | `{ level, message }` | `null`；level 为 `info`、`warning` 或 `error` |
+| `screenshot.save` | 无 | `ScreenshotResult`；不可用时 `outcome: "unsupported"` |
+
+### 启动方式
+
+```ts
+type LaunchOptions = {
+  mode: "start" | "quickStart" | "continue";
+  saveId?: string;
+};
+```
+
+`start` 打开入口页面。`quickStart` 跳到标题画面「开始游戏」指向的剧情或场景，只有 `manifest.capabilities.quickStart` 为 true 时才提供。`continue` 载入最新存档；宿主可以用 `saveId` 指定槽位，否则运行时自己找 `updatedAt` 最大的槽
+
+### 存档类型
+
+```ts
+type SaveRecord = {
+  version: 1;
+  metadata: {
+    id: string;
+    type: "save";
+    createdAt: string;
+    updatedAt: string;
+    capture?: string;
+    compatibility?: { protocol: number; storyId: string; storyHash: string; gameVersion: string };
+    playtimeSeconds?: number;
+    user?: unknown;
+  };
+  savedGame: unknown;
+};
+```
+
+`SaveHeader` 只带同样的元数据、不带存档正文，另外带有 `line` 与 `speaker`，由 Player 派生，供磁贴或列表显示最后一句台词。游戏侧仍以 `savedGame.meta` 为准
+
+## 平台差异
+
+| 能力 | 桌面端 | Android |
+| --- | --- | --- |
+| `launch.quickStart` | 游戏声明时提供 | 游戏声明时提供 |
+| `saves.file`、`saves.capture`、`persistence.store` | 支持 | 支持 |
+| `window.fullscreen` | 可切换 | 不报告；游戏总是全屏，`getFullscreen` 为 `true`，`setFullscreen` 不改变任何东西 |
+| `window.scale` | 支持 | 不报告；`getScale` 返回 `1`，`setScale` 返回 `unsupported` |
+| `screenshot.save` | 支持 | 不报告；返回 `{ outcome: "unsupported" }` |
+| `progress.transfer` | 支持 | 不报告；两个方法返回 `unsupported` |
+
+不在能力列表中的方法仍然可以调用，会按不支持回答，游戏据此走降级分支
+
+## 安全与版本协商
+
+Player 只把 Host API 注入游戏 WebView，启动器页面拿不到存档接口。`gameId` 由宿主根据「这个窗口装的是哪个游戏」判定，不接受页面传入的值。Android 用 origin 规则限定 `addWebMessageListener`，并再次校验 `sourceOrigin`；Electron 在 preload 中校验 `event.senderFrame.url`，并拒绝离开游戏文档。同一时刻只运行一部游戏，存档写入由宿主串行化
+
+`manifest.hostApi` 是游戏需要的 major 版本，`host.protocol` 是宿主实现的版本。宿主低于清单要求时，安装阶段即以**该游戏需要更新的 NarraLeaf Player** 拒绝。宿主更高时按加法规则读取旧游戏：未知字段忽略，新方法通过 `capabilities` 查询

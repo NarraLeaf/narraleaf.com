@@ -1,0 +1,114 @@
+---
+title: Host API
+description: ゲームがセーブ、永続データ、進行状況、ウィンドウ制御、ログに使うインターフェース
+---
+
+ゲームは Player が用意した WebView の中で動きます。ランタイムは Electron や Android と直接やり取りせず、各ホストがすべてのゲームスクリプトより前に同じオブジェクトを注入します。
+
+```js
+window.__NL_PLAYER_HOST__ = {
+  protocol: 1,
+  capabilities: ["launch.quickStart", "saves.file", "persistence.store", "progress.transfer", "window.fullscreen"],
+  launchOptions: { mode: "start" },
+  request(method, params) { /* Promise<Response> */ }
+};
+```
+
+入口は `request` だけなので、ネイティブホストごとに必要なのは 1 つのディスパッチャーだけで、origin の検証も 1 か所に収まります。`launchOptions` はランタイムが描画前に読むため同期プロパティです。`launch.options` はテストと将来の非同期ホストのために残しています。
+
+## リクエストとレスポンス
+
+```ts
+type Response<T> =
+  | { ok: true; result: T }
+  | { ok: false; error: { code: ErrorCode; message: string; data?: unknown } };
+```
+
+引数と結果は JSON 値です。セーブのキャプチャのようなバイナリは v1 では base64 文字列で、`Uint8Array` は渡しません。3 つのプラットフォームでシリアライズが変わらないようにするためです。ゲームは外部入力なので、ホストはすべての引数を検証します。タイムアウトはゲーム側のアダプターが持ち、ホストはキャンセルを実装しません。
+
+| コード | 意味 |
+| --- | --- |
+| `unsupported` | このホストまたはバージョンに能力がない |
+| `invalid_argument` | 引数が不正 |
+| `not_found` | セーブスロットまたはキーがない |
+| `conflict` | 同時変更、またはゲームが実行中 |
+| `denied` | origin または権限の拒否 |
+| `io_error` | ディスクまたはプラットフォーム API の失敗 |
+| `internal` | その他 |
+
+## メソッド
+
+| メソッド | 引数 | 結果 |
+| --- | --- | --- |
+| `host.info` | なし | `HostInfo`：プロトコル、Player バージョン、プラットフォーム、能力 |
+| `launch.options` | なし | `LaunchOptions` |
+| `saves.list` | なし | `SaveHeader[]`（セーブ本体とキャプチャを含まない） |
+| `saves.read` | `{ id }` | `SaveRecord \| null` |
+| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds? }` | `{ written: true }` |
+| `saves.delete` | `{ id }` | `{ deleted: boolean }` |
+| `saves.readPreview` | `{ id }` | キャプチャの data URL または `null` |
+| `persistence.getAll` | なし | `Record<string, unknown>` |
+| `persistence.getValue` | `{ key }` | 値、なければ `null` |
+| `persistence.setValue` | `{ key, value }` | `null` |
+| `persistence.removeValue` | `{ key }` | `null` |
+| `progress.read` | なし | `PlayerProgressImportResult` |
+| `progress.write` | `PlayerProgressExportRequest` | `PlayerProgressExportResult` |
+| `window.getFullscreen` | なし | `boolean` |
+| `window.setFullscreen` | `{ fullscreen }` | `null` |
+| `window.getScale` | なし | `number`、未対応なら `1` |
+| `window.setScale` | `{ scale }` | `null` |
+| `app.close` | なし | ゲームウィンドウを閉じてランチャーに戻る |
+| `app.restart` | なし | ゲームウィンドウを再起動。セーブと永続データは残る |
+| `log.write` | `{ level, message }` | `null`。level は `info`、`warning`、`error` |
+| `screenshot.save` | なし | `ScreenshotResult`。未対応なら `outcome: "unsupported"` |
+
+### 起動オプション
+
+```ts
+type LaunchOptions = {
+  mode: "start" | "quickStart" | "continue";
+  saveId?: string;
+};
+```
+
+`start` は入口ページを開きます。`quickStart` はタイトル画面の「開始」が指すストーリーやシーンへ進み、`manifest.capabilities.quickStart` が true のときだけ提供されます。`continue` は最新のセーブを読みます。ホストが `saveId` でスロットを指定でき、なければランタイムが `updatedAt` の最も新しいスロットを選びます。
+
+### セーブの値
+
+```ts
+type SaveRecord = {
+  version: 1;
+  metadata: {
+    id: string;
+    type: "save";
+    createdAt: string;
+    updatedAt: string;
+    capture?: string;
+    compatibility?: { protocol: number; storyId: string; storyHash: string; gameVersion: string };
+    playtimeSeconds?: number;
+    user?: unknown;
+  };
+  savedGame: unknown;
+};
+```
+
+`SaveHeader` は同じメタデータからセーブ本体を除いたもので、Player が導出する `line` と `speaker` も含みます。タイルや一覧が最後のセリフを表示するためです。ゲーム側の正は引き続き `savedGame.meta` です。
+
+## プラットフォームごとの差
+
+| 能力 | デスクトップ | Android |
+| --- | --- | --- |
+| `launch.quickStart` | ゲームが宣言したとき | ゲームが宣言したとき |
+| `saves.file`、`saves.capture`、`persistence.store` | 対応 | 対応 |
+| `window.fullscreen` | 切り替え可能 | 報告しない。ゲームは常に全画面で、`getFullscreen` は `true`、`setFullscreen` は何も変えない |
+| `window.scale` | 対応 | 報告しない。`getScale` は `1`、`setScale` は `unsupported` |
+| `screenshot.save` | 対応 | 報告しない。`{ outcome: "unsupported" }` を返す |
+| `progress.transfer` | 対応 | 報告しない。両メソッドは `unsupported` を返す |
+
+能力一覧にないメソッドも呼べます。未対応として答え、アダプターがフォールバック経路を選びます。
+
+## セキュリティとバージョン交渉
+
+Player は Host API をゲームの WebView にだけ注入し、ランチャーページからはセーブに触れません。`gameId` はホストがインストール済みパッケージから決め、ページが送る値は受け付けません。Android は origin ルールで `addWebMessageListener` を制限し、`sourceOrigin` を再確認します。Electron は preload で `event.senderFrame.url` を確認し、ゲーム文書の外への遷移を拒否します。同時に動くゲームは 1 つだけで、セーブの書き込みはホストが直列化します。
+
+`manifest.hostApi` はゲームが必要とする major バージョン、`host.protocol` はホストが実装するバージョンです。ホストがマニフェストより古い場合、インストール時に**このゲームには新しい NarraLeaf Player が必要です**として拒否します。ホストが新しい場合は追加規則で古いゲームを読みます。未知のフィールドは無視し、新しいメソッドは `capabilities` で調べます。

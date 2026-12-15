@@ -9,6 +9,11 @@ const localizedTabs = {
       path: 'studio',
     },
     {
+      title: 'NarraLeaf Player',
+      description: 'Install, organize and play NarraLeaf games on desktop and Android.',
+      path: 'player',
+    },
+    {
       title: 'NarraLeaf Team',
       description: 'Self-hosted projects, roles, reviews and collaboration.',
       path: 'team',
@@ -26,6 +31,11 @@ const localizedTabs = {
       path: 'studio',
     },
     {
+      title: 'NarraLeaf Player',
+      description: '在桌面与 Android 上安装、整理与游玩 NarraLeaf 游戏。',
+      path: 'player',
+    },
+    {
       title: 'NarraLeaf Team',
       description: '自托管项目、角色、审阅与协作。',
       path: 'team',
@@ -41,6 +51,11 @@ const localizedTabs = {
       title: 'NarraLeaf Studio',
       description: 'ノーコードでの制作、編集、プレビュー、公開までのワークフロー。',
       path: 'studio',
+    },
+    {
+      title: 'NarraLeaf Player',
+      description: 'デスクトップと Android で NarraLeaf のゲームをインストールして遊ぶ。',
+      path: 'player',
     },
     {
       title: 'NarraLeaf Team',

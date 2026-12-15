@@ -1,0 +1,38 @@
+---
+title: Saves
+description: Manage slots, move save files between devices, and choose where saves are stored.
+---
+
+Each game has one save file in the `.nlsave` format. It is a SQLite database holding every slot, so the slots, captures and last line stay together when the file is copied.
+
+## The save manager
+
+Open **Saves** from a tile's menu. The list shows each slot's capture, the date it was written, the playtime, and the last spoken line. Slots the game writes by itself carry an **Auto** badge. **Refresh** reloads the list; while a game is running, the list also refreshes every few seconds.
+
+Deleting a slot takes two clicks: the delete button arms, then a **Confirm delete** button appears. While a game is running, import and delete are disabled because the game holds the save file.
+
+## Exporting and importing
+
+**Export saves** writes the game's whole save file to a location you choose. **Import saves** reads a `.nlsave` file and replaces the current one after checking that it belongs to the same game and was written by a Player version that this one can read. The current file is copied into the `backups/` folder before it is replaced, and importing is refused while the game runs.
+
+The file name is not what identifies the game: the `gameId` inside the file is. Renaming a save does not let it load into another game, and a file from another game is refused with **This save belongs to another game**.
+
+## Where saves live
+
+| Platform | Default location |
+| --- | --- |
+| Windows | `%APPDATA%\NarraLeaf Player\saves` |
+| macOS | `~/Library/Application Support/NarraLeaf Player/saves` |
+| Portable | `data/saves` beside the executable |
+| Android | The app's private storage |
+
+The desktop app can move this folder to any writable place, such as a synced drive or another disk. Use **Settings → Data → Save location → Change**; **Reset** returns to the default. Moving the folder moves every `.nlsave` file and the `backups/` folder with it.
+
+If the new folder already contains a save for the same game, Player asks once which copy to use. The other copy is renamed into the new folder's `backups/` folder rather than deleted. The location cannot be changed while a game is running, and it cannot be set to a game folder or to the backup folder itself. When the chosen disk is not connected, Player does not create an empty folder in its place; starting a game reports the missing folder until the disk returns or another location is chosen.
+
+On Android, saves stay in app-private storage and the folder cannot be moved. Export and import go through the system file picker instead, so a save can still move between the phone and a desktop Player.
+
+<Cards>
+    <Card title="Settings" description="Launch mode, appearance and data locations." href="/docs/player/settings" />
+    <Card title="Progress transfer" description="Carry progress between two versions of a work." href="/docs/player/progress-transfer" />
+</Cards>

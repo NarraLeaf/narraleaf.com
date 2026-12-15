@@ -16,7 +16,7 @@ import { alternatesFor, jsonLdScript, keywordsFor, socialMetadataFor } from '@/l
 import { breadcrumbJsonLd, type BreadcrumbEntry, techArticleJsonLd } from '@/lib/structured-data';
 import type { Metadata } from 'next';
 
-export type DocsProductSegment = 'narraleaf' | 'studio' | 'team' | 'narraleaf-react';
+export type DocsProductSegment = 'narraleaf' | 'studio' | 'player' | 'team' | 'narraleaf-react';
 
 /**
  * What each documentation tab is called in a result line.
@@ -28,6 +28,7 @@ export type DocsProductSegment = 'narraleaf' | 'studio' | 'team' | 'narraleaf-re
  */
 const PRODUCT_NAMES: Record<DocsProductSegment, string> = {
   studio: 'NarraLeaf Studio',
+  player: 'NarraLeaf Player',
   team: 'NarraLeaf Team',
   narraleaf: 'NarraLeaf Desktop',
   'narraleaf-react': 'NarraLeaf-React',
@@ -36,6 +37,7 @@ const PRODUCT_NAMES: Record<DocsProductSegment, string> = {
 /** The path a product tab's trail starts at, `narraleaf` redirecting to its library. */
 const PRODUCT_ROOTS: Record<DocsProductSegment, string> = {
   studio: `${docsRoute}/studio`,
+  player: `${docsRoute}/player`,
   team: `${docsRoute}/team`,
   narraleaf: `${docsRoute}/narraleaf/library`,
   'narraleaf-react': `${docsRoute}/narraleaf-react`,

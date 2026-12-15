@@ -1,0 +1,50 @@
+---
+title: Meet Player
+description: A multi-game launcher for NarraLeaf visual novels on Windows, macOS and Android.
+---
+
+NarraLeaf Player is the launcher that plays NarraLeaf games. It runs compiled game packages (`.nlgame`) only; it does not open the editable projects that Studio works on. Installed games are arranged as tiles in a library, and each game's saves, versions and booth sessions are managed from there.
+
+One Player holds every installed work. There is no per-game install.
+
+## Platforms
+
+| Platform | Minimum version | Notes |
+| --- | --- | --- |
+| Windows | Windows 10 | Installer and portable builds |
+| macOS | macOS 11 | Apple silicon |
+| Android | Android 8.0 (API 26) | Each game runs in its own WebView origin |
+
+An iOS app has not been started.
+
+## What it does
+
+- **Game library** — tiles in named groups, sized and reordered by dragging, searchable, and installed by dropping a package onto the window
+- **Launch modes** — start at the title screen, skip it, or continue from the latest save
+- **Save management** — slots with captures and the last line, plus import, export and delete
+- **Booth mode** — fullscreen sessions with a password-locked exit and an idle reset, optionally rotating through several games
+- **Version rollback** — earlier installed versions stay on disk for a quick test
+- **Publisher signatures** — check the fingerprint a package was signed with before you trust it
+
+<Cards>
+    <Card
+        title="Installation"
+        description="Download Player and import the first game."
+        href="/docs/player/installation"
+    />
+    <Card
+        title="Game library"
+        description="Import games, arrange tiles and choose how they start."
+        href="/docs/player/library"
+    />
+</Cards>
+
+## For authors
+
+The package format, the progress document and the Host API are the contract between Player and Studio. A game exported from Studio already follows them; they matter when you build or verify packages yourself:
+
+- [Game package format](/docs/player/package-format)
+- [Progress transfer](/docs/player/progress-transfer)
+- [Host API](/docs/player/host-api)
+
+For the Studio side, see [Run and package](/docs/studio/getting-started/run-and-package).

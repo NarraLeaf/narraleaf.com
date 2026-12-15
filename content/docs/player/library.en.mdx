@@ -1,0 +1,59 @@
+---
+title: Game library
+description: Import games, arrange tiles and choose how each game starts.
+---
+
+The library is the start screen. Every installed game is a tile, and the same menu opens from a tile on desktop and from a long press on a phone.
+
+## Importing a game
+
+Use **Import game** in the header, drop one or more `.nlgame` packages onto the window, or open a package from the file manager. Player checks the package, unpacks it into its own version folder and adds the tile. Only compiled packages are accepted; a Studio project package (`.nlspkg`) is not one.
+
+When a package uses a `gameId` that is already installed, Player compares the two and asks before changing anything:
+
+- A different version offers an update, and saves are kept.
+- The same version offers a reinstall, and saves are kept.
+- A different title or author for the same `gameId` asks before replacing, because both packages would share one save file.
+
+If the installed game was signed by a publisher, a package signed with another key, or an unsigned package replacing a signed one, gets a warning that defaults to cancelling. The [publisher signature](/docs/player/package-format#publisher-signing) section explains what the fingerprint means.
+
+## Starting a game
+
+Clicking a tile starts the game with the game's default launch mode. The tile menu offers all three ways:
+
+| Entry | Behavior |
+| --- | --- |
+| **Start** | Opens the game's entry page, normally its title screen |
+| **Quick start** | Skips the title screen and goes straight to the first scene, when the game supports it |
+| **Continue** | Loads the most recent save |
+
+**Quick start** is disabled for a game that did not declare it. **Continue** is disabled until the game has a save. The entry marked **Default** is what a click does.
+
+The default for everything is set under **Settings → General → Default launch mode**. A single game can override that through **Default launch mode** in its menu; choosing **Follow global** removes the override.
+
+## Tiles
+
+A tile comes in four sizes: **Small**, **Medium**, **Wide** and **Large**. Change the size from **Tile size** in the tile menu; the grid packs mixed sizes without holes.
+
+With **Live tiles** on, a medium or larger tile occasionally turns to show when the game was last played and the last line of dialogue. Small tiles keep their art. A running game shows a **Running** badge.
+
+## Groups and search
+
+Tiles live in named groups. Drag a tile onto another group to move it, or drop it on the dashed zone after the last group to start a new one. A group's heading renames it in place; its menu moves the group up or down. A library with a single unnamed group shows no heading, so it looks like one plain grid.
+
+Search filters the whole library by title, author and `gameId`. While a search is active, tiles cannot be rearranged, because the position among filtered tiles would be ambiguous.
+
+## Game information
+
+**Game info** in the tile menu shows the title, author, version, install date, last played time, launch count, `gameId`, install folder and save file. It also shows the publisher's fingerprint, or states that the package is unsigned.
+
+Removing a game deletes its files and asks separately whether to keep or delete its saves.
+
+## Installed versions
+
+The desktop app keeps the last few installed versions of each game. When more than one is on disk, **Game info** lists them with the date each was installed. **Switch** makes an earlier version current; saves are shared by all versions, so switching back does not touch them. A running game cannot switch versions under itself.
+
+<Cards>
+    <Card title="Saves" description="Manage slots, export and import save files." href="/docs/player/saves" />
+    <Card title="Booth mode" description="Run a fullscreen, password-locked session at an event." href="/docs/player/booth-mode" />
+</Cards>

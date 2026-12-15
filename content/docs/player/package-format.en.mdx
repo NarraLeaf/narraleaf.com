@@ -1,0 +1,160 @@
+---
+title: Game package format
+description: The .nlgame container, its manifest, publisher signatures and how a package is installed.
+---
+
+A NarraLeaf game reaches Player as a single `.nlgame` file. Studio writes it when you build for the Player target; this page describes the format for anyone who builds or verifies packages without Studio.
+
+- Extension: `.nlgame`
+- MIME type: `application/vnd.narraleaf.game`
+- Format string: `narraleaf-player.game-package`
+- Format version: 1
+
+## Container layout
+
+All integers are little-endian.
+
+| Range | Content |
+| --- | --- |
+| `[0, 8)` | Magic `NLGAME` followed by a NUL byte, then one byte of format version |
+| `[8, bodyEnd)` | File bodies, back to back in index order, without padding |
+| `[bodyEnd, bodyEnd + n)` | UTF-8 JSON index |
+| `[bodyEnd + n, +4)` | uint32, the index length `n` |
+
+The index names every file's size, so a reader finds each body by adding sizes and can read a single file at an offset, which is what range requests for audio and video need.
+
+## Index
+
+```json
+{
+  "format": "narraleaf-player.game-package",
+  "version": 1,
+  "gameId": "@mewbaka/my-game",
+  "createdAt": "2026-12-02T00:00:00.000Z",
+  "directories": ["assets", "assets/empty-folder"],
+  "files": [
+    { "path": "manifest.json", "size": 412, "sha256": "…64 hex…" },
+    { "path": "index.html", "size": 1284, "sha256": "…" }
+  ]
+}
+```
+
+The rules a reader enforces:
+
+1. `format` and `version` must match exactly. A higher version is refused with **This game needs a newer NarraLeaf Player**.
+2. `gameId` follows the rules below.
+3. `files` has at least one entry and includes a root `manifest.json`.
+4. Every path is relative, uses `/`, and has no leading slash, no `.` or `..` segment, no backslash, no NUL, no drive letter, no Windows reserved name, and no trailing dot or space.
+5. Paths and directories are unique under case-insensitive comparison. `Assets/A.png` and `assets/a.png` would become one file on Windows and macOS, so an export must reject the pair.
+6. `sha256` is 64 lowercase hexadecimal characters; every file is checked during install.
+7. The sizes add up to exactly the body length. A mismatch is refused rather than repaired.
+8. The index is at most 16 MiB, the package holds at most 100 000 files, and one path is at most 512 bytes.
+9. `directories` lists every directory, including empty ones, so unpacking can recreate them.
+
+## gameId
+
+A `gameId` names a work: `@publisher/game`. Each segment uses lowercase letters, digits and `-`, starts and ends with a letter or digit, and is 1 to 63 characters long. It is fixed for the life of the work: saves, tiles and update checks all key on it, and an App Tag that overrides the Studio identifier gets its own `gameId` and its own save file.
+
+The save file name follows mechanically: `@mewbaka/my-game` becomes `mewbaka__my-game.nlsave`.
+
+## manifest.json
+
+The manifest sits at the package root. The launcher reads it to draw a tile, without loading the game.
+
+```json
+{
+  "schemaVersion": 1,
+  "gameId": "@mewbaka/my-game",
+  "title": "My Game",
+  "author": "Mewbaka",
+  "version": "1.0.0",
+  "hostApi": 1,
+  "capabilities": { "quickStart": true },
+  "entry": "index.html",
+  "icons": { "tile": "icons/tile.png", "wide": "icons/wide.png", "large": "icons/large.png" },
+  "accentColor": "#40a8c4"
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `schemaVersion` | Yes | Currently 1; a higher value is refused |
+| `gameId` | Yes | Tied to saves, and must match the index |
+| `title`, `author`, `version` | Yes | Shown and compared; `version` is not parsed as semver |
+| `hostApi` | Yes | Major Host API version the game needs |
+| `capabilities` | Yes | Author declarations; currently `quickStart`, unknown boolean keys are kept |
+| `entry` | No | Defaults to `index.html`; must be a safe relative path |
+| `icons` | No | Tile, wide and large artwork; without them the launcher draws from the project icon and `accentColor` |
+| `accentColor` | No | `#rrggbb` |
+
+## Required files
+
+The container reader requires `manifest.json` and the entry file. Before an install writes anything, the host also requires the runtime that Studio produces:
+
+- `pack.json`, the compiled project the game runtime reads
+- `renderer.js` and `renderer.css`
+- `player.js`, the Host API adapter
+- `plugin-api/` when the game ships plugins
+- `assets/` and `plugins/` as they are
+
+Player never runs an install script from a package, never extracts a symlink and never follows a path outside the package.
+
+## Publisher signing
+
+A package may carry an optional `signature` in its index. It proves that the package was produced by the holder of a private key; it does not prove who that holder is. Older Players install a signed package without checking it.
+
+```json
+"signature": {
+  "algorithm": "ed25519",
+  "publicKey": "…base64url, 32 bytes…",
+  "value": "…base64url, 64 bytes…"
+}
+```
+
+The signature covers a UTF-8 declaration with one line per fact:
+
+```
+narraleaf-player.game-package/1 signature
+gameId @mewbaka/my-game
+createdAt 2026-12-02T00:00:00.000Z
+directory assets
+file <sha256> <size> manifest.json
+file <sha256> <size> index.html
+```
+
+A reader checks that the algorithm is `ed25519`, decodes the public key to exactly 32 bytes and the signature to exactly 64, and verifies the declaration. A bad signature refuses the install; it is never downgraded to "unsigned".
+
+The publisher fingerprint is the first 16 bytes of the SHA-256 of the raw public key, as uppercase hexadecimal in groups of four:
+
+```
+3F2A 9C01 7B44 E0D2 1A9F 33C8 0B6E 52D7
+```
+
+Player pins the key a game was installed with. Updating with another key, or replacing a signed package with an unsigned one, warns and defaults to cancelling. A new publisher segment whose existing games use another key warns before the first install. Confirming the replacement moves the pin to the new key; removing the game forgets it.
+
+## The nlgame command
+
+`@narraleaf/player-format` provides a command-line tool:
+
+```sh
+nlgame keygen publisher-key.pem
+nlgame sign game.nlgame --key publisher-key.pem
+nlgame verify game.nlgame
+```
+
+`keygen` writes a PKCS#8 PEM private key with mode 0600 and prints the public key and fingerprint. `sign` signs an existing package by rewriting only its index. `verify` checks the signature and every `sha256`. `writePlayerPackage({ signingKey })` signs while writing.
+
+## Install and update
+
+1. Read the magic and the trailing index, and validate the index, paths and total length.
+2. Unpack into `<gameDir>/versions/<version>-<suffix>/tmp`, checking each file's `sha256`.
+3. Rename the completed folder into place.
+4. Point `current.json` at it and refresh the launcher.
+5. A package with the same `gameId` updates the game; the previous version directory stays until the next start, and saves are untouched.
+6. A failed install deletes the temporary folder and leaves the current version and saves alone.
+
+## Compatibility
+
+An optional field may be added without raising the version. A change in meaning, or a structure a reader cannot safely ignore, raises `version`. A lower Player refuses a higher package rather than attempting to read it, and version 1 does not accept encrypted packages, patches or DLC.
+
+Studio builds this format from **Project ▸ Settings ▸ Signing**; the steps are under [Run and package](/docs/studio/getting-started/run-and-package). An unsigned `.nlgame` is a build warning, not a failure.

@@ -1,0 +1,62 @@
+---
+title: 進行状況の引き継ぎ
+description: 同じ作品のあるバージョンから別のバージョンへ、プレイヤーの進行状況を運びます
+---
+
+同じ作品の 2 つのバージョンは通常、異なる `gameId` を持つため、セーブを互いに読めません。これは意図した動作です。体験版と製品版は別のビルドだからです。作者が引き継ぎたいのはもっと小さく明示的な情報です。永続変数、プレイヤーが止まったシーン、訪れたシーンです。
+
+進行状況ドキュメントはその情報だけを保持します。Player と Studio のデスクトップビルドは同じファイルを読み書きするため、プレイヤーは両者の間で続きを遊べます。
+
+## ファイル
+
+| プラットフォーム | 場所 |
+| --- | --- |
+| Windows | `%APPDATA%\NarraLeaf\progress\<progressKey>.json` |
+| macOS | `~/Library/Application Support/NarraLeaf/progress/<progressKey>.json` |
+| Linux | `$XDG_DATA_HOME/NarraLeaf/progress/<progressKey>.json`（未設定時は `~/.local/share/...`） |
+
+フォルダーは各バージョンの userData の外にあります。2 つのバージョンで異なるのがまさに userData だからです。ポータブルモードでも移動しません。バージョン間で共有することが目的だからです。ゲームを削除しても残ります。作品に属し、1 つのインストールには属さないためです。
+
+## progressKey
+
+キーはパッケージの `pack.json` にあります。作品レベルで安定している必要があり、`gameId` から導出せず、ゲームの JavaScript から受け取りません。ホストが「このウィンドウで動いているのはどの作品か」を決めるためです。そうでなければ `progress.write` が別作品の文書を書く経路になります。
+
+キーはファイル名になるため、空でなく、200 文字以下で、`.` で始まらず、`/`、バックスラッシュ、制御文字、Windows で無効な文字を含まず、末尾がドットや空白でない必要があります。無効なキーは欠落として扱います。
+
+## ドキュメント
+
+```json
+{
+  "schemaVersion": 1,
+  "progressKey": "com.example.my-game",
+  "writtenAt": "2026-12-03T00:00:00.000Z",
+  "storyId": "story-1",
+  "savedVariables": { "points": 3 },
+  "persistentVariables": { "seen": true },
+  "anchor": { "sceneId": "scene-2", "sceneRuntimeName": "第 2 章" },
+  "visitedSceneIds": ["scene-1", "scene-2"]
+}
+```
+
+進行中のストーリーがなければ `anchor` は `null` で、永続変数はそのまま運ばれます。変数は `storageKey` をキーにするため、表示名を変えても値は失われません。文書は平文 JSON で、暗号化も署名もありません。相手のセーブを読めないバージョンが読めることが目的だからです。
+
+## Host API
+
+| メソッド | 引数 | 結果 |
+| --- | --- | --- |
+| `progress.read` | なし | `PlayerProgressImportResult` |
+| `progress.write` | `PlayerProgressExportRequest` | `PlayerProgressExportResult` |
+
+能力文字列は `progress.transfer` です。結果は 3 つの状態を区別します。
+
+- `missing` — ファイルがありません。まだ一度も書き出していない通常の状態です。
+- `found` — 読み込みと検証に成功しました。
+- `failed` — 読めない、解析できない、schema バージョンが高い、または別の作品の文書です。
+
+`write` は `written` か `failed` を返します。リクエストにはゲームが知っている事実（`storyId`、変数、アンカー）だけを含め、`progressKey`、`schemaVersion`、`writtenAt` はホストが書きます。
+
+この 2 つは Host API v1 の追加拡張です。古いホストは `unsupported` を返し、ゲーム側のアダプターが `failed` に変えるため、作者の失敗分岐はそのまま動きます。Android は Studio と共有する進行状況フォルダーがないため `unsupported` を返します。
+
+## Studio での利用
+
+2 つのブループリントノードが、文書をいつ書き出すか、いつ読み込むかを決めます。形式は Studio の `gameProgressFile.ts` と同じで、Studio のデスクトップターゲットでパッケージした作品と Player がインストールした作品は、同じマシンの同じファイルを読み書きします。

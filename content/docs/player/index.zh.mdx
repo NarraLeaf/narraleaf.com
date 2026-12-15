@@ -1,0 +1,50 @@
+---
+title: 介绍 Player
+description: NarraLeaf 游戏的多游戏启动器，覆盖 Windows、macOS 与 Android
+---
+
+NarraLeaf Player 是游玩 NarraLeaf 游戏的启动器。它只运行编译后的游戏包（`.nlgame`），不读取 Studio 中可编辑的工程。安装过的游戏以磁贴排列在游戏库中，每个游戏的存档、版本与展台运行都在这里管理
+
+一个 Player 可以同时保存多部作品，不需要为每部作品单独安装
+
+## 平台
+
+| 平台 | 最低系统版本 | 说明 |
+| --- | --- | --- |
+| Windows | Windows 10 | 安装版与便携版 |
+| macOS | macOS 11 | Apple Silicon |
+| Android | Android 8.0（API 26） | 每部游戏运行在独立的 WebView origin |
+
+iOS 端尚未开始
+
+## 能做什么
+
+- **游戏库** —— 磁贴按分组排列，可调整大小、拖动排序、搜索，拖入游戏包即可安装
+- **启动方式** —— 从标题画面开始、跳过标题画面，或直接继续最近的存档
+- **存档管理** —— 查看槽位、截图与最后一句台词，导入、导出和删除存档
+- **展台模式** —— 全屏运行、密码退出、无操作自动重置，可轮播多部游戏
+- **版本回退** —— 保留最近安装的几个版本，用于快速测试
+- **发行者签名** —— 核对游戏包的签名指纹，确认来源
+
+<Cards>
+    <Card
+        title="安装"
+        description="下载 Player 并完成第一次导入"
+        href="/zh/docs/player/installation"
+    />
+    <Card
+        title="游戏库"
+        description="导入、分组、排序与启动游戏"
+        href="/zh/docs/player/library"
+    />
+</Cards>
+
+## 面向作者
+
+游戏包格式、进度文档和 Host API 是 Player 与 Studio 之间的契约。用 Studio 导出 `.nlgame` 时已经按这些规则写入，只有自己生成或校验游戏包时才需要读：
+
+- [游戏包格式](/zh/docs/player/package-format)
+- [进度传递](/zh/docs/player/progress-transfer)
+- [Host API](/zh/docs/player/host-api)
+
+从 Studio 导出 Player 包的步骤见[运行与打包](/zh/docs/studio/getting-started/run-and-package)

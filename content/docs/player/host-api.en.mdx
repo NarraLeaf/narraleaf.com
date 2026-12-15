@@ -1,0 +1,114 @@
+---
+title: Host API
+description: The interface a game uses for saves, persistence, progress, window control and logs.
+---
+
+A game runs inside a web view that Player owns. The runtime does not talk to Electron or Android directly; every host injects the same object before any game script runs:
+
+```js
+window.__NL_PLAYER_HOST__ = {
+  protocol: 1,
+  capabilities: ["launch.quickStart", "saves.file", "persistence.store", "progress.transfer", "window.fullscreen"],
+  launchOptions: { mode: "start" },
+  request(method, params) { /* Promise<Response> */ }
+};
+```
+
+There is one entry point, `request`, so every native host needs one dispatcher and origin checks live in one place. `launchOptions` is a synchronous property because the runtime reads it before rendering; `launch.options` remains for tests and future asynchronous hosts.
+
+## Requests and responses
+
+```ts
+type Response<T> =
+  | { ok: true; result: T }
+  | { ok: false; error: { code: ErrorCode; message: string; data?: unknown } };
+```
+
+Parameters and results are JSON values. Binary data such as a save capture is a base64 string in v1, never a `Uint8Array`, so the three platforms serialise it identically. The host validates every parameter because a game is external input. Timeouts belong to the game-side adapter; the host does not implement cancellation.
+
+| Code | Meaning |
+| --- | --- |
+| `unsupported` | This host or version lacks the capability |
+| `invalid_argument` | A parameter is invalid |
+| `not_found` | The save slot or key does not exist |
+| `conflict` | A concurrent change, or the game is running |
+| `denied` | Origin or permission refused |
+| `io_error` | Disk or platform API failure |
+| `internal` | Anything else |
+
+## Methods
+
+| Method | Parameters | Result |
+| --- | --- | --- |
+| `host.info` | none | `HostInfo`: protocol, Player version, platform, capabilities |
+| `launch.options` | none | `LaunchOptions` |
+| `saves.list` | none | `SaveHeader[]`, without save bodies or captures |
+| `saves.read` | `{ id }` | `SaveRecord \| null` |
+| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds? }` | `{ written: true }` |
+| `saves.delete` | `{ id }` | `{ deleted: boolean }` |
+| `saves.readPreview` | `{ id }` | Capture data URL or `null` |
+| `persistence.getAll` | none | `Record<string, unknown>` |
+| `persistence.getValue` | `{ key }` | The value, or `null` |
+| `persistence.setValue` | `{ key, value }` | `null` |
+| `persistence.removeValue` | `{ key }` | `null` |
+| `progress.read` | none | `PlayerProgressImportResult` |
+| `progress.write` | `PlayerProgressExportRequest` | `PlayerProgressExportResult` |
+| `window.getFullscreen` | none | `boolean` |
+| `window.setFullscreen` | `{ fullscreen }` | `null` |
+| `window.getScale` | none | `number`, `1` when unsupported |
+| `window.setScale` | `{ scale }` | `null` |
+| `app.close` | none | Closes the game window and returns to the launcher |
+| `app.restart` | none | Restarts the game window; saves and persistence stay |
+| `log.write` | `{ level, message }` | `null`; level is `info`, `warning` or `error` |
+| `screenshot.save` | none | `ScreenshotResult`; `outcome: "unsupported"` when unavailable |
+
+### Launch options
+
+```ts
+type LaunchOptions = {
+  mode: "start" | "quickStart" | "continue";
+  saveId?: string;
+};
+```
+
+`start` opens the entry page. `quickStart` jumps to the story or scene behind the title screen's Start action, and is only offered when `manifest.capabilities.quickStart` is true. `continue` loads the latest save; the host may name the slot with `saveId`, otherwise the runtime picks the slot with the newest `updatedAt`.
+
+### Save values
+
+```ts
+type SaveRecord = {
+  version: 1;
+  metadata: {
+    id: string;
+    type: "save";
+    createdAt: string;
+    updatedAt: string;
+    capture?: string;
+    compatibility?: { protocol: number; storyId: string; storyHash: string; gameVersion: string };
+    playtimeSeconds?: number;
+    user?: unknown;
+  };
+  savedGame: unknown;
+};
+```
+
+A `SaveHeader` carries the same metadata without the save body, plus `line` and `speaker`, which Player derives so a tile or list can show the last dialogue. The game remains authoritative through `savedGame.meta`.
+
+## Platform differences
+
+| Capability | Desktop | Android |
+| --- | --- | --- |
+| `launch.quickStart` | When the game declares it | When the game declares it |
+| `saves.file`, `saves.capture`, `persistence.store` | Yes | Yes |
+| `window.fullscreen` | Can toggle | Not reported; the game is always fullscreen, `getFullscreen` is `true` and `setFullscreen` changes nothing |
+| `window.scale` | Yes | Not reported; `getScale` returns `1`, `setScale` returns `unsupported` |
+| `screenshot.save` | Yes | Not reported; returns `{ outcome: "unsupported" }` |
+| `progress.transfer` | Yes | Not reported; both methods return `unsupported` |
+
+A method missing from the capability list can still be called; it answers as unsupported, and the adapter takes its fallback branch.
+
+## Security and versioning
+
+Player injects the Host API into the game's web view only; the launcher page cannot reach saves. The `gameId` is decided by the host from the installed package, never by a value the page sends. Android restricts `addWebMessageListener` by origin rule and rechecks `sourceOrigin`; Electron checks `event.senderFrame.url` in the preload and refuses navigation away from the game document. One game runs at a time, and the host serialises save writes.
+
+`manifest.hostApi` is the major version a game needs; `host.protocol` is what the host implements. A host older than the manifest is refused at install time with **This game needs a newer NarraLeaf Player**. A newer host reads older games by the additive rules: unknown fields are ignored, and new methods are discovered through `capabilities`.
