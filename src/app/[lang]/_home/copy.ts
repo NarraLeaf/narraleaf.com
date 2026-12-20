@@ -1,0 +1,312 @@
+import type { Locale } from '@/lib/i18n';
+
+export function homepage(lang: Locale) {
+  const t = (zh: string, en: string, ja: string) => ({ zh, en, ja })[lang];
+  return {
+    download: t('免费下载 Studio', 'Get Studio free', 'Studio を無料ダウンロード'),
+    finalDownload: t(
+      '免费下载 NarraLeaf Studio 2.0',
+      'Get NarraLeaf Studio 2.0 free',
+      'NarraLeaf Studio 2.0 を無料ダウンロード',
+    ),
+    navDownload: t('下载 Studio', 'Download Studio', 'ダウンロード'),
+    guide: t('观看文档与教程', 'Docs & tutorials', 'ドキュメントとチュートリアル'),
+    headline: t('做视觉小说', 'Make visual novels', 'ノベルゲームを作る'),
+    prefix: t('不只是', 'Go beyond ', 'その先の'),
+    accent: t('视觉小说', 'visual novels', '体験まで'),
+    lead: t(
+      'NarraLeaf Studio 赋能游戏创作，像现代软件一样构建视觉小说\n零代码写剧情，自由改界面，用蓝图做出更多样的玩法',
+      'Build visual novels with a modern toolkit in NarraLeaf Studio\nWrite without code, design every screen and connect gameplay with blueprints',
+      'NarraLeaf Studio で、物語からゲームへ\nコードなしで脚本を書き、画面をデザインし、ブループリントで遊びを広げよう',
+    ),
+    intro: t('初次见面，新的引擎', 'Meet your new engine', 'はじめまして、新しいエンジンです'),
+    introText: t(
+      '从第一部视觉小说，到一部三十万字的成品；从一人社团，到成熟企业\nNarraLeaf Studio 永远能在创作前线',
+      'From your first scene to a full-length release, solo or with a team,\nNarraLeaf Studio stays with you all the way',
+      '初めての作品から長編まで、個人制作からチーム開発まで\nNarraLeaf Studio は創作の現場に寄り添います',
+    ),
+    features: [
+      [
+        t('不用程序员，也能写剧本', 'Write without code', 'プログラムなしで脚本を書く'),
+        t(
+          '在故事编辑器里，像写小说一样输入对白　选中一行，就能给角色换表情、调整站位或让音乐淡出\n已有剧本？直接导入 Word、Excel、CSV 或 Fountain 文件',
+          'Type dialogue like prose — Pick a line to change an expression, move a character or fade out the music — Import existing scripts from Word, Excel, CSV or Fountain',
+          '小説を書くように台詞を入力　行を選んで表情や立ち位置、BGM を調整できます　Word、Excel、CSV、Fountain の脚本も取り込めます',
+        ),
+      ],
+      [
+        t('捏出界面，所见即所得', 'Design on the canvas', '見たままに画面をデザイン'),
+        t(
+          '像排版手账一样摆放立绘、对话框和按钮　从标题页到存读档菜单，每一处都能在画布上直接调整\n也可以导入 PSD 或 Figma 设计稿，继续编辑其中的控件',
+          'Arrange sprites, dialogue boxes and buttons on the canvas — Customize everything from the title to the save menu, or import editable layers from PSD and Figma',
+          '立ち絵や会話枠、ボタンをキャンバスに配置　タイトルからセーブ画面まで編集でき、PSD や Figma からも取り込めます',
+        ),
+      ],
+      [
+        t('角色管理，直观又方便', 'Every expression in one place', 'キャラクターを一括管理'),
+        t(
+          '把服装、表情和头像放在同一张角色卡里　点选缩略图，立即对照立绘与对白头像\n支持分层立绘、Live2D、Spine 与 PNG 序列帧',
+          'Keep outfits, expressions and portraits together — Click a thumbnail to compare the full sprite with its dialogue portrait — Use layered art, Live2D, Spine or PNG sequences',
+          '衣装、表情、顔アイコンをまとめて管理　サムネイルで立ち絵と顔を見比べられます　レイヤー、Live2D、Spine、PNG 連番に対応',
+        ),
+      ],
+      [
+        t('解放双手，自动管理配音', 'Keep voice tracks in sync', 'ボイスをまとめて管理'),
+        t(
+          '配音表按场景汇总台词，逐句显示角色、音频和时长　按角色筛选、试听，快速找出缺漏\n录音更新时，在表里替换即可，无需再把播放指令写进剧本',
+          'Review each line, speaker, recording and duration by scene — Filter by character, listen for gaps and replace a take without adding playback commands to the script',
+          'シーンごとに台詞、話者、音声、長さを一覧表示　キャラクターで絞り込み、試聴や差し替えができます　再生命令を書く必要はありません',
+        ),
+      ],
+      [
+        t('开发模式，调试轻而易举', 'Debug as you play', '遊びながらデバッグ'),
+        t(
+          '在运行中的游戏旁打开故事时间线，看清每一句对白前后执行了哪些动作\n随时切换变量、界面和日志面板，找到分支走错的那一步',
+          'Follow the story timeline beside the running game — Inspect variables, screens and logs to find the exact step where a branch took the wrong turn',
+          'ゲームの横でタイムラインを追い、台詞の前後の動作を確認　変数、画面、ログを切り替えて分岐の原因を探せます',
+        ),
+      ],
+    ],
+    beyond: t('不只是视觉小说', 'Beyond visual novels', 'ノベルゲームの、その先へ'),
+    beyondText: t(
+      '我们相信，每个玩家看到的界面都不应被固定模板锁死\nStudio 内置 600 多个蓝图节点，连好节点，把变量绑定到界面\n从一条未读消息到一场限时挑战，交互本身就能成为玩法',
+      'Your interface can be part of the game\nConnect over 600 blueprint nodes and bind variables to controls in Studio\nTry a conversation, a daily routine, a relationship or a timed challenge',
+      '決まったテンプレートに縛られない画面を\n600 種類以上のノードをつなぎ、変数を画面にバインド\n未読メッセージから時間制限のある挑戦まで、操作そのものが遊びになります',
+    ),
+    scenarios: [
+      [
+        t('手机聊天界面', 'Phone chat', 'チャット画面'),
+        t(
+          '用气泡、未读消息和弹窗通知，让对话像真的发生在手机上',
+          'Turn messages into a conversation with bubbles and unread alerts',
+          '吹き出しや未読通知でスマホの会話を再現',
+        ),
+      ],
+      [
+        t('行动与数值模拟玩法', 'Daily choices', '行動シミュレーション'),
+        t(
+          '选择今天的行动，消耗体力，走进不同的故事分支',
+          'Choose how to spend your energy and open a new branch',
+          '体力を使って今日の行動を選び、物語を分岐',
+        ),
+      ],
+      [
+        t('好感度面板与数值养成', 'Relationships', '好感度と育成'),
+        t(
+          '把好感度绑定到进度条，让新的剧情随关系变化解锁',
+          'Bind affinity to a meter and unlock scenes as you grow closer',
+          '好感度をゲージに反映し、新しいシーンを解放',
+        ),
+      ],
+      [
+        t('自定义键鼠 / 手柄游戏', 'Custom controls', 'キー・マウス・パッド操作'),
+        t(
+          '用输入事件和计时器制作 QTE 判定、解谜机关与轻量小游戏',
+          'Combine inputs and timers for quick-time events and puzzles',
+          '入力イベントとタイマーで QTE やパズルを作成',
+        ),
+      ],
+    ],
+    agent: t(
+      '创意 100% 归你\n繁琐杂活，交给 Agent 完成',
+      '100% your vision\nLeave the busywork to an agent',
+      '創造はすべてあなたの手に\n手間のかかる作業は Agent に',
+    ),
+    agentText: t(
+      '想给界面加动效，却不熟悉蓝图？读不懂报错，不知道从哪一行改起？\n用 NarraLeaf Studio MCP 与 Skill 接入熟悉的 Agent\n让它帮你检查工程、整理资源、连接节点，画稿和故事由你做主',
+      'Need help wiring a blueprint or tracing an error?\nConnect your preferred agent with Studio MCP and Skills\nDelegate project checks and asset organization while you direct the art and story',
+      '画面に動きをつけたい、エラーの原因を探したい\nStudio MCP と Skill で使い慣れた Agent を接続\n素材整理やノード接続を任せ、絵と物語に集中できます',
+    ),
+    sidekickDemo: t(
+      '模拟演示：侧栏助手修改启动页标题并添加副标题',
+      'Simulated demo of Sidekick changing the opening title and adding a subtitle',
+      'サイドキックで起動画面のタイトルを変更し、サブタイトルを追加するシミュレーション',
+    ),
+    tools: [
+      [
+        'MCP + ' + t('官方 Skill', 'official Skills', '公式 Skill'),
+        t(
+          '连接 Codex、Claude Code 等外部 Agent，直接读懂工程结构',
+          'Give Codex or Claude Code access to the project structure',
+          'Codex や Claude Code からプロジェクトを参照',
+        ),
+      ],
+      [
+        t('内置侧边助手（BYOK）', 'Built-in assistant (BYOK)', '内蔵アシスタント（BYOK）'),
+        t(
+          '接入自己的 API，在侧栏里让助手修改当前页面或场景',
+          'Connect your own API and ask Sidekick to edit the current page or scene',
+          '自分の API を接続し、サイドバーからページやシーンの編集を依頼',
+        ),
+      ],
+      [
+        t('通过 Agent 完成迁移', 'Assisted migration', '移行をサポート'),
+        t(
+          '让 Agent 对照原工程，整理脚本、资源与场景的对应关系',
+          'Map scripts, assets and scenes from an existing project',
+          '元の脚本や素材とシーンの対応を整理',
+        ),
+      ],
+      [
+        t('剧情和画稿由你把关', 'Creative control', '創作の主導権'),
+        t(
+          '只委托排版和工程搭建，保留原作的文字与画面',
+          'Delegate layout and setup while preserving your words and art',
+          'レイアウトや設定だけを任せ、原稿と絵を維持',
+        ),
+      ],
+      [
+        t('按需提供上下文', 'Choose the context', '必要な情報だけを共有'),
+        t(
+          '选择要附上的文件与场景，按模型服务商的条款处理数据',
+          'Pick files and scenes to share under your provider’s terms',
+          '添付するファイルとシーンを選択　データには提供元の規約が適用されます',
+        ),
+      ],
+      [
+        t('画布可见，逐项审批', 'Review changes', '変更を確認'),
+        t(
+          '在编辑器中查看改动，按权限设置审批工具操作',
+          'Inspect edits in Studio and approve tool calls with permission controls',
+          'エディターで変更を確認し、権限に応じて操作を承認',
+        ),
+      ],
+    ],
+    migration: [
+      t("现已支持自 Ren'Py 迁移", "Move from Ren'Py", "Ren'Py から移行"),
+      t(
+        "通过 Ren2Leaf 和 Studio 插件，借助 Agent 分析已有项目，把 Ren'Py 脚本、场景和素材迁入 Studio　迁移后可在编辑器里逐段对照、试跑和调整",
+        'Use Ren2Leaf and the Studio plugin to analyze your existing project with an agent — Bring scripts, scenes and assets into Studio, then compare and test each scene',
+        'Ren2Leaf と Studio プラグインで既存の脚本、シーン、素材を解析して移行　シーンごとに比較し、動作を確認できます',
+      ),
+      t('阅读迁移教程', 'Migration guide', '移行ガイド'),
+    ],
+    steam: [
+      t('Steam 上架合规', 'Publishing on Steam', 'Steam での公開'),
+      t(
+        '准备上架时，请区分辅助开发工具与玩家实际接触到的生成内容　根据游戏的实际情况填写内容调查表，分别核对预生成内容和运行时生成内容的披露要求　具体以 Steamworks 最新文档为准',
+        'When completing the Content Survey, distinguish development tools from generated content players experience — Check Steamworks for the current disclosure requirements for pre-generated and live-generated content',
+        '開発支援ツールとプレイヤーが接する生成コンテンツを区別し、コンテンツ調査票に回答してください　事前生成とライブ生成の開示要件は最新の Steamworks 文書をご確認ください',
+      ),
+      t('阅读 Steamworks 文档', 'Read Steamworks docs', 'Steamworks 文書を読む'),
+    ],
+    pro: t(
+      '为专业级工程设计\n从第一部同人短篇到全平台商业大作，不必换引擎',
+      'Built for production\nOne engine from short story to commercial release',
+      '本格的な開発のために\n初めての短編からマルチプラットフォームの商業作品まで',
+    ),
+    proText: t(
+      '当作品越来越大，难题往往出现在剧本之外\n多人改稿、译文审校、版本管理与分平台打包，都能在同一套工程里完成\n像现代软件一样制作视觉小说，这就是 Studio 的初衷',
+      'Larger games bring challenges beyond writing\nKeep reviews, translations, version history and platform builds in the same project',
+      '規模が大きくなると、脚本以外の仕事も増えていきます\n共同編集、翻訳の確認、履歴管理、各環境へのビルドを一つのプロジェクトで',
+    ),
+    cards: [
+      [
+        t('一次制作，全平台商业交付', 'One project, multiple platforms', '一つの作品を各環境へ'),
+        t(
+          '为 Windows、macOS、Linux、Web、Android 和 iOS 配置发行目标，也可以导出到 NarraLeaf Player　为体验版和正式版分别选择要打包的内容，发布后通过补丁更新',
+          'Configure Windows, macOS, Linux, web, Android, iOS and NarraLeaf Player builds — Package different content for demos and releases, then deliver patches',
+          'Windows、macOS、Linux、Web、Android、iOS、NarraLeaf Player に対応　体験版と製品版の収録内容を選び、公開後はパッチで更新',
+        ),
+      ],
+      [
+        t('完整插件体系', 'Plugin support', 'プラグイン対応'),
+        t(
+          '为编辑器添加蓝图节点、界面控件和语言包　把团队常用的工具做成插件，在下一部作品里继续使用',
+          'Extend Studio with nodes, controls and language packs — Reuse your team’s tools in the next game',
+          'ノード、UI 部品、言語パックを追加　チームのツールを次回作にも活用できます',
+        ),
+      ],
+      [
+        t('多语言翻译表与独立配音管线', 'Translation and voice tracks', '翻訳と多言語ボイス'),
+        t(
+          '并排校对原文与译文，通过 CSV 与译者交换文本　每种语言独立管理配音，同一句台词可以拥有不同的声音',
+          'Review translations alongside the source, exchange CSV files and manage separate recordings for every language',
+          '原文と訳文を並べて校正し、CSV で受け渡し　音声は言語ごとに管理できます',
+        ),
+      ],
+      [
+        t('看得懂的版本控制', 'Readable version history', '読みやすい変更履歴'),
+        t(
+          '对照场景、台词和角色的修改记录　接入 NarraLeaf Team，让成员在具体的台词旁留下批注',
+          'Compare changes to scenes, dialogue and characters — Connect NarraLeaf Team for comments on specific lines',
+          'シーンや台詞、キャラクターの差分を比較　NarraLeaf Team で台詞ごとにコメントできます',
+        ),
+      ],
+      [
+        t('不设天花板的扩展', 'Go further with code', 'コードでさらに拡張'),
+        t(
+          '用 TypeScript 编写自定义逻辑，使用命令行在持续集成环境中自动构建发行包',
+          'Write custom logic in TypeScript and automate release builds with the command line in CI',
+          'TypeScript で独自の処理を書き、CLI と CI でビルドを自動化',
+        ),
+      ],
+      [
+        t('核心稳定，边界清楚', 'Separate concerns', '分かりやすいプロジェクト構成'),
+        t(
+          '剧情、界面、逻辑和资源分开管理　美术调整对话框时，编剧也能继续润色下一场戏',
+          'Keep story, UI, logic and assets separate — A designer can refine the dialogue box while a writer edits the next scene',
+          '物語、画面、ロジック、素材を分けて管理　会話枠の調整と次のシーンの執筆を並行できます',
+        ),
+      ],
+    ],
+    own: t('你的作品，完全属于你', 'Your work belongs to you', 'あなたの作品は、あなたのもの'),
+    ownText: t(
+      'Studio 以 MPL-2.0 协议开放源代码，本体免费使用\n无需买断引擎，无需支付平台分成，个人和商业工作室都能使用\n工程保存在本地，离线也能继续创作',
+      'Studio is free and open source under MPL-2.0\nNo engine purchase or royalties, for individuals and studios alike\nProjects stay on your device so you can keep working offline',
+      'Studio は MPL-2.0 のオープンソース　無料で利用できます\n個人でも企業でもエンジンの購入やロイヤリティは不要\nプロジェクトはローカルに保存され、オフラインでも制作できます',
+    ),
+    license: t('了解授权相关内容', 'Explore licensing', 'ライセンスについて'),
+    last: t('最后一步，开始制作', 'Ready to create?', 'さあ、制作を始めよう'),
+    lastText: t(
+      '下载免费开源的 NarraLeaf Studio 2.0\n开始制作属于你的故事！',
+      'Download the free, open-source NarraLeaf Studio 2.0 and start your story',
+      '無料の NarraLeaf Studio 2.0 をダウンロードして、あなただけの物語を作りましょう',
+    ),
+    react: [
+      t(
+        '要在 React 网页里嵌入交互剧情？',
+        'Adding a story to a React app?',
+        'React に物語を埋め込むには？',
+      ),
+      t(
+        '零 Canvas 依赖 · 100% TypeScript · 了解 NarraLeaf-React',
+        'No Canvas dependency · 100% TypeScript · NarraLeaf-React',
+        'Canvas 不要 · 100% TypeScript · NarraLeaf-React',
+      ),
+    ],
+    project: [
+      t(
+        '了解 Studio、Team、Player 与 React 全链路',
+        'Explore Studio, Team, Player and React',
+        'Studio、Team、Player、React を知る',
+      ),
+      t(
+        '一套现代工具链，贯通创作、协作与多端交付 · 查看 NarraLeaf Project',
+        'From creation to collaboration and distribution · NarraLeaf Project',
+        '制作から共同作業、配信まで · NarraLeaf Project',
+      ),
+    ],
+    credit: t(
+      '官网部分展示立绘由 ©noranekogames 提供',
+      'Selected character art ©noranekogames',
+      '一部の立ち絵提供 ©noranekogames',
+    ),
+    controls: {
+      language: t('切换语言', 'Change language', '言語を切り替える'),
+      close: t('关闭', 'Close', '閉じる'),
+      pause: t('暂停', 'Pause', '一時停止'),
+      play: t('播放', 'Play', '再生'),
+      expand: t('放大查看', 'Expand', '拡大表示'),
+      fit: t('适应窗口', 'Fit to window', '全体表示'),
+      replay: t('重新播放', 'Replay', '最初から再生'),
+      pan: t('左右滑动查看蓝图', 'Swipe to explore the blueprint', '左右にスワイプして表示'),
+    },
+    sections: {
+      tryIt: t('体验互动示例', 'Try the demos', 'デモを試す'),
+      skip: t('跳过导览', 'Skip tour', '紹介をスキップ'),
+    },
+    menu: t('菜单', 'Menu', 'メニュー'),
+  };
+}
+export type Copy = ReturnType<typeof homepage>;

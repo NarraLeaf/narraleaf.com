@@ -173,6 +173,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 1,
     }),
+    ...localizedEntries('/react', [...i18n.languages], {
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    }),
     ...localizedEntries(downloadRoute, [...i18n.languages], {
       // The panel reads the current release, so this page changes whenever
       // Studio publishes one.

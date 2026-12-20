@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { isLocale, type Locale } from '@/lib/i18n';
+import { isLocale } from '@/lib/i18n';
 import { NarraLeafReactPlayerFrame } from './player-frame';
 
 type NarraLeafReactFramePageProps = {
+  searchParams: Promise<{ demo?: string }>;
   params: Promise<{
     lang: string;
   }>;
@@ -23,5 +24,6 @@ export default async function NarraLeafReactFramePage(props: NarraLeafReactFrame
     notFound();
   }
 
-  return <NarraLeafReactPlayerFrame locale={lang as Locale} />;
+  const { demo } = await props.searchParams;
+  return <NarraLeafReactPlayerFrame locale={lang} introduction={demo === 'introduction'} />;
 }

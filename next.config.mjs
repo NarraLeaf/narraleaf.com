@@ -1,3 +1,4 @@
+import { networkInterfaces } from 'node:os';
 import { createMDX } from 'fumadocs-mdx/next';
 
 const withMDX = createMDX();
@@ -39,6 +40,14 @@ const IMAGE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  // With -H 0.0.0.0, browsers still use the machine's actual IP for dev requests.
+  allowedDevOrigins: [
+    '127.0.0.1',
+    ...Object.values(networkInterfaces())
+      .flat()
+      .filter((entry) => entry?.family === 'IPv4' && !entry.internal)
+      .map((entry) => entry.address),
+  ],
   images: {
     // The floor for what the optimizer puts on `/_next/image` responses. Without
     // it the optimizer inherits the upstream `max-age=0` and re-validates every
@@ -52,6 +61,18 @@ const config = {
     // shedding roughly a third of their bytes; 75 stays for everything that has
     // not been looked at individually.
     qualities: [60, 75],
+  },
+  async rewrites() {
+    if (process.env.NODE_ENV !== 'development') return [];
+    // Local previews can start while the translated clips are still being exported.
+    return {
+      fallback: [
+        {
+          source: '/home/:lang(zh|en|ja)/:name.:ext(mp4|webp)',
+          destination: '/home/:name.:ext',
+        },
+      ],
+    };
   },
   async headers() {
     return [
