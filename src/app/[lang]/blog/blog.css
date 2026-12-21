@@ -1,0 +1,329 @@
+/*
+ * Blog pages keep their original reading layout and cards, while taking the
+ * homepage shell, palette, typography and interaction rules.
+ */
+
+/* Keep the shared homepage footer at the bottom when a blog page is short. */
+.leaf-home:has(> .blog-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Homepage palette mapped onto the Fumadocs tokens the blog and MDX use. */
+.leaf-home .blog-page {
+  --color-fd-background: #080a0c;
+  --color-fd-foreground: #f8fbfc;
+  --color-fd-muted: #151d28;
+  --color-fd-muted-foreground: var(--muted);
+  --color-fd-popover: #101821;
+  --color-fd-popover-foreground: #f8fbfc;
+  --color-fd-card: var(--card);
+  --color-fd-card-foreground: #f8fbfc;
+  --color-fd-border: #344050;
+  --color-fd-secondary: #151d28;
+  --color-fd-secondary-foreground: #f8fbfc;
+  --color-fd-accent: #1b3442;
+  --color-fd-accent-foreground: #9eeaff;
+  --color-fd-primary: var(--cyan);
+  --color-fd-primary-foreground: #07171d;
+  --color-fd-ring: var(--accent);
+  --color-fd-overlay: #030609e8;
+  flex: 1;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: 4rem 1.5rem;
+  text-align: left;
+}
+@media (min-width: 640px) {
+  .leaf-home .blog-page {
+    padding-block: 5rem;
+  }
+}
+
+/* The homepage resets heading and paragraph styles for its sections. Restore
+   the blog's own hierarchy here, keeping the homepage font stack and colors. */
+.leaf-home .blog-page h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: normal;
+  text-wrap: balance;
+}
+.leaf-home .blog-page h1:lang(zh) {
+  font-family: LeafShuHeiTi, LeafOPPO, sans-serif;
+  font-weight: 700;
+  font-synthesis: none;
+}
+@media (min-width: 640px) {
+  .leaf-home .blog-page h1 {
+    font-size: 3rem;
+    line-height: 3rem;
+  }
+}
+.leaf-home .blog-page h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  white-space: normal;
+  text-wrap: balance;
+}
+.leaf-home .blog-page h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 2rem;
+  font-weight: 600;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* Index page. */
+.leaf-home .blog-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.leaf-home .blog-head > p {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 2rem;
+  color: var(--muted);
+  white-space: normal;
+  text-wrap: pretty;
+}
+.leaf-home .blog-empty {
+  margin: 3rem 0 0;
+  color: var(--muted);
+  white-space: normal;
+  text-wrap: pretty;
+}
+.leaf-home .blog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.leaf-home .blog-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid #344050;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 10px 30px #00000029;
+  transition:
+    transform 0.35s var(--rise-ease),
+    border-color 0.25s,
+    box-shadow 0.35s;
+}
+@media (min-width: 640px) {
+  .leaf-home .blog-card {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.leaf-home .blog-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 34%, #344050);
+  box-shadow:
+    0 16px 36px #00000059,
+    0 0 36px #65d9ff14;
+}
+.leaf-home .blog-card-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.leaf-home .blog-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.leaf-home .blog-card p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.75rem;
+  color: var(--muted);
+  white-space: normal;
+  text-wrap: pretty;
+}
+.leaf-home .blog-card-cover {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  border: 1px solid #344050;
+  border-radius: 0.5rem;
+}
+@media (min-width: 640px) {
+  .leaf-home .blog-card-cover {
+    width: 14rem;
+  }
+}
+
+/* Post page. */
+.leaf-home .blog-page > .text-link {
+  display: inline-flex;
+  width: fit-content;
+  justify-content: flex-start;
+}
+.leaf-home .blog-article {
+  margin-top: 2rem;
+}
+.leaf-home .blog-head-post {
+  gap: 1.25rem;
+}
+.leaf-home .blog-head-post > p:last-child {
+  font-size: 1.125rem;
+  line-height: 2rem;
+}
+@media (min-width: 640px) {
+  .leaf-home .blog-head-post > p:last-child {
+    font-size: 1.25rem;
+  }
+}
+.leaf-home .blog-page .blog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--muted);
+  white-space: normal;
+  text-wrap: wrap;
+}
+.leaf-home .blog-page .blog-draft {
+  padding: 1px 0.375rem;
+  border: 1px dashed currentColor;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+.leaf-home .blog-cover {
+  position: relative;
+  margin-top: 2.5rem;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  border: 1px solid #344050;
+  border-radius: 1rem;
+}
+.leaf-home .blog-toc {
+  margin-top: 2.5rem;
+  border-color: #344050;
+  border-radius: 0.875rem;
+  background: var(--card);
+}
+.leaf-home .blog-toc button:hover {
+  color: var(--accent);
+}
+.leaf-home .blog-toc a {
+  border-color: #344050;
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+.leaf-home .blog-toc a:hover {
+  border-color: var(--cyan);
+  color: var(--accent);
+}
+
+/* Prose keeps the original reading scale and rhythm, in homepage colors. */
+.leaf-home .blog-prose {
+  margin-top: 2.5rem;
+  min-width: 0;
+  --tw-prose-links: var(--accent);
+}
+.leaf-home .blog-prose > :first-child {
+  margin-top: 0;
+}
+.leaf-home .blog-prose > :last-child {
+  margin-bottom: 0;
+}
+.leaf-home .blog-prose p {
+  margin: 1.25rem 0;
+  font-size: 1rem;
+  line-height: 1.75rem;
+  color: var(--tw-prose-body);
+  white-space: normal;
+  text-wrap: pretty;
+}
+.leaf-home .blog-prose h2 {
+  margin: 3rem 0 1.5rem;
+  color: #f8fbfc;
+}
+.leaf-home .blog-prose h3 {
+  margin: 2rem 0 0.75rem;
+  color: #f8fbfc;
+}
+.leaf-home .blog-prose h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: #f8fbfc;
+}
+.leaf-home .blog-prose :is(h2, h3, h4) + * {
+  margin-top: 0;
+}
+.leaf-home .blog-prose a:not([data-card]) {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3.5px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  transition:
+    color 0.25s,
+    text-decoration-color 0.25s;
+}
+.leaf-home .blog-prose a:not([data-card]):hover {
+  color: #f8fbfc;
+  text-decoration-color: var(--accent);
+}
+.leaf-home .blog-prose ul,
+.leaf-home .blog-prose ol {
+  margin: 1.25rem 0;
+  padding-inline-start: 1.625rem;
+}
+.leaf-home .blog-prose ul {
+  padding-inline-start: 1rem;
+  list-style: disc;
+}
+.leaf-home .blog-prose ol {
+  list-style: decimal;
+}
+.leaf-home .blog-prose li {
+  margin: 0.5rem 0;
+}
+.leaf-home .blog-prose li::marker {
+  color: var(--muted);
+}
+.leaf-home .blog-prose blockquote {
+  margin: 2rem 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 0.25rem solid var(--cyan);
+  color: #f8fbfc;
+  font-style: italic;
+}
+.leaf-home .blog-prose figure.shiki {
+  border-color: #31414e;
+  border-radius: 1rem;
+  background: #10171f;
+}

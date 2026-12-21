@@ -23,7 +23,13 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { localizedPath, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale } from '@/lib/i18n';
+import {
+  isLocale,
+  localizedPath,
+  LOCALE_COOKIE,
+  LOCALE_COOKIE_MAX_AGE,
+  type Locale,
+} from '@/lib/i18n';
 import type { Copy } from './copy';
 
 const preference = '(prefers-reduced-motion: reduce)';
@@ -225,6 +231,12 @@ const languages = [
   ['ja', '日本語'],
 ] as const;
 
+function stripLocale(pathname: string): string {
+  const segments = pathname.split('/').filter(Boolean);
+  if (isLocale(segments[0])) segments.shift();
+  return `/${segments.join('/')}`;
+}
+
 function navigateToLocale(value: Locale, path: string) {
   document.cookie = `${LOCALE_COOKIE}=${value};path=/;max-age=${LOCALE_COOKIE_MAX_AGE};samesite=lax`;
   const section = Array.from(
@@ -236,7 +248,7 @@ function navigateToLocale(value: Locale, path: string) {
   window.location.assign(localizedPath(path, value) + hash);
 }
 
-export function HeaderTools({ lang, path }: { lang: Locale; path: string }) {
+export function HeaderTools({ lang, path }: { lang: Locale; path?: string }) {
   const { controls, interactive } = useContext(Playback)!;
   const ref = useHeaderMenu();
 
@@ -245,7 +257,7 @@ export function HeaderTools({ lang, path }: { lang: Locale; path: string }) {
     menu.open = false;
     menu.querySelector('summary')?.focus({ preventScroll: true });
     if (value === lang) return;
-    navigateToLocale(value, path);
+    navigateToLocale(value, path ?? stripLocale(window.location.pathname));
   }
 
   return (

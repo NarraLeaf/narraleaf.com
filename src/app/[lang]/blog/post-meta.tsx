@@ -6,7 +6,7 @@ export function PostMeta(props: { post: BlogPost; locale: Locale }) {
   const { date, authors, draft } = post.data;
 
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fd-muted-foreground">
+    <p className="blog-meta">
       <time dateTime={date.toISOString().slice(0, 10)}>{formatPostDate(date, locale)}</time>
       {authors.length > 0 ? (
         <>
@@ -14,11 +14,7 @@ export function PostMeta(props: { post: BlogPost; locale: Locale }) {
           <span>{formatAuthors(authors, locale)}</span>
         </>
       ) : null}
-      {draft ? (
-        <span className="rounded-md border border-dashed border-current px-1.5 py-px text-xs font-medium">
-          {blogCopy[locale].draft}
-        </span>
-      ) : null}
+      {draft ? <span className="blog-draft">{blogCopy[locale].draft}</span> : null}
     </p>
   );
 }

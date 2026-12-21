@@ -165,7 +165,7 @@
       color 0.18s,
       border-color 0.18s;
   }
-  & header {
+  & > header {
     position: sticky;
     top: 0;
     z-index: 20;
@@ -213,6 +213,9 @@
       display: flex;
       align-items: center;
       min-height: 44px;
+    }
+    & nav a[aria-current='page'] {
+      color: var(--accent);
     }
     & .pill {
       margin-left: 12px;
@@ -1235,7 +1238,7 @@
   & .more a > svg {
     color: var(--accent);
   }
-  & footer {
+  & > footer {
     margin-top: var(--space);
     border-top: 1px solid #22303b;
     background: #0c1015;

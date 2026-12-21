@@ -14,10 +14,14 @@ export function LandingLayout({
   children,
   lang,
   reactPage = false,
+  active,
+  path,
 }: {
   children: React.ReactNode;
   lang: Locale;
   reactPage?: boolean;
+  active?: 'react' | 'blog';
+  path?: string;
 }) {
   const t = homepage(lang);
   const [creditPrefix, creditArtist] = t.credit.split('©');
@@ -27,17 +31,18 @@ export function LandingLayout({
   const react = url('/react');
   const project = url('/project');
   const nav = topLevelNavItems(lang);
+  const current = active ?? (reactPage ? 'react' : undefined);
   const links = (
     <>
       <Link href={studio}>Studio</Link>
-      <Link href={react} aria-current={reactPage ? 'page' : undefined}>
+      <Link href={react} aria-current={current === 'react' ? 'page' : undefined}>
         React
       </Link>
       <Link href={project}>Project</Link>
       {(['docs', 'tutorials', 'blog'] as const).map((key) => {
         const item = nav.find((item) => item.key === key)!;
         return (
-          <Link key={key} href={item.href}>
+          <Link key={key} href={item.href} aria-current={current === key ? 'page' : undefined}>
             {item.label}
           </Link>
         );
@@ -65,7 +70,7 @@ export function LandingLayout({
               >
                 <GithubLogo />
               </a>
-              <HeaderTools lang={lang} path={reactPage ? '/react' : '/'} />
+              <HeaderTools lang={lang} path={path ?? (reactPage ? '/react' : undefined)} />
               <Link className="pill" href={download}>
                 {t.navDownload}
                 <ArrowRight />
