@@ -54,7 +54,6 @@ function useChapters(reduced: boolean | undefined) {
     let direction = 0;
     let distance = 0;
     let previous = 0;
-    let previousDelta = 0;
     let snappedAt = -Infinity;
 
     // The sticky stage can grow past the viewport on short screens during the demo.
@@ -91,24 +90,34 @@ function useChapters(reduced: boolean | undefined) {
       const now = performance.now();
       const gap = now - previous;
       previous = now;
-      if (direction && sign !== direction) cancel();
       const current = measure();
+      if (direction && sign !== direction) {
+        cancel();
+        // The browser may have consumed the tail of a reversed swipe. Put the
+        // section back on its snap point before deciding where this swipe goes.
+        if (Number.isFinite(snappedAt)) window.scrollTo(0, snapEnd);
+      }
       const { unit } = current;
       const delta = event.deltaY * (event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? unit : 1);
       const magnitude = Math.abs(delta);
-      // A pause or renewed push can interrupt a snap. Ignore the decaying tail
-      // even at the ends, where native scrolling would otherwise skip the demo.
       const elapsed = now - snappedAt;
-      const fading = magnitude < previousDelta || (magnitude === previousDelta && magnitude < 12);
-      const renewed =
-        gap >= 250 ||
-        (!fading && gap >= 75) ||
-        (magnitude >= 12 && magnitude > previousDelta * 1.6);
-      previousDelta = magnitude;
-      if (elapsed < 160 || (Number.isFinite(elapsed) && !renewed && (fading || elapsed < 500))) {
+      if (current.position >= last - 0.002 && sign > 0 && gap < 500) {
         event.preventDefault();
         return;
       }
+
+      // One physical swipe can emit events for well over a second. Its tail
+      // must not become a second page turn just because the snap has finished.
+      if (
+        elapsed < 160 ||
+        (Number.isFinite(elapsed) && (gap < 220 || elapsed < 520))
+      ) {
+        event.preventDefault();
+        return;
+      }
+
+      // A deliberate second push can interrupt the current snap. Rewind to its
+      // destination first so the next page is measured from the snap target.
       snappedAt = -Infinity;
       let position = current.position;
       if (animation) {
