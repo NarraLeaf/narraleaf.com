@@ -10,6 +10,7 @@ import { LandingLayout, reactRepository } from '../_home/landing-layout';
 import en from './en.json';
 import ja from './ja.json';
 import zh from './zh.json';
+import { ReactDemoPlayer } from './player';
 import '../_home/home.css';
 import './react.css';
 
@@ -80,12 +81,10 @@ export default async function ReactPage(props: Props) {
               <ArrowRight />
             </Link>
           </div>
-          <div className="react-player">
-            <iframe
-              title={lang === 'ja' ? 'NarraLeaf-React デモ' : 'NarraLeaf-React Demo'}
-              src={`/${lang}/nlr-demo-frame?demo=introduction`}
-            />
-          </div>
+          <ReactDemoPlayer
+            title={lang === 'ja' ? 'NarraLeaf-React デモ' : 'NarraLeaf-React Demo'}
+            src={`/${lang}/nlr-demo-frame?demo=introduction`}
+          />
         </section>
         <section className="wrap" id="features">
           <h2>{t.featuresTitle}</h2>

@@ -1421,7 +1421,6 @@ html:has(.leaf-home .preview[open]) {
     & .feature p {
       margin-top: 10px;
       font-size: 15px;
-      white-space: normal;
     }
     & .scenario {
       grid-template-columns: 1fr;
@@ -1462,6 +1461,7 @@ html:has(.leaf-home .preview[open]) {
 }
 @media (max-width: 760px) {
   .leaf-home {
+    --space: 60px;
     & .wrap {
       width: 90%;
     }
@@ -1487,7 +1487,6 @@ html:has(.leaf-home .preview[open]) {
       line-height: 1.32;
     }
     & p {
-      white-space: normal;
       line-break: strict;
     }
     & h2 + p {
@@ -1726,15 +1725,14 @@ html:has(.leaf-home .preview[open]) {
 @media (max-width: 840px) and (orientation: portrait), (max-width: 600px) {
   .leaf-home {
     & .stage {
+      min-height: 0;
+      align-items: start;
       padding-top: calc(60px + 2svh);
     }
     & .feature-stage,
     & .blueprint {
       margin-top: 24px;
       margin-bottom: 0;
-    }
-    & .chapter > p {
-      white-space: normal;
     }
     & .feature-stage {
       --pane-width: min(86vw, 49svh);
