@@ -206,8 +206,9 @@
       white-space: nowrap;
     }
     & .github svg {
-      width: 21px;
-      height: 21px;
+      /* GitHub fills its box; Lucide's globe is inset 1px, so 19px pairs with 21px. */
+      width: 19px;
+      height: 19px;
     }
     & nav a {
       display: flex;
@@ -250,8 +251,8 @@
       }
     }
     & .language-menu summary svg {
-      width: 19px;
-      height: 19px;
+      width: 21px;
+      height: 21px;
     }
     & .language-menu[open] summary {
       color: var(--accent);
@@ -543,7 +544,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
     min-height: 100svh;
-    padding: calc(68px + 2svh) 0 4svh;
+    padding: calc(68px + 2svh) 0;
     overflow: clip;
   }
   & .tour-links {
@@ -1477,12 +1478,6 @@ html:has(.leaf-home .preview[open]) {
       gap: 6px;
     }
     & .bar .pill {
-      margin-left: 4px;
-      flex-shrink: 0;
-      font-size: 13px;
-      padding: 8px 14px;
-    }
-    & .bar .pill svg {
       display: none;
     }
     & h2 {
@@ -1660,9 +1655,6 @@ html:has(.leaf-home .preview[open]) {
     & .bar {
       gap: 0;
     }
-    & .bar .pill {
-      padding-inline: 10px;
-    }
     & .bar > a:first-child {
       font-size: 14px;
     }
@@ -1728,9 +1720,9 @@ html:has(.leaf-home .preview[open]) {
 @media (max-width: 840px) and (orientation: portrait), (max-width: 600px) {
   .leaf-home {
     & .stage {
-      min-height: 0;
+      min-height: calc(100svh - var(--space));
       align-items: start;
-      padding-top: calc(60px + 2svh);
+      padding: calc(60px + 2svh) 0 4svh;
     }
     & .feature-stage,
     & .blueprint {
@@ -1921,6 +1913,9 @@ html:has(.leaf-home .preview[open]) {
 
 @media (max-height: 560px) and (min-width: 601px) {
   .leaf-home {
+    & .stage {
+      padding-block: 64px;
+    }
     & .blueprint {
       margin-bottom: 0;
       min-height: calc(var(--graph-height) + 46px);

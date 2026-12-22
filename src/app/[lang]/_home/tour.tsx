@@ -52,27 +52,199 @@ function useChapters(reduced: boolean | undefined) {
     let animation: ReturnType<typeof animate> | undefined;
     let snapEnd = 0;
     let direction = 0;
+    let reverseDistance = 0;
     let distance = 0;
-    let previous = 0;
+    let distanceAt = -Infinity;
+    let previous = -Infinity;
+    let previousDelta = 0;
     let snappedAt = -Infinity;
+    let settleTimer: number | undefined;
+    let previousPosition = Number.NaN;
+    let boundaryLock: number | undefined;
+    let exiting = false;
+    let exitSettled = false;
+    let nativeTouch = false;
+    let touchGestureActive = false;
+    let nativeTouchTimer: number | undefined;
+    let touch:
+      | {
+          x: number;
+          y: number;
+          lastY: number;
+          startedAt: number;
+          startScroll: number;
+          step: number;
+          axis: 'x' | 'y' | null;
+          active: boolean;
+          exit: boolean;
+        }
+      | undefined;
 
     // The sticky stage can grow past the viewport on short screens during the demo.
     const measure = () => {
       const { top, height } = root.getBoundingClientRect();
       const unit = (height - stage.getBoundingClientRect().height) / last;
-      return { position: -top / unit, unit };
+      return {
+        position: unit > 0 ? -top / unit : 0,
+        unit: unit > 0 ? unit : 1,
+        start: window.scrollY + top,
+      };
+    };
+    const exitScrollPosition = (current: ReturnType<typeof measure>) => {
+      const next = document.getElementById('agent');
+      if (!next) return current.start + last * current.unit + stage.getBoundingClientRect().height;
+      const margin = Number.parseFloat(getComputedStyle(next).scrollMarginTop) || 0;
+      return window.scrollY + next.getBoundingClientRect().top - margin;
+    };
+    const exitDestination = (current: ReturnType<typeof measure>) => {
+      const target = exitScrollPosition(current);
+      return current.position + (target - window.scrollY) / current.unit;
+    };
+    const clearSettle = () => {
+      if (settleTimer === undefined) return;
+      window.clearTimeout(settleTimer);
+      settleTimer = undefined;
+    };
+    const clearNativeTouchTimer = () => {
+      if (nativeTouchTimer === undefined) return;
+      window.clearTimeout(nativeTouchTimer);
+      nativeTouchTimer = undefined;
+    };
+    const releaseNativeTouch = () => {
+      clearNativeTouchTimer();
+      nativeTouchTimer = window.setTimeout(() => {
+        nativeTouchTimer = undefined;
+        nativeTouch = false;
+        boundaryLock = undefined;
+      }, 160);
+    };
+    const resetWheel = () => {
+      previous = -Infinity;
+      previousDelta = 0;
+      direction = 0;
+      reverseDistance = 0;
+      distance = 0;
+      distanceAt = -Infinity;
+      snappedAt = -Infinity;
+    };
+    const stopAnimation = (finish = false) => {
+      const target = snapEnd;
+      const active = animation !== undefined;
+      animation?.stop();
+      animation = undefined;
+      exiting = false;
+      if (finish && active) window.scrollTo(0, target);
+    };
+    const snapTo = (
+      destination: number,
+      position: number,
+      unit: number,
+      at: number,
+      snapDirection: number,
+    ) => {
+      const start = window.scrollY;
+      const end = start + (destination - position) * unit;
+      const leave = destination > last + 0.002;
+      clearSettle();
+      snapEnd = end;
+      snappedAt = at;
+      if (snapDirection) direction = snapDirection;
+      animation?.stop();
+      animation = undefined;
+      exiting = leave;
+      exitSettled = false;
+      if (reduced || Math.abs(end - start) < 0.5) {
+        window.scrollTo(0, end);
+        exiting = false;
+        if (leave) exitSettled = true;
+        return;
+      }
+      animation = animate(start, end, {
+        type: 'tween',
+        duration: 0.38 * Math.sqrt(Math.abs(destination - position)),
+        ease: [0.2, 0.65, 0.3, 1],
+        onUpdate: (y) => window.scrollTo(0, y),
+        onComplete: () => {
+          animation = undefined;
+          exiting = false;
+          if (leave) exitSettled = true;
+        },
+      });
+    };
+    const scheduleSettle = () => {
+      clearSettle();
+      settleTimer = window.setTimeout(() => {
+        settleTimer = undefined;
+        if (animation || touch?.active) return;
+        const current = measure();
+        if (
+          !Number.isFinite(current.position) ||
+          current.position <= 0.002 ||
+          current.position >= last - 0.002
+        )
+          return;
+        const destination = Math.max(0, Math.min(last, Math.round(current.position)));
+        if (Math.abs(current.position - destination) < 0.01) return;
+        resetWheel();
+        snapTo(
+          destination,
+          current.position,
+          current.unit,
+          performance.now(),
+          Math.sign(destination - current.position),
+        );
+      }, 140);
     };
     const update = () => {
-      const { position } = measure();
+      const current = measure();
+      let { position } = current;
+      if (nativeTouch) {
+        if (boundaryLock === undefined && Number.isFinite(previousPosition)) {
+          if (previousPosition <= 0.002 && position > 0.002) boundaryLock = 0;
+          else if (previousPosition >= last - 0.002 && position < last - 0.002)
+            boundaryLock = last;
+        }
+        if (boundaryLock === 0) {
+          if (position < -0.002) boundaryLock = undefined;
+          else if (position > 0.002) {
+            window.scrollTo(0, current.start);
+            position = 0;
+          }
+        } else if (boundaryLock === last) {
+          if (position > last + 0.002) boundaryLock = undefined;
+          else if (position < last - 0.002) {
+            window.scrollTo(0, current.start + last * current.unit);
+            position = last;
+          }
+        }
+        if (!touchGestureActive) releaseNativeTouch();
+      } else if (boundaryLock !== undefined) {
+        boundaryLock = undefined;
+      }
+      if (position < last - 0.002) exitSettled = false;
+      previousPosition = position;
       const progress = Math.min(last, Math.max(0, position));
       setStep(Math.round(progress));
       stage.style.setProperty('--progress', String((progress + 1) / (last + 1)));
-    };
-    const cancel = () => {
-      animation?.stop();
-      animation = undefined;
-      snappedAt = -Infinity;
-      distance = direction = 0;
+      if (
+        !animation &&
+        !touch?.active &&
+        Number.isFinite(position) &&
+        position > 0.002 &&
+        position < last - 0.002 &&
+        Math.abs(position - Math.round(position)) > 0.01
+      ) {
+        scheduleSettle();
+      } else if (
+        settleTimer !== undefined &&
+        (animation ||
+          touch?.active ||
+          position <= 0.002 ||
+          position >= last - 0.002 ||
+          Math.abs(position - Math.round(position)) < 0.01)
+      ) {
+        clearSettle();
+      }
     };
     const wheel = (event: WheelEvent) => {
       if (
@@ -87,108 +259,394 @@ function useChapters(reduced: boolean | undefined) {
         return;
 
       const sign = Math.sign(event.deltaY);
+      if (!sign) return;
       const now = performance.now();
       const gap = now - previous;
-      previous = now;
       const current = measure();
-      if (direction && sign !== direction) {
-        cancel();
-        // The browser may have consumed the tail of a reversed swipe. Put the
-        // section back on its snap point before deciding where this swipe goes.
-        if (Number.isFinite(snappedAt)) window.scrollTo(0, snapEnd);
-      }
-      const { unit } = current;
-      const delta = event.deltaY * (event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? unit : 1);
+      const delta = event.deltaY * (event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? current.unit : 1);
       const magnitude = Math.abs(delta);
+      if (!magnitude) return;
+      const fading = previousDelta > 0 && magnitude < previousDelta - 0.5;
       const elapsed = now - snappedAt;
-      if (current.position >= last - 0.002 && sign > 0 && gap < 500) {
+      const renewed =
+        !Number.isFinite(previous) ||
+        gap >= 220 ||
+        (!fading && gap >= 70) ||
+        (Number.isFinite(elapsed) &&
+          elapsed >= 160 &&
+          magnitude >= 22 &&
+          magnitude > previousDelta * 1.6);
+      previous = now;
+      previousDelta = magnitude;
+
+      if (exiting) {
         event.preventDefault();
         return;
       }
+      if (exitSettled) {
+        if (sign > 0 && !renewed) {
+          event.preventDefault();
+          return;
+        }
+        exitSettled = false;
+        stopAnimation(false);
+        resetWheel();
+        return;
+      }
 
-      // One physical swipe can emit events for well over a second. Its tail
-      // must not become a second page turn just because the snap has finished.
+      const roughNext = current.position + delta / current.unit;
+      const entering = current.position < -0.002 && roughNext >= 0;
+      const returning = current.position > last + 0.002 && roughNext <= last;
+
+      // Once the track has ended, hand scrolling back to the browser. Keep
+      // only the returning edge so an upward swipe can re-enter the last step.
       if (
-        elapsed < 160 ||
-        (Number.isFinite(elapsed) && (gap < 220 || elapsed < 520))
+        !entering &&
+        !returning &&
+        (current.position < -0.002 || current.position > last + 0.002)
+      ) {
+        stopAnimation(false);
+        resetWheel();
+        return;
+      }
+
+      const atStart = Math.abs(current.position) <= 0.002 && sign < 0;
+      const atEnd = Math.abs(current.position - last) <= 0.002 && sign > 0;
+      if (!entering && !returning && (atStart || atEnd)) {
+        // Absorb a momentum tail at the boundary, but release a deliberate
+        // new push without requiring a long fixed pause.
+        if (Number.isFinite(snappedAt) && !renewed) {
+          event.preventDefault();
+          return;
+        }
+        stopAnimation(true);
+        if (atEnd && sign > 0) {
+          const leaving = measure();
+          const target = exitScrollPosition(leaving);
+          if (target > window.scrollY + 0.5) {
+            event.preventDefault();
+            snapTo(exitDestination(leaving), leaving.position, leaving.unit, now, 1);
+            return;
+          }
+        }
+        resetWheel();
+        return;
+      }
+
+      let position = current.position;
+      let { unit } = current;
+      if (direction && sign !== direction) {
+        if (animation) {
+          // Ignore small reverse jitter during a snap. If the user really
+          // reverses, settle onto the current snap target and move back from
+          // that integer step instead of cancelling halfway.
+          reverseDistance = gap > 160 ? magnitude : reverseDistance + magnitude;
+          if (reverseDistance < 22) {
+            event.preventDefault();
+            return;
+          }
+          stopAnimation(true);
+          const settled = measure();
+          position = settled.position;
+          unit = settled.unit;
+          snappedAt = -Infinity;
+          distance = 22;
+          distanceAt = now;
+          direction = sign;
+          reverseDistance = 0;
+        } else {
+          direction = sign;
+          distance = 0;
+          distanceAt = now;
+          snappedAt = -Infinity;
+          reverseDistance = 0;
+        }
+      } else {
+        reverseDistance = 0;
+      }
+
+      if (
+        Number.isFinite(snappedAt) &&
+        !renewed &&
+        (fading || gap < 160 || elapsed < 520)
       ) {
         event.preventDefault();
         return;
       }
 
-      // A deliberate second push can interrupt the current snap. Rewind to its
-      // destination first so the next page is measured from the snap target.
-      snappedAt = -Infinity;
-      let position = current.position;
+      // A deliberate renewed push finishes the current snap target first so
+      // the next card is always calculated from a whole step.
       if (animation) {
-        cancel();
-        window.scrollTo(0, snapEnd);
-        position = measure().position;
+        stopAnimation(true);
+        const settled = measure();
+        position = settled.position;
+        unit = settled.unit;
+        snappedAt = -Infinity;
+        distance = 0;
+        distanceAt = now;
       }
+
       const next = position + delta / unit;
-      const entering = position < -0.002 && next >= 0;
-      const returning = position > last + 0.002 && next <= last;
+      const enteringNow = position < -0.002 && next >= 0;
+      const returningNow = position > last + 0.002 && next <= last;
       // Leave the rest of the page and both outward directions to the browser.
       if (
-        !entering &&
-        !returning &&
+        !enteringNow &&
+        !returningNow &&
         (position < -0.002 ||
           position > last + 0.002 ||
           (position <= 0.002 && sign < 0) ||
           (position >= last - 0.002 && sign > 0))
       ) {
-        cancel();
+        stopAnimation(false);
+        resetWheel();
         return;
       }
+
       event.preventDefault();
-      if (gap > 160) distance = 0;
       direction = sign;
+      if (now - distanceAt > 600) distance = 0;
+      distanceAt = now;
       distance += magnitude;
       if (
-        !entering &&
-        !returning &&
+        !enteringNow &&
+        !returningNow &&
         Math.abs(position - Math.round(position)) < 0.01 &&
         distance < 22
       )
         return;
 
       distance = 0;
-      snappedAt = now;
-      const target = sign > 0 ? Math.floor(position + 0.002) + 1 : Math.ceil(position - 0.002) - 1;
-      const destination = entering ? 0 : returning ? last : Math.max(0, Math.min(last, target));
-      const start = window.scrollY;
-      const end = start + (destination - position) * unit;
-      if (reduced) {
-        window.scrollTo(0, end);
+      const target =
+        sign > 0 ? Math.floor(position + 0.002) + 1 : Math.ceil(position - 0.002) - 1;
+      const destination = enteringNow
+        ? 0
+        : returningNow
+          ? last
+          : Math.max(0, Math.min(last, target));
+      snapTo(destination, position, unit, now, sign);
+    };
+    const keydown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      let sign = 0;
+      if (event.key === 'ArrowDown' || event.key === 'PageDown') sign = 1;
+      else if (event.key === 'ArrowUp' || event.key === 'PageUp') sign = -1;
+      else if (event.key === ' ') sign = event.shiftKey ? -1 : 1;
+      if (!sign) return;
+      if (exiting) {
+        event.preventDefault();
         return;
       }
-      snapEnd = end;
-      animation = animate(start, end, {
-        type: 'tween',
-        duration: 0.38 * Math.min(1, Math.sqrt(Math.abs(destination - position))),
-        ease: [0.2, 0.65, 0.3, 1],
-        onUpdate: (y) => window.scrollTo(0, y),
-        onComplete: () => {
-          animation = undefined;
-        },
-      });
+      const target = event.target instanceof Element ? event.target : null;
+      if (
+        target?.closest(
+          'a, button, input, textarea, select, summary, video, [contenteditable="true"]',
+        )
+      )
+        return;
+      const rect = root.getBoundingClientRect();
+      if (rect.top > 1 || rect.bottom <= 0) return;
+      const current = measure();
+      if (current.position < -0.002 || current.position > last + 0.002) return;
+      if (current.position <= 0.002 && sign < 0) {
+        stopAnimation(true);
+        resetWheel();
+        return;
+      }
+      if (current.position >= last - 0.002 && sign > 0) {
+        stopAnimation(true);
+        const leaving = measure();
+        const target = exitScrollPosition(leaving);
+        if (target > window.scrollY + 0.5) {
+          event.preventDefault();
+          clearSettle();
+          resetWheel();
+          snapTo(exitDestination(leaving), leaving.position, leaving.unit, performance.now(), 1);
+          return;
+        }
+        resetWheel();
+        return;
+      }
+      event.preventDefault();
+      clearSettle();
+      stopAnimation(true);
+      const settled = measure();
+      const targetStep = Math.max(
+        0,
+        Math.min(
+          last,
+          sign > 0
+            ? Math.floor(settled.position + 0.002) + 1
+            : Math.ceil(settled.position - 0.002) - 1,
+        ),
+      );
+      if (Math.abs(targetStep - settled.position) < 0.002) return;
+      resetWheel();
+      snapTo(targetStep, settled.position, settled.unit, performance.now(), sign);
+    };
+    const touchStart = (event: TouchEvent) => {
+      if (
+        event.touches.length !== 1 ||
+        document.querySelector('.leaf-home dialog[open], .leaf-home header details[open]')
+      )
+        return;
+      touchGestureActive = true;
+      nativeTouch = true;
+      clearNativeTouchTimer();
+      if (exiting) return;
+      const rect = root.getBoundingClientRect();
+      if (rect.top > 1 || rect.bottom <= 0) return;
+      const initial = measure();
+      if (initial.position < -0.002 || initial.position > last + 0.002) return;
+      // This gesture is owned by the pager; clear any boundary catch left by
+      // the previous native fling so a quick follow-up swipe can advance.
+      nativeTouch = false;
+      boundaryLock = undefined;
+      exitSettled = false;
+      clearNativeTouchTimer();
+      stopAnimation(true);
+      clearSettle();
+      const current = measure();
+      const stepIndex = Math.max(0, Math.min(last, Math.round(current.position)));
+      const startScroll = current.start + stepIndex * current.unit;
+      if (Math.abs(startScroll - window.scrollY) > 0.5) window.scrollTo(0, startScroll);
+      resetWheel();
+      const point = event.touches.item(0);
+      if (!point) return;
+      touch = {
+        x: point.clientX,
+        y: point.clientY,
+        lastY: point.clientY,
+        startedAt: performance.now(),
+        startScroll,
+        step: stepIndex,
+        axis: null,
+        active: false,
+        exit: false,
+      };
+    };
+    const touchMove = (event: TouchEvent) => {
+      if (exiting) {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+      if (!touch || event.touches.length !== 1) return;
+      const point = event.touches.item(0);
+      if (!point) return;
+      const dx = point.clientX - touch.x;
+      const dy = point.clientY - touch.y;
+      if (!touch.axis) {
+        if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+        touch.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (touch.axis === 'x') {
+          nativeTouch = true;
+          boundaryLock = undefined;
+          touch = undefined;
+          return;
+        }
+        const scrollDirection = dy < 0 ? 1 : -1;
+        if (touch.step === 0 && scrollDirection < 0) {
+          nativeTouch = true;
+          boundaryLock = undefined;
+          touch = undefined;
+          return;
+        }
+        touch.exit = touch.step === last && scrollDirection > 0;
+        touch.active = true;
+      }
+      if (!touch.active) return;
+      event.preventDefault();
+      touch.lastY = point.clientY;
+      const current = measure();
+      const minStep = Math.max(0, touch.step - 1);
+      const raw = touch.startScroll - dy;
+      const low = current.start + minStep * current.unit;
+      const high = touch.exit
+        ? exitScrollPosition(current)
+        : current.start + Math.min(last, touch.step + 1) * current.unit;
+      window.scrollTo(0, Math.max(low, Math.min(Math.max(low, high), raw)));
+    };
+    const touchEnd = (event: TouchEvent) => {
+      if (event.touches.length === 0) {
+        touchGestureActive = false;
+        releaseNativeTouch();
+      }
+      if (!touch) return;
+      const state = touch;
+      touch = undefined;
+      if (!state.active) return;
+      const point = event.changedTouches.item(0);
+      const endY = point?.clientY ?? state.lastY;
+      const dy = endY - state.y;
+      const elapsed = Math.max(1, performance.now() - state.startedAt);
+      const moved = Math.abs(dy) >= 28 || Math.abs(dy) / elapsed >= 0.25;
+      const sign = moved ? (dy < 0 ? 1 : -1) : 0;
+      const current = measure();
+      if (state.exit && sign > 0) {
+        const target = exitScrollPosition(current);
+        const destination = current.position + (target - window.scrollY) / current.unit;
+        resetWheel();
+        if (Math.abs(destination - current.position) < 0.005) return;
+        snapTo(destination, current.position, current.unit, performance.now(), 1);
+        return;
+      }
+      const destination = Math.max(0, Math.min(last, state.step + sign));
+      if (Math.abs(current.position - destination) < 0.005) {
+        resetWheel();
+        return;
+      }
+      resetWheel();
+      snapTo(
+        destination,
+        current.position,
+        current.unit,
+        performance.now(),
+        sign || (destination < state.step ? -1 : 1),
+      );
+    };
+    const touchCancel = (event: TouchEvent) => {
+      if (event.touches.length === 0) {
+        touchGestureActive = false;
+        releaseNativeTouch();
+      }
+      if (!touch) return;
+      const state = touch;
+      touch = undefined;
+      if (!state.active) return;
+      const current = measure();
+      resetWheel();
+      if (Math.abs(current.position - state.step) >= 0.005) {
+        snapTo(
+          state.step,
+          current.position,
+          current.unit,
+          performance.now(),
+          state.step < current.position ? -1 : 1,
+        );
+      }
     };
 
     update();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     window.addEventListener('wheel', wheel, { passive: false });
-    window.addEventListener('touchstart', cancel, { passive: true });
-    window.addEventListener('keydown', cancel);
-    window.addEventListener('pointerdown', cancel);
+    window.addEventListener('keydown', keydown);
+    window.addEventListener('touchstart', touchStart, { passive: true });
+    window.addEventListener('touchmove', touchMove, { passive: false });
+    window.addEventListener('touchend', touchEnd, { passive: true });
+    window.addEventListener('touchcancel', touchCancel, { passive: true });
     return () => {
-      cancel();
+      clearSettle();
+      clearNativeTouchTimer();
+      stopAnimation();
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
       window.removeEventListener('wheel', wheel);
-      window.removeEventListener('touchstart', cancel);
-      window.removeEventListener('keydown', cancel);
-      window.removeEventListener('pointerdown', cancel);
+      window.removeEventListener('keydown', keydown);
+      window.removeEventListener('touchstart', touchStart);
+      window.removeEventListener('touchmove', touchMove);
+      window.removeEventListener('touchend', touchEnd);
+      window.removeEventListener('touchcancel', touchCancel);
     };
   }, [reduced]);
   return { track, step };
