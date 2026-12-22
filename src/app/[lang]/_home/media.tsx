@@ -8,21 +8,27 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
 import {
   Check,
+  ChevronRight,
   Globe,
   Maximize2,
   Menu,
+  Monitor,
+  Moon,
   MoveHorizontal,
   Pause,
   Play,
   RotateCcw,
+  Sun,
   X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { useTheme } from 'fumadocs-ui/provider/base';
 import {
   isLocale,
   localizedPath,
@@ -60,6 +66,14 @@ export function useReducedMotion() {
     () => matchMedia(preference).matches,
     () => undefined,
   );
+}
+
+function subscribeClient() {
+  return () => undefined;
+}
+
+function useIsClient() {
+  return useSyncExternalStore(subscribeClient, () => true, () => false);
 }
 
 export function useImagePreview() {
@@ -248,6 +262,31 @@ function navigateToLocale(value: Locale, path: string) {
   window.location.assign(localizedPath(path, value) + hash);
 }
 
+function menuKeyDown(event: ReactKeyboardEvent<HTMLDetailsElement>) {
+  const menu = event.currentTarget;
+  const options = Array.from(menu.querySelectorAll('button'));
+  const index = options.indexOf(document.activeElement as HTMLButtonElement);
+  let target;
+  switch (event.key) {
+    case 'ArrowDown':
+      target = (index + 1) % options.length;
+      break;
+    case 'ArrowUp':
+      target = index <= 0 ? options.length - 1 : index - 1;
+      break;
+    case 'Home':
+    case 'End':
+      if (!menu.open) return;
+      target = event.key === 'Home' ? 0 : options.length - 1;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  menu.open = true;
+  options[target].focus();
+}
+
 export function HeaderTools({ lang, path }: { lang: Locale; path?: string }) {
   const { controls, interactive } = useContext(Playback)!;
   const ref = useHeaderMenu();
@@ -266,30 +305,7 @@ export function HeaderTools({ lang, path }: { lang: Locale; path?: string }) {
       name="home-navigation"
       ref={ref}
       style={{ visibility: interactive ? undefined : 'hidden' }}
-      onKeyDown={(event) => {
-        const menu = event.currentTarget;
-        const options = Array.from(menu.querySelectorAll('button'));
-        const index = options.indexOf(document.activeElement as HTMLButtonElement);
-        let target;
-        switch (event.key) {
-          case 'ArrowDown':
-            target = (index + 1) % options.length;
-            break;
-          case 'ArrowUp':
-            target = index <= 0 ? options.length - 1 : index - 1;
-            break;
-          case 'Home':
-          case 'End':
-            if (!menu.open) return;
-            target = event.key === 'Home' ? 0 : options.length - 1;
-            break;
-          default:
-            return;
-        }
-        event.preventDefault();
-        menu.open = true;
-        options[target].focus();
-      }}
+      onKeyDown={menuKeyDown}
     >
       <summary aria-label={controls.language}>
         <Globe aria-hidden />
@@ -305,6 +321,58 @@ export function HeaderTools({ lang, path }: { lang: Locale; path?: string }) {
           >
             {name}
             {code === lang && <Check aria-hidden />}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+export function ThemeMenu() {
+  const { controls, interactive } = useContext(Playback)!;
+  const { theme, setTheme } = useTheme();
+  const mounted = useIsClient();
+  const ref = useHeaderMenu();
+  const options = [
+    { value: 'dark', label: controls.themeDark, Icon: Moon },
+    { value: 'light', label: controls.themeLight, Icon: Sun },
+    { value: 'system', label: controls.themeSystem, Icon: Monitor },
+  ] as const;
+  const selected = mounted ? theme : undefined;
+  const current = options.find((option) => option.value === selected) ?? options[0];
+  const CurrentIcon = current.Icon;
+
+  function choose(value: (typeof options)[number]['value']) {
+    const menu = ref.current!;
+    menu.open = false;
+    menu.querySelector('summary')?.focus({ preventScroll: true });
+    setTheme(value);
+  }
+
+  return (
+    <details
+      className="theme-menu"
+      name="home-navigation"
+      ref={ref}
+      style={{ visibility: interactive ? undefined : 'hidden' }}
+      onKeyDown={menuKeyDown}
+    >
+      <summary title={controls.theme}>
+        <CurrentIcon aria-hidden />
+        <span>{current.label}</span>
+        <ChevronRight aria-hidden className="theme-chevron" />
+      </summary>
+      <div className="theme-options" role="group" aria-label={controls.theme}>
+        {options.map(({ value, label, Icon }) => (
+          <button
+            key={value}
+            type="button"
+            aria-current={selected === value ? 'true' : undefined}
+            onClick={() => choose(value)}
+          >
+            <Icon aria-hidden />
+            {label}
+            {selected === value && <Check aria-hidden className="theme-check" />}
           </button>
         ))}
       </div>

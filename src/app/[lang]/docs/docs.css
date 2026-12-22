@@ -1,0 +1,655 @@
+/*
+ * Documentation adopts the homepage shell, palette, typography and interaction
+ * rules while keeping its Fumadocs reading layout.
+ *
+ * Readability comes first: light and dark are both first-class themes, with
+ * contrast checked for body copy, muted text, links and interactive states.
+ */
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/home/jetbrains-mono.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Theme tokens                                                               */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Tokens live on <html> while a docs page is mounted so portalled UI (search
+ * dialog, popovers, mobile drawer) inherits the same palette.
+ */
+html:has(.docs-shell) {
+  --docs-font:
+    LeafGoogle,
+    LeafOPPO,
+    'PingFang SC',
+    'Hiragino Kaku Gothic ProN',
+    sans-serif;
+  --docs-mono:
+    'JetBrains Mono',
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    'Liberation Mono',
+    'Courier New',
+    monospace;
+  --font-mono: var(--docs-mono);
+  --docs-header-height: 68px;
+
+  /* Fumadocs tokens — light */
+  --color-fd-background: #f8fbfc;
+  --color-fd-foreground: #0b1419;
+  --color-fd-muted: #eef3f6;
+  --color-fd-muted-foreground: #4b5c69;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #0b1419;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #0b1419;
+  --color-fd-border: #d5e0e8;
+  --color-fd-primary: #0b6f83;
+  --color-fd-primary-foreground: #f4fdff;
+  --color-fd-secondary: #edf3f6;
+  --color-fd-secondary-foreground: #0b1419;
+  --color-fd-accent: #dff1f7;
+  --color-fd-accent-foreground: #0a4352;
+  --color-fd-ring: #0b6f83;
+  --color-fd-overlay: rgb(5 20 28 / 0.34);
+
+  /* Docs shell — light */
+  --docs-bg: #f8fbfc;
+  --docs-fg: #0b1419;
+  --docs-muted: #4b5c69;
+  --docs-border: #d5e0e8;
+  --docs-border-strong: #c5d5df;
+  --docs-border-soft: rgb(11 34 46 / 0.1);
+  --docs-panel: #ffffff;
+  --docs-panel-muted: #edf3f6;
+  --docs-popover: #ffffff;
+  --docs-popover-fg: #1c2d38;
+  --docs-popover-hover: rgb(11 111 131 / 0.08);
+  --docs-popover-current-bg: #dff1f7;
+  --docs-popover-current-fg: #0a4352;
+  --docs-popover-shadow: 0 14px 40px rgb(5 25 35 / 0.16), inset 0 1px #ffffff;
+  --docs-icon: #3a4c59;
+  --docs-icon-hover-bg: rgb(11 111 131 / 0.1);
+  --docs-icon-open-bg: rgb(11 111 131 / 0.12);
+  --docs-accent: #0b6f83;
+  --docs-focus: #0b6f83;
+  --docs-link: #0b6f83;
+  --docs-link-hover: #084f5f;
+  --docs-prose-link: #0b6f83;
+  --docs-prose-link-hover: #083f4c;
+  --docs-pill-bg: #0d2833;
+  --docs-pill-bg-hover: #123b4a;
+  --docs-pill-fg: #f2fcff;
+  --docs-pill-fg-hover: #ffffff;
+  --docs-pill-shadow: 0 0 22px rgb(64 172 197 / 0.22);
+  --docs-pill-shadow-hover: 0 0 26px rgb(64 172 197 / 0.42);
+  --docs-header-bg: rgb(248 251 252 / 0.9);
+  --docs-card-hover-shadow: 0 12px 30px rgb(11 34 46 / 0.08);
+  --docs-code-shadow: 0 10px 30px rgb(11 34 46 / 0.06);
+
+  color-scheme: light;
+}
+
+html.dark:has(.docs-shell) {
+  /* Fumadocs tokens — homepage dark palette */
+  --color-fd-background: #080a0c;
+  --color-fd-foreground: #f8fbfc;
+  --color-fd-muted: #18222e;
+  --color-fd-muted-foreground: #b1bccb;
+  --color-fd-popover: #101821;
+  --color-fd-popover-foreground: #f8fbfc;
+  --color-fd-card: #111924;
+  --color-fd-card-foreground: #f8fbfc;
+  --color-fd-border: #2e3c4a;
+  --color-fd-primary: #82dff4;
+  --color-fd-primary-foreground: #07171d;
+  --color-fd-secondary: #17212c;
+  --color-fd-secondary-foreground: #f8fbfc;
+  --color-fd-accent: #1b3442;
+  --color-fd-accent-foreground: #f0fbff;
+  --color-fd-ring: #69daf8;
+  --color-fd-overlay: rgb(3 6 9 / 0.88);
+
+  /* Docs shell — dark */
+  --docs-bg: #080a0c;
+  --docs-fg: #f8fbfc;
+  --docs-muted: #b1bccb;
+  --docs-border: #2e3c4a;
+  --docs-border-strong: #303f4d;
+  --docs-border-soft: rgb(52 64 80 / 0.55);
+  --docs-panel: #111924;
+  --docs-panel-muted: #151d28;
+  --docs-popover: #101821;
+  --docs-popover-fg: #e1e9ef;
+  --docs-popover-hover: #ffffff0d;
+  --docs-popover-current-bg: #1b3442;
+  --docs-popover-current-fg: #9eeaff;
+  --docs-popover-shadow: 0 14px 40px #0008, inset 0 1px #ffffff08;
+  --docs-icon: #d9e7eb;
+  --docs-icon-hover-bg: #ffffff12;
+  --docs-icon-open-bg: #82dff414;
+  --docs-accent: #82dff4;
+  --docs-focus: #69daf8;
+  --docs-link: #82dff4;
+  --docs-link-hover: #73d5ed;
+  --docs-prose-link: #82dff4;
+  --docs-prose-link-hover: #f8fbfc;
+  --docs-pill-bg: #edfbff;
+  --docs-pill-bg-hover: #edfbff;
+  --docs-pill-fg: #070d10;
+  --docs-pill-fg-hover: #062432;
+  --docs-pill-shadow: 0 0 22px #91daed42;
+  --docs-pill-shadow-hover: 0 0 26px #98eaff70;
+  --docs-header-bg: #080a0ce6;
+  --docs-card-hover-shadow: 0 16px 36px #00000059, 0 0 36px #65d9ff14;
+  --docs-code-shadow: 0 10px 30px rgb(0 0 0 / 22%);
+
+  color-scheme: dark;
+}
+
+/* neutral.css gives the dark sidebar its own grey tokens; keep our palette. */
+html.dark:has(.docs-shell) #nd-sidebar {
+  --color-fd-muted: #18222e;
+  --color-fd-secondary: #17212c;
+  --color-fd-muted-foreground: #b1bccb;
+}
+
+html:has(.docs-shell) body {
+  font-family: var(--docs-font);
+}
+
+@media (max-width: 760px) {
+  html:has(.docs-shell) {
+    --docs-header-height: 60px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Homepage shell in docs mode                                                */
+/* -------------------------------------------------------------------------- */
+
+.leaf-home.docs-shell {
+  --accent: var(--docs-accent);
+  --muted: var(--docs-muted);
+  --card: var(--docs-panel);
+  --cyan: var(--color-fd-primary);
+  font-family: var(--docs-font);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--docs-bg);
+  color: var(--docs-fg);
+  text-align: left;
+  color-scheme: inherit;
+}
+
+.leaf-home.docs-shell > header {
+  z-index: 40;
+  background: var(--docs-header-bg);
+  box-shadow: 0 1px 0 var(--docs-border-soft);
+}
+
+.leaf-home.docs-shell > header a:hover {
+  color: var(--docs-link-hover);
+}
+
+.leaf-home.docs-shell :is(button, a, summary):focus-visible {
+  outline-color: var(--docs-focus);
+}
+
+/* The homepage inverts its marks for the dark header/footer; light mode keeps
+   the original cyan and ink marks. */
+.leaf-home.docs-shell .bar img {
+  filter: none;
+}
+
+.leaf-home.docs-shell .bar :is(.github, summary) {
+  color: var(--docs-icon);
+}
+
+.leaf-home.docs-shell .bar :is(.github, summary):hover {
+  background: var(--docs-icon-hover-bg);
+  color: var(--docs-accent);
+}
+
+.leaf-home.docs-shell .bar .language-menu[open] summary {
+  background: var(--docs-icon-open-bg);
+  color: var(--docs-accent);
+}
+
+.leaf-home.docs-shell .bar .language-options {
+  background: var(--docs-popover);
+  border-color: var(--docs-border-strong);
+  box-shadow: var(--docs-popover-shadow);
+}
+
+.leaf-home.docs-shell .bar .language-options button {
+  color: var(--docs-popover-fg);
+}
+
+.leaf-home.docs-shell .bar .language-options button:hover {
+  background: var(--docs-popover-hover);
+}
+
+.leaf-home.docs-shell .bar .language-options button[aria-current] {
+  background: var(--docs-popover-current-bg);
+  color: var(--docs-popover-current-fg);
+}
+
+.leaf-home.docs-shell .bar .pill {
+  color: var(--docs-pill-fg);
+  background: var(--docs-pill-bg);
+  box-shadow: var(--docs-pill-shadow);
+}
+
+.leaf-home.docs-shell .bar .pill:hover {
+  color: var(--docs-pill-fg-hover);
+  background: var(--docs-pill-bg-hover);
+  box-shadow: var(--docs-pill-shadow-hover);
+}
+
+.leaf-home.docs-shell .bar details.mobile-menu nav {
+  background: var(--docs-popover);
+  border-color: var(--docs-border-strong);
+  box-shadow: var(--docs-popover-shadow);
+}
+
+.leaf-home.docs-shell .bar details.mobile-menu nav a:hover {
+  background: var(--docs-icon-hover-bg);
+}
+
+html.dark .leaf-home.docs-shell .bar img {
+  filter: grayscale(1) brightness(2);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fumadocs layout integration                                                */
+/* -------------------------------------------------------------------------- */
+
+.leaf-home.docs-shell #nd-docs-layout {
+  --fd-banner-height: var(--docs-header-height);
+  flex: 1;
+  min-height: calc(100dvh - var(--docs-header-height));
+  background: var(--docs-bg);
+  color: var(--docs-fg);
+  /* Fumadocs centers the whole grid, leaving a wide empty gutter before the
+     sidebar on large screens. Pin the sidebar to the viewport edge and center
+     the reading column and TOC in the remaining space instead. */
+  grid-template-columns:
+    var(--fd-sidebar-col)
+    minmax(0, 1fr)
+    minmax(0, calc(var(--fd-layout-width, 97rem) - var(--fd-sidebar-width) - var(--fd-toc-width)))
+    var(--fd-toc-width)
+    minmax(0, 1fr) !important;
+  grid-template-areas:
+    'sidebar . header toc .'
+    'sidebar . toc-popover toc .'
+    'sidebar . main toc .' !important;
+}
+
+/* Share the page canvas with the reading area instead of showing a separate
+   tinted sidebar panel; keep the inline-end divider for orientation. */
+.leaf-home.docs-shell #nd-sidebar {
+  background-color: transparent !important;
+}
+
+/* The sidebar's brand row is redundant under the homepage header. Put its
+   collapse control directly to the left of the search field. */
+.leaf-home.docs-shell #nd-sidebar > div:first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+}
+
+.leaf-home.docs-shell #nd-sidebar > div:first-child > div:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  justify-content: flex-start;
+}
+
+.leaf-home.docs-shell #nd-sidebar > div:first-child > div:first-child > a {
+  display: none;
+}
+
+.leaf-home.docs-shell #nd-sidebar > div:first-child > div:first-child > button {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--docs-border);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--color-fd-secondary) 50%, transparent);
+  color: var(--docs-muted);
+}
+
+.leaf-home.docs-shell #nd-sidebar > div:first-child > div:first-child > button:hover {
+  border-color: var(--docs-border-strong);
+  background: var(--color-fd-accent);
+  color: var(--color-fd-accent-foreground);
+}
+
+.leaf-home.docs-shell #nd-sidebar > div:first-child > button[data-search-full] {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.leaf-home.docs-shell #nd-sidebar > div:first-child > button[aria-haspopup='dialog'] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+/* The theme selector sits at the bottom of the sidebar and opens upward. */
+.leaf-home.docs-shell .theme-menu {
+  position: relative;
+  width: 100%;
+}
+
+.leaf-home.docs-shell .theme-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--docs-border);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--color-fd-secondary) 50%, transparent);
+  color: var(--docs-fg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.leaf-home.docs-shell .theme-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.leaf-home.docs-shell .theme-menu summary > span {
+  flex: 1;
+  text-align: start;
+}
+
+.leaf-home.docs-shell #nd-docs-layout .theme-menu svg,
+.leaf-home.docs-shell .theme-menu svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.leaf-home.docs-shell .theme-menu summary:hover,
+.leaf-home.docs-shell .theme-menu[open] summary {
+  border-color: var(--docs-border-strong);
+  background: var(--color-fd-accent);
+  color: var(--color-fd-accent-foreground);
+}
+
+.leaf-home.docs-shell .theme-menu .theme-chevron {
+  color: var(--docs-muted);
+  transition: transform 0.18s ease;
+}
+
+.leaf-home.docs-shell .theme-menu[open] .theme-chevron {
+  color: currentColor;
+  transform: rotate(-90deg);
+}
+
+.leaf-home.docs-shell .theme-options {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--docs-border-strong);
+  border-radius: 12px;
+  background: var(--docs-popover);
+  color: var(--docs-popover-fg);
+  box-shadow: var(--docs-popover-shadow);
+}
+
+.leaf-home.docs-shell .theme-options button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.leaf-home.docs-shell .theme-options button:hover {
+  background: var(--docs-popover-hover);
+}
+
+.leaf-home.docs-shell .theme-options button[aria-current='true'] {
+  background: var(--docs-popover-current-bg);
+  color: var(--docs-popover-current-fg);
+}
+
+.leaf-home.docs-shell .theme-options button svg {
+  color: var(--docs-muted);
+}
+
+.leaf-home.docs-shell .theme-options button[aria-current='true'] svg {
+  color: currentColor;
+}
+
+.leaf-home.docs-shell .theme-menu .theme-check {
+  margin-inline-start: auto;
+}
+
+.leaf-home.docs-shell .docs-subnav-title {
+  color: var(--docs-fg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/*
+ * Homepage resets are unlayered and would otherwise beat Fumadocs' layered
+ * typography and Tailwind classes. Roll those properties back to the layered
+ * rules inside the docs layout so every component keeps its designed rhythm.
+ */
+.leaf-home.docs-shell #nd-docs-layout :is(h1, h2, h3, h4, h5, h6, p) {
+  margin: revert-layer;
+  color: revert-layer;
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+  text-wrap: revert-layer;
+  white-space: revert-layer;
+}
+
+.leaf-home.docs-shell #nd-docs-layout a {
+  color: revert-layer;
+  text-decoration: revert-layer;
+  transition: revert-layer;
+}
+
+.leaf-home.docs-shell #nd-docs-layout a:hover {
+  color: revert-layer;
+}
+
+.leaf-home.docs-shell #nd-docs-layout :is(button, a) svg {
+  width: revert-layer;
+  height: revert-layer;
+}
+
+.leaf-home.docs-shell #nd-docs-layout :is(button, a):active:not(:disabled) {
+  scale: revert-layer;
+}
+
+.leaf-home.docs-shell #nd-docs-layout :is(button, summary) {
+  transition: revert-layer;
+}
+
+.leaf-home.docs-shell #nd-docs-layout :is(pre, code, kbd, samp) {
+  font-family: var(--docs-mono);
+}
+
+.leaf-home.docs-shell #nd-docs-layout :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--docs-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .leaf-home.docs-shell #nd-page :is(h2, h3, h4, h5, h6) {
+    scroll-margin-top: calc(var(--docs-header-height) + 56px + 1rem);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page title, actions and navigation cards                                   */
+/* -------------------------------------------------------------------------- */
+
+.leaf-home.docs-shell #nd-page > h1 {
+  margin: 0;
+  color: var(--color-fd-foreground);
+  font-size: 2rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+.leaf-home.docs-shell #nd-page > p {
+  color: var(--docs-muted);
+  text-wrap: pretty;
+}
+
+.leaf-home.docs-shell .docs-page-actions {
+  border-bottom-color: var(--docs-border);
+}
+
+.leaf-home.docs-shell .docs-page-actions button {
+  min-height: 36px;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--docs-border-strong);
+  border-radius: 999px;
+  background: var(--docs-panel);
+  color: var(--docs-fg);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.leaf-home.docs-shell .docs-page-actions button:hover,
+.leaf-home.docs-shell .docs-page-actions button[data-state='open'] {
+  border-color: color-mix(in srgb, var(--docs-accent) 55%, var(--docs-border-strong));
+  background: var(--docs-panel-muted);
+  color: var(--docs-accent);
+}
+
+.leaf-home.docs-shell .docs-page-actions button svg {
+  color: currentColor;
+}
+
+.leaf-home.docs-shell #nd-page > .grid > a {
+  border-color: var(--docs-border);
+  border-radius: 0.875rem;
+  background: var(--docs-panel);
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.leaf-home.docs-shell #nd-page > .grid > a:hover {
+  border-color: color-mix(in srgb, var(--docs-accent) 50%, var(--docs-border));
+  background: var(--docs-panel-muted);
+  box-shadow: var(--docs-card-hover-shadow);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Prose and MDX components                                                   */
+/* -------------------------------------------------------------------------- */
+
+.leaf-home.docs-shell #nd-page > .prose {
+  --tw-prose-links: var(--docs-prose-link);
+  --tw-prose-bullets: var(--docs-muted);
+  --tw-prose-counters: var(--docs-muted);
+  --tw-prose-quotes: var(--color-fd-foreground);
+  --tw-prose-quote-borders: var(--color-fd-primary);
+  min-width: 0;
+  padding-bottom: 0.5rem;
+}
+
+.leaf-home.docs-shell #nd-page > .prose :where(p) {
+  text-wrap: pretty;
+}
+
+.leaf-home.docs-shell #nd-page > .prose :is(h2, h3) {
+  text-wrap: balance;
+}
+
+.leaf-home.docs-shell #nd-page > .prose :where(strong) {
+  font-weight: 600;
+}
+
+.leaf-home.docs-shell #nd-page > .prose :where(a:not([data-card], .peer)) {
+  color: var(--docs-prose-link);
+  text-decoration-color: color-mix(in srgb, var(--docs-prose-link) 62%, transparent);
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s,
+    opacity 0.2s;
+}
+
+.leaf-home.docs-shell #nd-page > .prose :where(a:not([data-card], .peer)):hover {
+  color: var(--docs-prose-link-hover);
+  text-decoration-color: var(--docs-prose-link);
+  opacity: 1;
+}
+
+.leaf-home.docs-shell #nd-page > .prose :where(blockquote) {
+  border-inline-start-color: var(--color-fd-primary);
+  color: var(--color-fd-foreground);
+}
+
+.leaf-home.docs-shell #nd-page > .prose :where(:not(pre) > code) {
+  padding: 0.125rem 0.375rem;
+  border-color: var(--docs-border);
+  border-radius: 0.375rem;
+  background: var(--color-fd-muted);
+  font-size: 0.875em;
+}
+
+.leaf-home.docs-shell #nd-page > .prose figure.shiki {
+  border-color: var(--docs-border);
+  border-radius: 0.875rem;
+  background: var(--color-fd-card);
+  box-shadow: var(--docs-code-shadow);
+}
+
+.leaf-home.docs-shell #nd-page > .prose figure.shiki code {
+  font-size: 0.875rem;
+  line-height: 1.65;
+}

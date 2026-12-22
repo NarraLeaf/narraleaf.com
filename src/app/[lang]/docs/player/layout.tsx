@@ -1,10 +1,8 @@
 import { source } from '@/lib/source';
-import { DocsLayout } from 'fumadocs-ui/layouts/docs';
-import { baseOptions } from '@/lib/layout.shared';
 import { buildSectionPageTree } from '@/lib/docs-section-tree';
 import { docsProductTabs } from '@/lib/docs-product-tabs';
 import { type Locale } from '@/lib/i18n';
-import { DocsTopLevelNav } from '@/components/docs-top-level-nav';
+import { DocsShell } from '../docs-shell';
 
 export default async function Layout({ children, params }: LayoutProps<'/[lang]/docs/player'>) {
   const { lang } = await params;
@@ -12,11 +10,14 @@ export default async function Layout({ children, params }: LayoutProps<'/[lang]/
   const tree = buildSectionPageTree(source.getPageTree(locale), 'player', locale);
 
   return (
-    <>
-      <DocsTopLevelNav locale={locale} active="docs" />
-      <DocsLayout tree={tree} {...baseOptions(locale)} tabs={[...docsProductTabs(locale)]}>
-        {children}
-      </DocsLayout>
-    </>
+    <DocsShell
+      locale={locale}
+      active="docs"
+      title="NarraLeaf Player"
+      tree={tree}
+      tabs={[...docsProductTabs(locale)]}
+    >
+      {children}
+    </DocsShell>
   );
 }

@@ -294,6 +294,10 @@ export function homepage(lang: Locale) {
     ),
     controls: {
       language: t('切换语言', 'Change language', '言語を切り替える'),
+      theme: t('显示模式', 'Display mode', '表示モード'),
+      themeDark: t('深色模式', 'Dark mode', 'ダークモード'),
+      themeLight: t('浅色模式', 'Light mode', 'ライトモード'),
+      themeSystem: t('跟随系统', 'System', 'システム'),
       close: t('关闭', 'Close', '閉じる'),
       pause: t('暂停', 'Pause', '一時停止'),
       play: t('播放', 'Play', '再生'),

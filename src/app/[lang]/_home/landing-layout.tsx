@@ -7,7 +7,7 @@ import { Cinema, HeaderTools, MobileMenu } from './media';
 import { githubRepoUrl } from '@/lib/layout.shared';
 import { GithubLogo } from '@/components/brand-icons';
 import { siteLogoPath } from '@/lib/shared';
-import { topLevelNavItems } from '@/lib/top-level-nav';
+import { topLevelNavItems, type TopLevelNavKey } from '@/lib/top-level-nav';
 
 export const reactRepository = 'https://github.com/NarraLeaf/narraleaf-react';
 export function LandingLayout({
@@ -16,12 +16,16 @@ export function LandingLayout({
   reactPage = false,
   active,
   path,
+  className,
+  showFooter = true,
 }: {
   children: React.ReactNode;
   lang: Locale;
   reactPage?: boolean;
-  active?: 'react' | 'blog';
+  active?: 'react' | TopLevelNavKey;
   path?: string;
+  className?: string;
+  showFooter?: boolean;
 }) {
   const t = homepage(lang);
   const [creditPrefix, creditArtist] = t.credit.split('©');
@@ -38,7 +42,9 @@ export function LandingLayout({
       <Link href={react} aria-current={current === 'react' ? 'page' : undefined}>
         React
       </Link>
-      <Link href={project}>Project</Link>
+      <Link href={project} aria-current={current === 'project' ? 'page' : undefined}>
+        Project
+      </Link>
       {(['docs', 'tutorials', 'blog'] as const).map((key) => {
         const item = nav.find((item) => item.key === key)!;
         return (
@@ -50,7 +56,7 @@ export function LandingLayout({
     </>
   );
   return (
-    <div className="leaf-home">
+    <div className={className ? `leaf-home ${className}` : 'leaf-home'}>
       <Cinema lang={lang} controls={t.controls}>
         <header>
           <div className="bar">
@@ -80,30 +86,32 @@ export function LandingLayout({
           </div>
         </header>
         {children}
-        <footer>
-          <div>
-            <Image src="/home/NarraLeaf.png" alt="NarraLeaf" width={140} height={31} unoptimized />
-            <Image src="/home/mewbaka.svg" alt="MewBaka" width={112} height={25} unoptimized />
-          </div>
-          <nav>
-            <Link href={studio}>Studio 2.0</Link>
-            <Link href={react}>NarraLeaf-React</Link>
-            <Link href={project}>NarraLeaf Project</Link>
-            <Link href={download}>{t.navDownload}</Link>
-          </nav>
-          <div className="credits">
-            {!reactPage && (
+        {showFooter && (
+          <footer>
+            <div>
+              <Image src="/home/NarraLeaf.png" alt="NarraLeaf" width={140} height={31} unoptimized />
+              <Image src="/home/mewbaka.svg" alt="MewBaka" width={112} height={25} unoptimized />
+            </div>
+            <nav>
+              <Link href={studio}>Studio 2.0</Link>
+              <Link href={react}>NarraLeaf-React</Link>
+              <Link href={project}>NarraLeaf Project</Link>
+              <Link href={download}>{t.navDownload}</Link>
+            </nav>
+            <div className="credits">
+              {!reactPage && (
+                <span>
+                  {creditPrefix}
+                  <Copyright aria-label="©" />
+                  {creditArtist}
+                </span>
+              )}
               <span>
-                {creditPrefix}
-                <Copyright aria-label="©" />
-                {creditArtist}
+                <Copyright aria-label="©" /> 2026 NarraLeaf Project
               </span>
-            )}
-            <span>
-              <Copyright aria-label="©" /> 2026 NarraLeaf Project
-            </span>
-          </div>
-        </footer>
+            </div>
+          </footer>
+        )}
       </Cinema>
     </div>
   );
