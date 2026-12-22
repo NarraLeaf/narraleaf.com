@@ -18,6 +18,11 @@ import type { Locale } from '@/lib/i18n';
 
 export function createIntroduction(locale: Locale) {
   const t = <T>(copy: Record<Locale, T>) => copy[locale];
+  const docsUrl = t({
+    zh: 'https://www.narraleaf.com/zh/docs/narraleaf-react',
+    en: 'https://www.narraleaf.com/docs/narraleaf-react',
+    ja: 'https://www.narraleaf.com/ja/docs/narraleaf-react',
+  });
   const story = new Story(
     t({
       zh: 'NarraLeaf-React 介绍',
@@ -132,17 +137,17 @@ export function createIntroduction(locale: Locale) {
             t({
               zh: [
                 '好的！访问我们的文档 ',
-                b(c('react.narraleaf.com', '#40a8c5')),
+                b(c(docsUrl, '#40a8c5')),
                 ' 获取详细指南。',
               ],
               en: [
                 'Sure! Visit our documentation at ',
-                b(c('react.narraleaf.com', '#40a8c5')),
+                b(c(docsUrl, '#40a8c5')),
                 ' for detailed guides.',
               ],
               ja: [
                 'わかりました！ 詳しい使い方は ',
-                b(c('react.narraleaf.com', '#40a8c5')),
+                b(c(docsUrl, '#40a8c5')),
                 ' のドキュメントをご覧ください。',
               ],
             }),
@@ -343,9 +348,9 @@ export function createIntroduction(locale: Locale) {
         narraImage.show({ duration: 1000 }),
         narra.say(
           t({
-            zh: ['更多信息，请访问 ', b(c('react.narraleaf.com', '#40a8c5'))],
-            en: ['For more information, please visit ', b(c('react.narraleaf.com', '#40a8c5'))],
-            ja: ['詳しくは ', b(c('react.narraleaf.com', '#40a8c5')), ' をご覧ください。'],
+            zh: ['更多信息，请访问 ', b(c(docsUrl, '#40a8c5'))],
+            en: ['For more information, please visit ', b(c(docsUrl, '#40a8c5'))],
+            ja: ['詳しくは ', b(c(docsUrl, '#40a8c5')), ' をご覧ください。'],
           }),
         ),
       ]),
