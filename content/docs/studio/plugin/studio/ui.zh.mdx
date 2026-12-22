@@ -1,9 +1,11 @@
 ---
 title: ui
-description: 向工作区贡献面板、操作、编辑器标签、快捷键与通知
+description: 向工作区贡献面板、操作、编辑器标签、快捷键、上下文键与通知
 ---
 
-`app.services.ui` 是插件向工作区框架添加内容的入口。五个族：面板、操作、编辑器、快捷键、通知。注册的 id 必须以你的插件 id 为前缀
+`app.services.ui` 是插件向工作区框架添加内容的入口。六个族：面板、操作、编辑器、快捷键、通知与上下文键。注册的 id 必须以你的插件 id 为前缀
+
+在第三方帧中，面板与编辑器标签画在插件同源、不带脚本的视图帧里；视图文档请使用 `ref.current.ownerDocument`。宿主代画的覆盖层及其限制见 [ui 套件](/zh/docs/studio/plugin/studio/ui-kit)
 
 ## panels
 
@@ -63,7 +65,9 @@ app.services.ui.actions.registerGroup({
 });
 ```
 
-`ActionDefinition` 字段：`id`、`label` / `labelKey`、`icon?`、`tooltip?` / `tooltipKey?`、`shortcut?`、`onClick(workspace)`、`order?`、`disabled?`、`visible?`、`checked?`（开关态）、`when?(context)`、`badge?`、`allowInEditable?`。`ActionGroup` 字段：`id`、`label` / `labelKey`、`icon?`、`actions?`（扁平）或 `items?`（含子菜单）、`order?`、`menuSlot?`。在条目之间插入导出的 `Separator` 常量以显示分隔线
+`ActionDefinition` 字段：`id`、`label` / `labelKey`、`icon?`、`tooltip?` / `tooltipKey?`、`shortcut?`、`onClick(workspace)`、`order?`、`disabled?`、`visible?`、`checked?`（开关态）、`when?: string`（内建插件仍可传函数）、`badge?`、`allowInEditable?`。`ActionGroup` 字段：`id`、`label` / `labelKey`、`icon?`、`actions?`（扁平）或 `items?`（含子菜单）、`order?`、`menuSlot?`。在条目之间插入导出的 `Separator` 常量以显示分隔线
+
+在第三方帧中，`onClick(workspace)` 收到一个不可用的桩对象，其 `getContext()` 会抛错。请改用 `app.services.*` 或 `app.privileged.*`，不要依赖 workspace；可见性条件写进 `when`，见 [when 与上下文键](#when-and-context)
 
 <Callout type="info">
 插件的操作组只能局限在它自己的菜单里——无法并入 Studio 的原生「编辑」菜单，也不能占用标准命令角色（`menuRole`）。那些为内置界面保留
@@ -104,7 +108,27 @@ const off = app.services.ui.keybindings.register({
 });
 ```
 
-`Keybinding` 字段：`id`、`key`（`"mod+s"`、`"ctrl+tab"`、`"cmd+shift+p"`——`mod` 在 macOS 上是 ⌘，其他平台是 Ctrl）、`description?`、`handler(context)`、`when?(context)`、`allowInEditable?`（默认 `false`——在文本框中输入时会跳过绑定，除非置为 true）、`catalogId?`
+`Keybinding` 字段：`id`、`key`（`"mod+s"`、`"ctrl+tab"`、`"cmd+shift+p"`——`mod` 在 macOS 上是 ⌘，其他平台是 Ctrl）、`description?`、`handler(context)`、`when?: string`（内建插件仍可传函数）、`allowInEditable?`（默认 `false`——在文本框中输入时会跳过绑定，除非置为 true）、`catalogId?`。在第三方帧中，快捷键处理函数拿不到真实焦点上下文，应把焦点门控写进 `when`。
+
+## when 与上下文键 [#when-and-context]
+
+`when` 是一条由上下文键组成的表达式，Studio 每次绘制工具栏、打开菜单或收到按键时自行求值。第三方 `studio` 入口只能使用字符串表达式；传函数会在注册该贡献项时抛错。内建插件仍可传 `(context: FocusContext) => boolean`。
+
+```ts
+app.services.ui.context.set("notes.hasSelection", true);
+app.services.ui.context.set("notes.hasSelection", null); // null 清除这个键
+
+app.services.ui.actions.register({
+    id: `${PLUGIN_ID}.export`,
+    label: "Export notes",
+    when: "focus.area == 'editor' && notes.hasSelection",
+    onClick: () => exportNotes(),
+});
+```
+
+Studio 提供三个只读键：`focus.area` 是 `left-panel`、`right-panel`、`bottom-panel`、`editor`、`editor-tabs`、`action-bar`、`dialog` 或 `none`；`focus.target` 是该区域中的面板 id 或编辑器标签 id（存在时）；`workspace.frozen` 表示项目是否冻结。插件不能设置以 `focus.`、`workspace.`、`studio.` 开头的键。
+
+插件键以字母开头，只能包含字母、数字、`_` 与 `.`，最长 64 个字符。值可以是长度不超过 200 个字符的文本、数字或布尔值；每个插件最多设置 64 个键。表达式支持裸键真值判断（有值且不是 `false`、`0`、空文本；未设置为假）、`!`、`==`、`!=`、`&&`、`||` 与括号；相等比较不做类型转换。没有函数调用、属性访问与算术。写错的表达式在注册那一行抛出，并指明是第几个字符。插件设置的键只对本插件的表达式可见，Studio 不会把表达式结果回传给插件。
 
 ## notifications
 

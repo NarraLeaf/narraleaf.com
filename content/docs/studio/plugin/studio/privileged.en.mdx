@@ -3,7 +3,7 @@ title: privileged
 description: Filesystem, permissions, and bash — elevated capabilities gated by manifest permissions.
 ---
 
-`app.privileged` reaches beyond the curated services to the real machine: the filesystem, a permission-request flow, and the shell. It is gated — a call only works when the manifest declares the matching permission and the user granted it at install. Everything here runs with Studio's own access; there is no sandbox.
+`app.privileged` reaches beyond the curated services to the real machine: the filesystem, permission requests, the shell, and capabilities for an agent the plugin runs itself. It is gated — a call only works when the manifest declares the matching permission and the user granted it. These operations execute with Studio's own access. A third-party `studio` entry runs in its own frame, but that frame is not a permission sandbox: approved privileged calls and the unisolated `runtime` entry remain the trust boundary.
 
 Every method resolves to a `RequestStatus<…>` wrapper — check that the request succeeded before using its payload, rather than assuming the value is there.
 
@@ -51,6 +51,23 @@ Run a shell command, gated by an `api` capability permission.
 | --- | --- |
 | `execute` | `(command: string, cwd?: string) => Promise<RequestStatus<PrivilegedBashExecuteResult>>` |
 
+## agent
+
+`app.privileged.agent` lets a plugin run its own agent without giving it direct IPC access. It provides `network`, `secrets`, and `tools`; the tool methods are:
+
+| Method | What |
+| --- | --- |
+| `list()` | List the Studio tools available to the agent. |
+| `call(call)` | Call one tool. A result, including a refusal, comes back as a result. |
+| `onAwaitingApproval(handler)` | Subscribe to `{ pluginId, tool }` notices when a call is waiting for the author's answer. Returns a cleanup. |
+| `state()` | Read whether full access is enabled for this plugin. |
+| `setFullAccess(on)` | Ask Studio to turn full access on or off; turning it on requires the author's confirmation. |
+| `cancel()` | Refuse calls from this plugin that are waiting in this window. |
+
+Every `write: true` tool call is confirmed in Studio's **Agent Access** window, not in the plugin's panel. The window shows the full project path and every argument of the call, uncut; a long change scrolls between the header and the answers and shows its line count. Control, zero-width, or direction-changing characters are printed as their code point (`U+XXXX`) where they occur. Sidekick offers **Deny** / **Correct and continue** / **Allow**; other plugins offer **Deny** / **Allow once** / **Allow for this session**. Full access, once enabled, skips the per-call prompt.
+
+The question and the answer never pass through the project window. The plugin receives only the waiting notice through `onAwaitingApproval`, so its panel may show a waiting state such as **Waiting for approval**, but it cannot read or answer the question. `onApproval` and `respondApproval` have been removed. See [What agent access exposes](/docs/studio/agent/security#prompts).
+
 <Callout type="warn">
-`fs` and `bash` are the reason Studio warns that plugins are not sandboxed. Request the narrowest permission that does the job — a specific `filesystem` path over a broad one — and only reach for `bash` when nothing else will do.
+`fs`, `bash`, and the agent capabilities are why installing a plugin is a real grant of trust. The studio frame separates the plugin's UI from the workspace page, but it is not a permission sandbox. Request the narrowest permission that does the job — a specific `filesystem` path over a broad one — and only reach for `bash` when nothing else will do.
 </Callout>

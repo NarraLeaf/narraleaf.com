@@ -38,7 +38,7 @@ type StoryPluginActionRegistration = {
 };
 ```
 
-`createBlock` 收到 `generateId()`——用它生成块所需的任何 id——以及 `initialText`，即作者在命令后面输入的文字。返回一个 `StoryBlock`
+`createBlock` 收到 `generateId()`——用它生成块所需的任何 id——以及 `initialText`，即作者在命令后面输入的文字。返回一个 `StoryBlock`。在第三方帧的 `studio` 入口中，`createBlock` 要跨消息边界，因此行会在作者提交动作后片刻才插入，而不是同步插入
 
 作者有两种方式用到这个动作：从命令菜单里选中它，或者输入它的命令词再按 Enter。命令词是 `keywords` 中的一个词或它的开头，或者标签、id 开头的那个词。`/rock rpsResult` 会插入标签为 **Rock, Paper, Scissors** 的动作，`initialText` 为 `rpsResult`。翻译过的标签随作者的界面语言变化，`keywords` 不变，所以要在所有语言下都能用的命令词写进 `keywords`。内置命令的名字永远指内置命令；不是单个词的关键词在注册时被拒绝
 
@@ -80,7 +80,7 @@ createBlock: ({ generateId, initialText }) => ({
 - 这一行在编辑器里不做任何事。在游戏里，runtime 入口用同一个 `actionId` 在 [`app.game.storyActions`](/zh/docs/studio/plugin/api-reference#gamestoryactions) 注册的处理会运行它，故事等它结束
 - 只要场景里还有这一行，工程就依赖你的插件，每次运行和构建都会带上它。没有这个插件时，这一行什么都不做，工程会报告缺少插件
 
-`describe` 是这一行在场景编辑器里显示的文字，根据它自己的 `params` 得出。不提供、返回空或者抛错时，这一行显示 `label`。参数会改变这一行的行为时就提供它，让作者能读到参数：
+`describe` 是这一行在场景编辑器里显示的文字，根据它自己的 `params` 得出。不提供、返回空或者抛错时，这一行显示 `label`。在帧中的入口里，Studio 在插件第一次答复前显示动作的 `label`，答复到达或变化后再刷新该行。参数会改变这一行的行为时就提供它，让作者能读到参数：
 
 ```ts
 describe: params => `Rock, Paper, Scissors → ${String(params.variable ?? "")}`,

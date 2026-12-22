@@ -9,6 +9,15 @@ import { ui } from "narraleaf-studio/plugin";
 
 `ui` 是 Studio 的组件库。用它构建面板和编辑器标签，就能让它们继承编辑器的主题、间距和明暗处理，而无需自带样式。每个组件的 props 类型也一并导出（`ButtonProps`、`SelectProps`、`ModalProps`、`SwitchProps` 等）
 
+## 帧中的宿主代画覆盖层 [#framed-overlays]
+
+第三方 `studio` 入口运行在自己的帧中，因此凡是会伸出视图的内容都由 Studio 在自己页面里代画：`Select`、`Combobox` 的列表，`ContextMenu`，`Modal`、`ConfirmModal`、`AlertModal` 系列，`AssetSelector`，`WordsField`，以及带 `data-tip` 的 tooltip。传给这些组件的配置与内容 props 只能是可序列化数据——不能带函数或 React 元素，`icon` 例外；结果通过回调返回。
+
+- `Modal` 的 `closeOnEscape` 与 `showCloseButton` 恒为开，标题带插件名。作者关闭时，Studio 立即撤掉对话框再通知 `onClose`；`onClose` 不能把它留住。
+- `Modal`、`ConfirmModal`、`AlertModal` 与 `AssetSelector` 可以在任何视图之外渲染（例如由操作的 `onClick` 打开的对话框）。其他组件在视图之外不显示。
+- `WordsField` 由 Studio 画在视图留出的位置上：翻译键列表、新建键与修改源文都不经过插件，插件只收到 `{ text, key }`。
+- 在帧中，`AssetSelector` 忽略 `virtualGroups` 与 `resolveAssetPreviewUrl`，且只列出项目资产；`useFreezeGuard(scope)` 忽略 `scope`，任何项目冻结都会关掉视图里的写入控件。
+
 ## 组件
 
 | 分组 | 成员 |

@@ -1,11 +1,35 @@
 ---
 title: Studio API
-description: Everything a plugin touches in the editor — the definePlugin entry, the app object, services, the ui kit, and privileged capabilities.
+description: Everything a plugin touches in the editor — how a Studio entry runs, the app object, services, the ui kit, and privileged capabilities.
 ---
 
-The Studio API is the `narraleaf-studio/plugin` surface: everything a plugin can reach in the **editor process** (the workspace window). It is where a plugin contributes to Studio itself — panels, actions, keybindings, blueprint node metadata, widgets, language packs — and where it reads project assets and its own storage.
+The Studio API is the `narraleaf-studio/plugin` surface: everything a plugin can reach in the **editor process** (the workspace window). It is where a plugin contributes to Studio itself — panels, actions, keybindings, blueprint node metadata, language packs (built-in plugins can also contribute UI-editor widgets) — and where it reads project assets and its own storage.
 
 This is the editor counterpart to the [Runtime API](/docs/studio/plugin/runtime), which acts on a running game. A plugin's `studio` entry talks to the Studio API; its `runtime` entry talks to the game. See [The two entries](/docs/studio/plugin/create-first-plugin).
+
+## How a Studio entry runs [#how-a-studio-entry-runs]
+
+Third-party plugins do not run their `studio` entry in the workspace page. Each plugin gets a hidden iframe on its own origin, `app://pf-<digest of the plugin id>`, with `sandbox="allow-scripts allow-same-origin"`, and Studio imports the entry inside that frame. The frame cannot reach the workspace `window`, DOM, React tree, Studio modules, other plugins, `app://windows/*`, or `app://fs/*`; the main process rejects those requests by the frame that made them. `app.services` and `app.privileged` are look-alikes that cross the boundary as messages and execute against Studio's real API. Built-in plugins stay in the workspace page, except that Menu Bar runs framed as a working example. **The `runtime` entry is not isolated**: it is game code and runs with the game's own access.
+
+Frame isolation is not a permission sandbox. Installation trust, permissions the author grants through `app.privileged`, and the unisolated `runtime` entry remain the trust boundary.
+
+Panels, editor tabs, and text previews are drawn in a same-origin, scriptless **view frame** (`sandbox="allow-same-origin"`) placed where the view belongs. The plugin renders into that frame with Studio's stylesheet and theme, and the view cannot leave its rectangle; use `ref.current.ownerDocument` for the view's document. Overlays such as Select/Combobox lists, context menus, modals, AssetSelector, WordsField, and `data-tip` tooltips are drawn by Studio on its own page from data the plugin provides; see [ui kit](/docs/studio/plugin/studio/ui-kit).
+
+What changes in a third-party frame:
+
+| In the workspace page | In a framed `studio` entry |
+| --- | --- |
+| Access the workspace `document` or `window` | No. The view's document is `ref.current.ownerDocument`; workspace mouse and keyboard listeners are not available. |
+| Pass a function as `when` | Only a string expression is accepted; a function throws at registration. Use `app.services.ui.context.set` and see [when and context](/docs/studio/plugin/studio/ui#when-and-context). |
+| `app.services.widgets.register` / `registerMany` | Throws. Editor widgets can only be registered by built-in plugins; `get` / `list` / `has` still work. `app.game.widgets` on the runtime side is unchanged. |
+| Use the workspace argument in `onClick(workspace)`, or the focus context passed to a keybinding handler | `onClick` receives an unusable stub whose `getContext()` throws; a keybinding handler receives no real focus context. Put focus gating in `when`. |
+| Read and write the clipboard | Only `navigator.clipboard.writeText` is available, for a few seconds after the author interacts with the plugin's own UI; clipboard reads are unavailable. |
+| Use `localStorage` | Available, but scoped to the plugin's own origin; values saved while the plugin ran in the workspace page are not carried over. |
+| Make direct external network requests with `fetch` | Blocked. |
+| Register tests and rely on `checkAvailability` or a select parameter's `options` | `checkAvailability` is not called, and select parameters have no options. |
+| Call `execute` and read inputs lazily | Studio pre-reads every declared data input before calling `execute`; `ctx.resolveInput` returns that snapshot. Runtime and in-page preview stay lazy. |
+| Commit a story action and query `describe` synchronously | The row is inserted a moment after the action is committed; `describe` shows the action's `label` until the first answer arrives. |
+| Pass `virtualGroups` / `resolveAssetPreviewUrl` to `AssetSelector`, or a scope to `useFreezeGuard(scope)` | Those options and the scope are ignored. |
 
 ## definePlugin
 
@@ -20,7 +44,7 @@ export default definePlugin({
 });
 ```
 
-`setup(app)` runs when the workspace window loads the plugin. It may be async. Return a cleanup to run on unload — or return nothing, since the host tracks every registration anyway.
+`setup(app)` runs when the workspace loads the plugin into its execution context — a third-party plugin's own frame, or the workspace page for a built-in. It may be async. Return a cleanup to run on unload — or return nothing, since the host tracks every registration anyway.
 
 ## The `app` object
 
@@ -29,7 +53,7 @@ export default definePlugin({
 | `app.plugin` | `PluginIdentity` | Identity: `id`, `name`, `version`, `publisher`. |
 | `app.manifest` | `NormalizedPluginManifestV2` | The normalized manifest. |
 | `app.services` | `PluginServices` | The curated editor API — the service families below. |
-| `app.privileged` | `BoundPrivilegedFacade` | Elevated capabilities (filesystem, bash) gated by manifest permissions. |
+| `app.privileged` | `BoundPrivilegedFacade` | Elevated capabilities (filesystem, bash, and a plugin-run agent's tools) gated by manifest permissions. |
 
 ## Services
 
@@ -37,8 +61,8 @@ export default definePlugin({
   <Card title="storage" href="/docs/studio/plugin/studio/storage" description="Per-plugin JSON storage, scoped to the project." />
   <Card title="assets" href="/docs/studio/plugin/studio/assets" description="Read the project's assets and turn them into object URLs." />
   <Card title="i18n" href="/docs/studio/plugin/studio/i18n" description="The editor's language, for localizing your own strings." />
-  <Card title="ui" href="/docs/studio/plugin/studio/ui" description="Contribute panels, actions, editor tabs, keybindings, and notifications." />
-  <Card title="widgets" href="/docs/studio/plugin/studio/widgets" description="Register UI-editor widget modules." />
+  <Card title="ui" href="/docs/studio/plugin/studio/ui" description="Contribute panels, actions, editor tabs, keybindings, context keys, and notifications." />
+  <Card title="widgets" href="/docs/studio/plugin/studio/widgets" description="Read UI-editor widget types; registering widget modules is built-in only." />
   <Card title="story" href="/docs/studio/plugin/studio/story" description="Scene-editor palette actions that insert story blocks." />
   <Card title="blueprintNodes" href="/docs/studio/plugin/studio/blueprint-nodes" description="Register blueprint node definitions and dynamic select options." />
   <Card title="agent" href="/docs/studio/plugin/studio/agent-tools" description="Offer tools to the AI agents an author connects to Studio." />
@@ -50,7 +74,7 @@ Four more are on `app.services` and have no page of their own yet:
 | --- | --- |
 | `workspace` | Whether project data may be written right now (`frozen`, `freezeReason`, `onFreezeChange`), and `registerReloader` — re-read what you hold when the project's documents have been replaced under you. |
 | `textEditor` | `registerLanguage`, `registerPreview`, `registerAction` for Studio's text editor. |
-| `tests` | Checks an author runs against their own game from Run > Test: `protocolVersion`, `register`, `registerMany`. Nothing to do with your plugin's unit tests — a test here is started by the author and reports into the Test Report tab. Every id must be listed in `contributes.tests`. |
+| `tests` | Checks an author runs against their own game from Run > Test: `protocolVersion`, `register`, `registerMany`. Nothing to do with your plugin's unit tests — a test here is started by the author and reports into the Test Report tab. Every id must be listed in `contributes.tests`. In a third-party framed entry, `checkAvailability` is not called and select parameters have no options. |
 | `voice` | `listUnits(localeCode?)` — the project's voice units, read-only. |
 
 Two more pages cover what is not a service:
@@ -71,5 +95,5 @@ These hold across every service that registers something.
 - **Blueprint node registration returns `void`.** Node definitions are session-persistent — removing one would orphan nodes in open documents — so there is nothing to dispose.
 
 <Callout type="warn">
-Plugins are not sandboxed. The Studio API is a curated whitelist, but `app.privileged` reaches the real filesystem and shell once the manifest declares the matching permission. Everything runs with Studio's own access.
+A third-party `studio` entry runs in its own frame, but that frame is not a permission sandbox. The Studio API is a curated whitelist; `app.privileged` executes approved filesystem and shell operations against the real machine, and the `runtime` entry remains unisolated game code.
 </Callout>

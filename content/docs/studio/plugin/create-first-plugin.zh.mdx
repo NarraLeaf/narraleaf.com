@@ -95,10 +95,10 @@ Studio 会从 `contributes` **派生**出安装时的权限提示。不要把 `r
 
 每个入口都是一个预打包的 ESM 文件。它们在物理上是隔离的：从 runtime 入口导入 `narraleaf-studio/plugin` 会抛出错误
 
-- **`entries.studio`** 在编辑器（工作区窗口）中加载。它与 `narraleaf-studio/plugin` 交互，可以注册面板、操作、快捷键、蓝图节点的编辑器元数据、控件和语言包
-- **`entries.runtime`** 在每种游戏环境中加载——开发模式、预览和导出的生产构建。它与 `narraleaf-studio/runtime` 交互，注册真正运行的代码：蓝图节点的 `execute`、控件渲染器
+- **`entries.studio`** 在编辑器（工作区窗口）中加载。它与 `narraleaf-studio/plugin` 交互。第三方入口运行在自己的 `app://pf-<摘要>` 帧中，只能通过插件 API 访问 Studio：它可以注册面板、操作、快捷键、蓝图节点的编辑器元数据与语言包，但不能注册 UI 编辑器的控件模块。内建插件仍在工作区页面中运行，可以注册控件模块
+- **`entries.runtime`** 在每种游戏环境中加载——开发模式、预览和导出的生产构建。它与 `narraleaf-studio/runtime` 交互，注册真正运行的代码：蓝图节点的 `execute`、控件渲染器。runtime 入口不隔离：它是游戏代码
 
-只声明你需要的部分。纯 UI 插件只需要 `studio`。如果插件的蓝图节点必须在发布游戏中运行，则**两者都需要**——`studio` 入口用于编辑器，`runtime` 入口用于游戏
+只声明你需要的部分。纯 UI 插件只需要 `studio`。如果插件的蓝图节点必须在发布游戏中运行，则**两者都需要**——`studio` 入口用于编辑器，`runtime` 入口用于游戏。第三方 `studio` 入口碰不到工作区的 DOM、`window` 与 React 树；每个视图都渲染在插件自己源上、不带脚本的帧里。视图文档请使用 `ref.current.ownerDocument`，完整边界与帧内差异见 [Studio 入口如何运行](/zh/docs/studio/plugin/studio#how-a-studio-entry-runs)
 
 <Callout type="warn">
 只从 `studio` 入口注册的蓝图节点会出现在编辑器的节点选板中，但在发布游戏里没有对应代码。它能在编辑器内预览中运行（studio 入口同样携带 `execute`），但在 Dev Mode 和游戏里，图会在这个节点处报错停止。请同时从 runtime 入口注册它
@@ -182,7 +182,7 @@ execute: async ctx => {
 }
 ```
 
-如果要读取的是**已连线的数据输入引脚**而不是静态字段，请使用 `ctx.resolveInput?.(pinId)`。它会沿着连线惰性求值，引脚未连线或未声明时返回 `undefined`
+如果要读取的是**已连线的数据输入引脚**而不是静态字段，请使用 `ctx.resolveInput?.(pinId)`。在 runtime 入口和内建插件的页面内 studio 预览中，它会沿着连线惰性求值；在第三方帧中的 `studio` 入口里，Studio 会在调用 `execute` 前读取所有已声明的数据输入，`ctx.resolveInput` 返回的就是这份快照。引脚未连线或未声明时返回 `undefined`
 
 ```ts
 execute: async ctx => {

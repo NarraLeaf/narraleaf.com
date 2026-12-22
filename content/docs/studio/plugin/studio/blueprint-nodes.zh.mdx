@@ -42,7 +42,7 @@ description: 在编辑器侧注册蓝图节点定义与动态下拉选项
 
 ## execute 与节点上下文
 
-`execute(ctx)` 收到的是一个窄而固定的上下文——`params`、`resolveInput`、`eventName`、`eventPayload`、`signal` 和 `game`。`ctx.game` 就是那个受能力把关的游戏面，与 runtime 入口的 `setup(app)` 收到的 `app.game` 是同一个对象
+`execute(ctx)` 收到的是一个窄而固定的上下文——`params`、`resolveInput`、`eventName`、`eventPayload`、`signal` 和 `game`。`ctx.game` 就是那个受能力把关的游戏面，与 runtime 入口的 `setup(app)` 收到的 `app.game` 是同一个对象。在第三方帧的 `studio` 入口中，Studio 会在调用 `execute` 前读取所有已声明的数据输入，因此 `ctx.resolveInput` 返回的是这份预读取快照；在 runtime 入口和内建插件的页面内预览中，它仍然惰性求值
 
 ```ts
 execute: async ctx => {
@@ -117,7 +117,7 @@ app.services.blueprintNodes.notifyDynamicSelectOptionsChanged();
 声明为 `{ kind: "select", dynamicOptionsSource: "yourname.plugin.items" }` 的检查器参数会渲染该源返回的选项
 
 <Callout type="info">
-要读取已连线的**数据输入引脚**，在 `execute` 内调用 `ctx.resolveInput?.(pinId)`。它沿着连线惰性求值，对未连线或未声明的引脚返回 `undefined`。卡片上的静态字段仍然来自 `inspectorParams` + `ctx.params`
+要读取已连线的**数据输入引脚**，在 `execute` 内调用 `ctx.resolveInput?.(pinId)`。在 runtime 入口和内建插件的页面内预览中，它沿着连线惰性求值。在第三方帧的 `studio` 入口中，Studio 会在调用 `execute` 前预先读取所有已声明的数据输入，`resolveInput` 返回该快照，而不会在执行途中再向 Studio 求值。对未连线或未声明的引脚，它仍返回 `undefined`。卡片上的静态字段仍然来自 `inspectorParams` + `ctx.params`
 </Callout>
 
 ## 插件缺失时 [#when-the-plugin-is-missing]

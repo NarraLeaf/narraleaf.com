@@ -1,27 +1,27 @@
 ---
 title: widgets
-description: UI エディターのウィジェットモジュール――カスタムウィジェットのエディター側――を登録する
+description: UI エディターのウィジェット型を読み、組み込みプラグインでエディター側のウィジェットモジュールを登録する
 ---
 
-`app.services.widgets` は**ウィジェットモジュール**を登録します。これはカスタムウィジェット型のエディター側半分です。1 つのモジュールが、そのウィジェットのキャンバス上のレンダリング、プロパティ検査パネル、ドッカーバーのコントロールを担います。同じ型のゲーム側レンダラーは、runtime エントリーから [`app.game.widgets`](/ja/docs/studio/plugin/api-reference) を使って別途登録します。
+`app.services.widgets` は**UI エディターのウィジェットモジュール**、つまりカスタムウィジェット型のエディター側半分を公開します。1 つのモジュールが、そのウィジェットのキャンバス上のレンダリング、プロパティ検査パネル、ドッカーバーのコントロールを担います。**サードパーティプラグインのフレーム内 `studio` エントリーはウィジェットモジュールを登録できません**：`register` と `registerMany` は呼び出すとすぐに例外を投げ、`get`、`list`、`has` は登録済みの型を読み取れます。エディターウィジェットは Studio の UI エディターの内部に描かれるため、ワークスペースページで動く組み込みプラグインだけが登録できます。ウィジェット型のゲーム側レンダラーは引き続き runtime エントリーから [`app.game.widgets`](/ja/docs/studio/plugin/api-reference) を使って別途登録します。runtime エントリーは隔離されません。
 
-各 `type` は `contributes.widgets` に、あなたのプラグイン id を前置して宣言されていなければなりません。
+各ウィジェットの `type` は `contributes.widgets` に、あなたのプラグイン id を前置して宣言されていなければなりません。
 
 ## メソッド
 
 | メソッド | シグネチャ | 備考 |
 | --- | --- | --- |
-| `register` | `(module: PluginWidgetModule) => PluginCleanup` | |
-| `registerMany` | `(modules: PluginWidgetModule[]) => PluginCleanup` | |
-| `get` | `(type: string) => PluginWidgetTypeInfo \| undefined` | |
-| `list` | `() => PluginWidgetTypeInfo[]` | |
-| `has` | `(type: string) => boolean` | |
+| `register` | `(module: PluginWidgetModule) => PluginCleanup` | 組み込みプラグインのみ。サードパーティのフレーム内 `studio` エントリーでは例外。 |
+| `registerMany` | `(modules: PluginWidgetModule[]) => PluginCleanup` | 組み込みプラグインのみ。サードパーティのフレーム内 `studio` エントリーでは例外。 |
+| `get` | `(type: string) => PluginWidgetTypeInfo \| undefined` | フレーム内エントリーでも利用可能。 |
+| `list` | `() => PluginWidgetTypeInfo[]` | フレーム内エントリーでも利用可能。 |
+| `has` | `(type: string) => boolean` | フレーム内エントリーでも利用可能。 |
 
 `get` と `list` が返すのはウィジェット型の説明であり、そのモジュールではありません。`PluginWidgetTypeInfo` は `{ type, displayName, extends?, ownerPluginId? }` で、Studio 自身のウィジェットには `ownerPluginId` がありません。
 
 ## PluginWidgetModule
 
-エディターのコールバックが受け取るのは、インターフェースドキュメントを読み要素を書き込む `documentService` と、ドッカーバーの場合はさらに選択を読み取り移動する `stateService` です。それらからワークスペースのほかのものには到達できません。
+以下のモジュールの形は組み込みプラグインに当てはまります。エディターのコールバックが受け取るのは、インターフェースドキュメントを読み要素を書き込む `documentService` と、ドッカーバーの場合はさらに選択を読み取り移動する `stateService` です。それらからワークスペースのほかのものには到達できません。
 
 | メンバー | 型 | 備考 |
 | --- | --- | --- |
@@ -43,11 +43,12 @@ description: UI エディターのウィジェットモジュール――カス�
 モジュールに `registerBlueprintNodes` はありません。ウィジェットのノードは [`app.services.blueprintNodes`](/ja/docs/studio/plugin/studio/blueprint-nodes) で登録してください。
 
 ```ts
+// 組み込みプラグインのみ。サードパーティのフレーム内 studio エントリーでは例外。
 app.services.widgets.register(myWidgetModule);
 ```
 
 <Callout type="info">
-公開したゲームでレンダリングされなければならないウィジェットには、両方の半分が必要です。エディター用のこのモジュールと、runtime エントリーから `app.game.widgets` で登録するゲーム側のレンダラーです。エディターモジュールだけを登録すると、ウィジェットはキャンバス上には現れますが、Dev Mode とゲームではその位置に **Unknown widget**（不明なウィジェット）のブロックが描かれます。
+組み込みプラグインでは、公開したゲームでレンダリングされなければならないウィジェットに両方の半分が必要です。エディター用のこのモジュールと、runtime エントリーから `app.game.widgets` で登録するゲーム側のレンダラーです。エディターモジュールだけを登録すると、ウィジェットはキャンバス上には現れますが、Dev Mode とゲームではその位置に **Unknown widget**（不明なウィジェット）のブロックが描かれます。サードパーティの runtime エントリーはゲーム側の `app.game.widgets` レンダラーを登録できますが、エディターのウィジェットモジュールは追加できません。
 </Callout>
 
 ## レンダリングの props [#render-props]

@@ -1,27 +1,27 @@
 ---
 title: widgets
-description: Register UI-editor widget modules — the editor side of a custom widget.
+description: Read UI-editor widget types, and register editor-side widget modules in built-in plugins.
 ---
 
-`app.services.widgets` registers **widget modules**: the editor half of a custom widget type. A module owns the widget's canvas rendering, its property inspector, and its docker-bar controls. The game-side renderer for the same type is registered separately from the runtime entry with [`app.game.widgets`](/docs/studio/plugin/api-reference).
+`app.services.widgets` exposes **UI-editor widget modules**, the editor half of a custom widget type. A module owns the widget's canvas rendering, property inspector, and docker-bar controls. **A third-party plugin's framed `studio` entry cannot register a widget module**: `register` and `registerMany` throw immediately, while `get`, `list`, and `has` still read the registered types. Editor widgets draw inside Studio's UI editor, so only built-in plugins, which run in the workspace page, can register them. The game-side renderer for a widget type is still registered separately from the runtime entry with [`app.game.widgets`](/docs/studio/plugin/api-reference); runtime entries are not isolated.
 
-Each `type` must be declared in `contributes.widgets`, prefixed with your plugin id.
+Each widget `type` must be declared in `contributes.widgets`, prefixed with your plugin id.
 
 ## Methods
 
 | Method | Signature | Notes |
 | --- | --- | --- |
-| `register` | `(module: PluginWidgetModule) => PluginCleanup` | |
-| `registerMany` | `(modules: PluginWidgetModule[]) => PluginCleanup` | |
-| `get` | `(type: string) => PluginWidgetTypeInfo \| undefined` | |
-| `list` | `() => PluginWidgetTypeInfo[]` | |
-| `has` | `(type: string) => boolean` | |
+| `register` | `(module: PluginWidgetModule) => PluginCleanup` | Built-in plugins only; throws in a framed third-party `studio` entry. |
+| `registerMany` | `(modules: PluginWidgetModule[]) => PluginCleanup` | Built-in plugins only; throws in a framed third-party `studio` entry. |
+| `get` | `(type: string) => PluginWidgetTypeInfo \| undefined` | Available in framed entries. |
+| `list` | `() => PluginWidgetTypeInfo[]` | Available in framed entries. |
+| `has` | `(type: string) => boolean` | Available in framed entries. |
 
 `get` and `list` describe a widget type rather than return its module. `PluginWidgetTypeInfo` is `{ type, displayName, extends?, ownerPluginId? }`; `ownerPluginId` is absent for Studio's own widgets.
 
 ## PluginWidgetModule
 
-The editor callbacks receive `documentService`, which reads the interface document and writes elements, and, for the docker bar, `stateService`, which reads and moves the selection. Nothing else in the workspace is reachable from them.
+The module shape below applies to built-in plugins. Their editor callbacks receive `documentService`, which reads the interface document and writes elements, and, for the docker bar, `stateService`, which reads and moves the selection. Nothing else in the workspace is reachable from them.
 
 | Member | Type | Notes |
 | --- | --- | --- |
@@ -43,11 +43,12 @@ The editor callbacks receive `documentService`, which reads the interface docume
 A module has no `registerBlueprintNodes`. Register a widget's nodes with [`app.services.blueprintNodes`](/docs/studio/plugin/studio/blueprint-nodes).
 
 ```ts
+// Built-in plugins only; throws in a framed third-party studio entry.
 app.services.widgets.register(myWidgetModule);
 ```
 
 <Callout type="info">
-A widget that must render in shipped games needs both halves: this module for the editor, and a game-side renderer registered from the runtime entry with `app.game.widgets`. Registering only the editor module shows the widget on the canvas, but Dev Mode and the game draw an **Unknown widget** block in its place.
+For a built-in plugin, a widget that must render in shipped games needs both halves: this module for the editor, and a game-side renderer registered from the runtime entry with `app.game.widgets`. Registering only the editor module shows the widget on the canvas, but Dev Mode and the game draw an **Unknown widget** block in its place. A third-party runtime entry can still register the game-side `app.game.widgets` renderer, but it cannot add the editor widget module.
 </Callout>
 
 ## Render props
