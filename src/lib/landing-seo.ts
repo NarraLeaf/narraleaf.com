@@ -1,5 +1,5 @@
 import { type Locale } from './i18n';
-import { blogRoute, downloadRoute, projectRoute, tutorialsRoute } from './shared';
+import { blogRoute, downloadRoute, projectRoute, reactRoute, tutorialsRoute } from './shared';
 
 /**
  * The pages outside the documentation tree: what each one is called in a search
@@ -11,7 +11,7 @@ import { blogRoute, downloadRoute, projectRoute, tutorialsRoute } from './shared
  * title that differs between the page and its card is the shape of a result
  * that reads as a redirect.
  */
-export type LandingPageKey = 'home' | 'download' | 'project' | 'blog' | 'tutorials';
+export type LandingPageKey = 'home' | 'download' | 'project' | 'react' | 'blog' | 'tutorials';
 
 export type LandingPageSeo = {
   /** The full `<title>`, product name included: these pages set it outright. */
@@ -25,6 +25,7 @@ export const landingPaths: Record<LandingPageKey, string> = {
   home: '/',
   download: downloadRoute,
   project: projectRoute,
+  react: reactRoute,
   blog: blogRoute,
   tutorials: tutorialsRoute,
 };
@@ -122,6 +123,41 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
         'NarraLeaf Project',
         'React ビジュアルノベル プレイヤー',
         'ビジュアルノベル エコシステム',
+      ],
+    },
+  },
+  react: {
+    en: {
+      title: 'NarraLeaf-React: Interactive Narrative Player for React Apps',
+      description:
+        'NarraLeaf-React is a TypeScript interactive narrative player framework whose primary rendering uses React DOM and CSS without a Canvas or WebGL rendering engine; it embeds in existing React projects, lets the host own saves, and excludes a visual editor and standalone app packaging',
+      keywords: [
+        'NarraLeaf-React',
+        'React visual novel',
+        'React interactive narrative',
+        'embed visual novel in React',
+      ],
+    },
+    zh: {
+      title: 'NarraLeaf-React：面向 React 应用的交互叙事播放器框架',
+      description:
+        'NarraLeaf-React 是以 TypeScript 编写、主渲染基于 React DOM 与 CSS 的交互叙事播放器框架，不经 Canvas 或 WebGL 渲染引擎，可嵌入现有 React 项目，存档由宿主掌控，不含可视化编辑器与独立端打包能力',
+      keywords: [
+        'NarraLeaf-React',
+        'React 视觉小说',
+        'React 交互叙事',
+        '在 React 中嵌入视觉小说',
+      ],
+    },
+    ja: {
+      title: 'NarraLeaf-React：React アプリ向けインタラクティブノベルプレイヤー',
+      description:
+        'NarraLeaf-React は TypeScript で書かれた React 向けインタラクティブノベルプレイヤーフレームワークで、メイン描画は React DOM と CSS を使い Canvas や WebGL の描画エンジンに依存せず、既存の React プロジェクトへ組み込め、セーブはホスト側が管理し、ビジュアルエディターや単体アプリのパッケージングは含みません',
+      keywords: [
+        'NarraLeaf-React',
+        'React ビジュアルノベル',
+        'React インタラクティブノベル',
+        'React アプリ ノベル 組み込み',
       ],
     },
   },

@@ -19,6 +19,7 @@ import {
   Leaf,
 } from 'lucide-react';
 import { isLocale, localizedPath } from '@/lib/i18n';
+import { reactRoute } from '@/lib/shared';
 import { jsonLdScript, landingMetadata } from '@/lib/seo';
 import { studioApplicationJsonLd } from '@/lib/structured-data';
 import { getStudioRelease } from '@/lib/studio-release';
@@ -52,7 +53,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
   if (!isLocale(lang)) notFound();
   const t = homepage(lang);
   const url = (path: string) => localizedPath(path, lang);
-  const react = url('/react');
+  const react = url(reactRoute);
   const project = url('/project');
   const release = await getStudioRelease();
   const download = url('/download');

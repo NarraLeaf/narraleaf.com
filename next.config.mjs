@@ -88,6 +88,18 @@ const config = {
     ];
   },
   async redirects() {
+    const legacyReactRedirects = [
+      {
+        source: '/react',
+        destination: '/narraleaf-react',
+        statusCode: 301,
+      },
+      {
+        source: '/react/:path*',
+        destination: '/narraleaf-react/:path*',
+        statusCode: 301,
+      },
+    ];
     const docsRedirects = [
       // Team's pages lived under Studio's until they became a tab of their own.
       {
@@ -153,6 +165,12 @@ const config = {
     ];
 
     return [
+      ...legacyReactRedirects,
+      ...legacyReactRedirects.map((redirect) => ({
+        ...redirect,
+        source: `/:lang(en|zh|ja)${redirect.source}`,
+        destination: `/:lang${redirect.destination}`,
+      })),
       ...docsRedirects,
       ...docsRedirects.map((redirect) => ({
         ...redirect,

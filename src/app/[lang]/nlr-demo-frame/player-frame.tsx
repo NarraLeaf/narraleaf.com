@@ -32,7 +32,7 @@ import {
   Word,
   type WordRenderProps,
 } from 'narraleaf-react';
-import { createIntroduction } from '../react/story';
+import { createIntroduction } from '../narraleaf-react/story';
 import demoClassImage from '@/assets/demo/demo-class.webp';
 import demoHallImage from '@/assets/demo/demo-hall.webp';
 import demoNarraImage from '@/assets/demo/demo-narra.webp';

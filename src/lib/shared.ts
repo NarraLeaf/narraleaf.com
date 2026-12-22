@@ -35,6 +35,7 @@ export const docsRoute = '/docs';
 export const blogRoute = '/blog';
 export const tutorialsRoute = '/tutorials';
 export const downloadRoute = '/download';
+export const reactRoute = '/narraleaf-react';
 export const projectImageRoute = '/og/project';
 /**
  * Card images for the pages outside the documentation tree.

@@ -6,7 +6,7 @@ import { homepage } from './copy';
 import { Cinema, HeaderTools, MobileMenu } from './media';
 import { githubRepoUrl } from '@/lib/layout.shared';
 import { GithubLogo } from '@/components/brand-icons';
-import { siteLogoPath } from '@/lib/shared';
+import { reactRoute, siteLogoPath } from '@/lib/shared';
 import { topLevelNavItems, type TopLevelNavKey } from '@/lib/top-level-nav';
 
 export const reactRepository = 'https://github.com/NarraLeaf/narraleaf-react';
@@ -32,7 +32,7 @@ export function LandingLayout({
   const url = (path: string) => localizedPath(path, lang);
   const download = url('/download');
   const studio = reactPage ? url('/') : url('/docs/studio');
-  const react = url('/react');
+  const react = url(reactRoute);
   const project = url('/project');
   const nav = topLevelNavItems(lang);
   const current = active ?? (reactPage ? 'react' : undefined);
@@ -76,7 +76,7 @@ export function LandingLayout({
               >
                 <GithubLogo />
               </a>
-              <HeaderTools lang={lang} path={path ?? (reactPage ? '/react' : undefined)} />
+              <HeaderTools lang={lang} path={path ?? (reactPage ? reactRoute : undefined)} />
               <Link className="pill" href={download}>
                 {t.navDownload}
                 <ArrowRight />

@@ -3,7 +3,7 @@ import { blogSource, pagesWrittenIn, projectSource, source } from '@/lib/source'
 import { blogPostLocales, publishedBlogSlugs } from '@/lib/blog';
 import { i18n, type Locale, localizedPath } from '@/lib/i18n';
 import { absoluteUrl } from '@/lib/seo';
-import { blogRoute, docsRoute, downloadRoute, projectRoute, tutorialsRoute } from '@/lib/shared';
+import { blogRoute, docsRoute, downloadRoute, projectRoute, reactRoute, tutorialsRoute } from '@/lib/shared';
 import { tutorialLocales, tutorialSeries, tutorialSlugs } from '@/lib/tutorials';
 
 /**
@@ -173,7 +173,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 1,
     }),
-    ...localizedEntries('/react', [...i18n.languages], {
+    ...localizedEntries(reactRoute, [...i18n.languages], {
       changeFrequency: 'monthly',
       priority: 0.9,
     }),

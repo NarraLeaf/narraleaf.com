@@ -1,0 +1,181 @@
+{
+  "version": "v1.5.1",
+  "badges": [
+    "Open source on npm",
+    "React DOM + CSS rendering",
+    "No Canvas/WebGL renderer required"
+  ],
+  "headlineTop": "Embed visual novels",
+  "headlineAccent": "as native components",
+  "headlineBottom": "in your React app",
+  "lead": "A lightweight interactive narrative player framework driven by React DOM and CSS, written in TypeScript, with replaceable components that fit into an existing React project",
+  "start": "Quick start docs",
+  "repo": "GitHub repository",
+  "npm": "npm package",
+  "install": "Install NarraLeaf-React",
+  "copy": "Copy install command",
+  "copied": "Copied",
+  "preview": "Live runtime stage",
+  "previewStatus": "Local live demo",
+  "codeTabs": [
+    [
+      "story.ts",
+      "Write the story"
+    ],
+    [
+      "App.tsx",
+      "Embed in your app"
+    ],
+    [
+      "CustomDialog.tsx",
+      "Customize the UI"
+    ]
+  ],
+  "codeStory": "import { Character, Dissolve, Menu, Scene, Story } from \"narraleaf-react\";\n\nconst emma = new Character(\"Emma\");\nconst scene = new Scene(\"morning\");\n\nscene.action([\n  scene.background.char(\"/bg_park.png\", new Dissolve({ duration: 500 })),\n  emma.say`Good morning, Alex!`,\n  emma.say`Want to grab breakfast?`,\n  Menu.prompt(\"What should I do?\")\n    .choose(\"Let's get breakfast\", [emma.say`Then let's go!`])\n    .choose(\"It's too early\", [emma.say`Fine, let's sit for a while`]),\n]);\n\nexport const story = new Story(\"Morning walk\").entry(scene);",
+  "codeApp": "\"use client\";\n\nimport { Game, GameProviders, Player } from \"narraleaf-react\";\nimport { story } from \"./story\";\nimport { GameDialog } from \"./CustomDialog\";\n\nconst game = new Game({ dialog: GameDialog });\n\nexport default function App() {\n  return (\n    <GameProviders game={game}>\n      <Player\n        story={story}\n        width=\"100%\"\n        height=\"100%\"\n        onReady={({ liveGame }) => liveGame.newGame()}\n      />\n    </GameProviders>\n  );\n}",
+  "codeDialog": "import { Dialog, Nametag, Texts, useDialog } from \"narraleaf-react\";\n\nexport function GameDialog() {\n  const { isNarrator } = useDialog();\n\n  return (\n    <Dialog className=\"rounded-2xl border border-white/15 bg-black/70 px-6 py-4\">\n      {!isNarrator && <Nametag className=\"font-semibold\" color=\"#82dff4\" />}\n      <Texts defaultColor=\"white\" fontSize={18} />\n    </Dialog>\n  );\n}",
+  "scenarioEyebrow": "Real product scenarios",
+  "scenarioTitle": "A story is only one part of a larger web product",
+  "scenarioIntro": "Bring character dialogue, branching choices and state feedback into the existing frontend experience without leaving the host application",
+  "scenarios": [
+    [
+      "Game and IP sites or H5 campaign pages",
+      "Embed character profile shorts and launch warm-up stories directly in Next.js or an existing campaign site without leaving the main site or opening a separate game page"
+    ],
+    [
+      "Interactive product onboarding and marketing",
+      "Replace long feature docs with lightweight branching character dialogue and let the host connect choices to analytics and business endpoints through custom Services or callbacks"
+    ],
+    [
+      "Online education, language learning and simulations",
+      "Host apps can connect backend APIs, scores, learning progress and account systems through custom Services or React components"
+    ],
+    [
+      "AI character interaction and web narrative apps",
+      "Keep dialogue logic and streaming responses in the host backend while NarraLeaf-React provides character staging, history rollback and media elements, with transitions, video and sound marked as beta features in the docs"
+    ]
+  ],
+  "foundationEyebrow": "Core engineering foundation",
+  "foundationTitle": "Four runtime mechanisms built for frontend architects",
+  "foundationIntro": "Not generic customization claims, but engineering capabilities that fit directly into an existing React stack",
+  "foundation": [
+    [
+      "Native React DOM + CSS",
+      "Primary rendering uses React components and CSS without a Canvas or WebGL rendering engine, so host Tailwind CSS and React component patterns remain usable while outer routing, auth state and business state stay with the host",
+      "React DOM · CSS"
+    ],
+    [
+      "Static action tree and arbitrary-point serialization",
+      "Scene actions are built into an analyzable tree before playback, asynchronous performances run through interruptible Awaitables and Timelines, and StackModel keeps the execution stack so serialize and deserialize can save or restore any point",
+      "StackModel · serialize"
+    ],
+    [
+      "Headless UI control and decoupled routing",
+      "Dialogs, choice menus, notifications, NVL and other UI components can be replaced with custom React components; in-game multi-page flows use LayoutRouter with Layout and Page, and the docs include patterns for custom fonts, quick menus, galleries and saves",
+      "LayoutRouter · custom UI"
+    ],
+    [
+      "On-demand Puppet backends for dynamic characters",
+      "Live2D and Spine runtimes are not bundled; connect external renderers through the decoupled Puppet backend API, with Puppet handling stage position, layers, camera and saved state while the backend draws models under its own license",
+      "Puppet backend"
+    ]
+  ],
+  "compareEyebrow": "Architecture selection",
+  "compareTitle": "Review the frontend architecture with one table",
+  "compareIntro": "Typical architectural differences, framed to help technical leads choose between an existing React stack and a separate narrative runtime",
+  "compareHeaders": [
+    "Evaluation area",
+    "NarraLeaf-React (native React DOM)",
+    "Canvas web frameworks (e.g. Pixi'VN)",
+    "Standalone engine export (iframe embed)"
+  ],
+  "compareRows": [
+    [
+      "Rendering layer and dependencies",
+      "Primary rendering uses React DOM + CSS with no graphics rendering engine",
+      "Depends on PixiJS (Canvas / WebGL / WebGPU)",
+      "Standalone runtime black box"
+    ],
+    [
+      "Style and design system integration",
+      "Can use host Tailwind CSS, component library and design tokens",
+      "Requires an extra UI layer stacked and synchronized over the canvas",
+      "Fully isolated styles make visual consistency harder"
+    ],
+    [
+      "Low-end mobile and embedded browsers",
+      "No GPU context overhead; compatibility follows the host page",
+      "More affected by WebGL performance and memory limits",
+      "Heavier payload and longer first paint"
+    ],
+    [
+      "Host state and business communication",
+      "Same component tree can access host-provided state and API callbacks while outer routing stays with the host",
+      "Needs a state bridge between rendering engine and frontend framework",
+      "Relies on postMessage across frames with more maintenance"
+    ],
+    [
+      "Typical fit",
+      "Interactive stories inside existing web, SaaS or marketing sites",
+      "Standalone web games built around complex 2D effects",
+      "Playable web demos of an existing standalone game"
+    ]
+  ],
+  "compareNote": "The table describes typical architecture differences; actual performance depends on the implementation and content scale",
+  "aiEyebrow": "Vibe Coding · AI-assisted development",
+  "aiTitle": "Type-safe narrative APIs for AI-assisted development",
+  "aiBody": "Traditional visual novel tools often rely on private scripting languages (DSL), where LLMs can invent non-existent commands; NarraLeaf-React uses TypeScript classes and chainable APIs, with scene parameters, transitions and character actions checked at development time by the compiler and type system, giving Cursor, Claude Code and Codex a concrete API to work with while generated output still needs developer review",
+  "aiResourcesTitle": "Plug in developer context in one step",
+  "aiResources": [
+    [
+      "204 docs pages in each language",
+      "Core APIs, player, elements, custom UI and common solutions across English, Chinese and Japanese",
+      "Read docs"
+    ],
+    [
+      "Native LLM index",
+      "/llms.txt and /llms-full.txt let AI coding tools pull the documentation index and full docs across all three languages",
+      "Open /llms.txt"
+    ],
+    [
+      "Context7 listing",
+      "Search the documentation already indexed on the site through Context7 inside your IDE",
+      "View Context7"
+    ],
+    [
+      "Agent Skill (reserved)",
+      "A dedicated NarraLeaf-React Agent Skill entry will publish its install command here once available",
+      "Planned"
+    ]
+  ],
+  "faqEyebrow": "FAQ",
+  "faqTitle": "Facts and boundaries to know before starting",
+  "faq": [
+    [
+      "Is NarraLeaf-React a full engine or visual editor?",
+      "No — NarraLeaf-React focuses on playing interactive stories in web and React apps; it does not include a visual editor or standalone desktop and mobile packaging, which belong to NarraLeaf Studio"
+    ],
+    [
+      "When should I use NarraLeaf-React instead of NarraLeaf Studio?",
+      "Choose NarraLeaf-React when a story runs inside an existing React site, campaign page, course or web app maintained by frontend engineers; choose NarraLeaf Studio 2.0 when shipping a standalone visual novel or when writers and artists do not code, and Studio 2.0 itself is free and open source under MPL-2.0"
+    ],
+    [
+      "Where are saves stored, and can I use my own user system?",
+      "NarraLeaf-React provides serialize() and deserialize() interfaces plus a SavedGame payload without fixing storage or bundling accounts and cloud sync; the host can save to localStorage, IndexedDB, files or its own server and connect an existing user system, while auth, cross-device sync and migration remain host responsibilities"
+    ],
+    [
+      "Does it support Live2D, Spine, custom fonts and a CG gallery?",
+      "Live2D and Spine are not built-in renderers and their runtimes are not bundled; register an external backend through Puppet, which handles stage position, layers, camera and saved state while the backend draws the model under its own license; custom fonts work through CSS and Texts / Item settings; Gallery provides a data service plus a custom-page example rather than a fixed gallery UI"
+    ]
+  ],
+  "ctaTitle": "Run the first scene in your React project",
+  "ctaBody": "From install and embedding to custom UI, the docs cover the full path, or go straight to the source and npm package",
+  "ctaDocs": "Read docs",
+  "ctaRepo": "GitHub repository",
+  "ctaNpm": "npm package",
+  "ecosystemBadge": "Studio 2.0 official release",
+  "ecosystemTitle": "The same narrative runtime can start from a visual editor",
+  "ecosystemBody": "NarraLeaf-React also serves as the live preview and runtime foundation for NarraLeaf Studio 2.0; if your team includes non-coding writers and artists, or you plan to ship a standalone cross-platform visual novel, start with the Studio 2.0 visual editor",
+  "studioLink": "Explore NarraLeaf Studio",
+  "projectLink": "Learn about NarraLeaf Project"
+}
