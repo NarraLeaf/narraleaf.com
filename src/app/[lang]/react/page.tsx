@@ -10,6 +10,7 @@ import { LandingLayout, reactRepository } from '../_home/landing-layout';
 import en from './en.json';
 import ja from './ja.json';
 import zh from './zh.json';
+import { ReactInstallBox } from './install-box';
 import { ReactDemoPlayer } from './player';
 import '../_home/home.css';
 import './react.css';
@@ -80,6 +81,7 @@ export default async function ReactPage(props: Props) {
               {t.start}
               <ArrowRight />
             </Link>
+            <ReactInstallBox label={t.install} copyLabel={t.copy} copiedLabel={t.copied} />
           </div>
           <ReactDemoPlayer
             title={lang === 'ja' ? 'NarraLeaf-React デモ' : 'NarraLeaf-React Demo'}
