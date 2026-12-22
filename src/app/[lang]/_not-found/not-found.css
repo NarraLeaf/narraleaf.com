@@ -1,0 +1,36 @@
+/* Keep the shared footer at the bottom of a page this short. */
+.leaf-home:has(> .not-found-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.leaf-home .not-found-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 1.5rem;
+  & .not-found-code {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  & h1 {
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  & h1:lang(zh) {
+    font-family: LeafShuHeiTi, LeafOPPO, sans-serif;
+    font-synthesis: none;
+  }
+  & h1 + p {
+    margin: 14px 0 32px;
+    color: var(--muted);
+  }
+  & .hero-links {
+    flex-wrap: wrap;
+  }
+}
