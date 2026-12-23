@@ -14,6 +14,9 @@ import { jsonLdScript, landingMetadata } from '@/lib/seo';
 import { studioApplicationJsonLd } from '@/lib/structured-data';
 import { DownloadPanel, type DownloadPanelCopy } from './download-panel';
 import { DownloadPosterWall } from './download-poster-wall';
+import { LandingLayout } from '../_home/landing-layout';
+import '../_home/home.css';
+import './download.css';
 
 type RequirementRow = {
   platform: string;
@@ -57,6 +60,11 @@ const copyByLocale = {
       pickPlatform: 'Choose a platform',
       downloadFor: 'Download for {platform}',
       unavailable: 'No build for this platform in the current release',
+      mobile: {
+        notice: 'Studio runs on Windows and macOS. Open this page on a computer to download it.',
+        copyLink: 'Copy the link to this page',
+        copied: 'Link copied',
+      },
       allReleases: 'All releases',
       source: {
         label: 'Download source',
@@ -98,6 +106,11 @@ const copyByLocale = {
       pickPlatform: '选择平台',
       downloadFor: '下载 {platform} 版',
       unavailable: '当前版本没有该平台的构建',
+      mobile: {
+        notice: 'Studio 只能在 Windows 和 macOS 电脑上使用，请在电脑上打开本页下载。',
+        copyLink: '复制本页链接',
+        copied: '链接已复制',
+      },
       allReleases: '全部版本',
       source: {
         label: '下载源',
@@ -139,6 +152,11 @@ const copyByLocale = {
       pickPlatform: 'プラットフォームを選択',
       downloadFor: '{platform} 版をダウンロード',
       unavailable: '現在のリリースにこのプラットフォームのビルドはありません',
+      mobile: {
+        notice: 'Studio は Windows と macOS のパソコンで動作します。パソコンでこのページを開いてダウンロードしてください。',
+        copyLink: 'リンクをコピー',
+        copied: 'リンクをコピーしました',
+      },
       allReleases: 'すべてのリリース',
       source: {
         label: 'ダウンロード元',
@@ -195,10 +213,7 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
   const docsUrl = (path: string) => localizedPath(`${docsRoute}${path}`, locale);
 
   return (
-    // No <main> of its own: the home layout already renders one around this
-    // page, and a second landmark inside it is one more than a screen reader can
-    // make sense of.
-    <div className="relative flex flex-1 flex-col">
+    <LandingLayout lang={locale}>
       {/*
         The software listing belongs on the page that offers the download: it
         names the platforms, the price and the version a visitor would get, and
@@ -209,129 +224,98 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(studioApplicationJsonLd(locale, release.version))}
       />
-      <div className="mx-auto w-full max-w-6xl px-6 py-14 sm:py-20">
+      <main className="download-page dark" lang={locale}>
         {/*
           The content keeps the page's usual centred column; the wall is taken
           out of the flow and pinned to the right edge of the viewport, so it
           covers that whole side rather than stopping where the layout's max
           width does.
         */}
-        <div className="flex max-w-[32rem] min-w-0 flex-col gap-10">
-          <div className="space-y-5">
-            <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              {copy.title}
-            </h1>
-            <p className="text-base leading-7 text-fd-muted-foreground sm:text-lg">
-              {copy.description}
-            </p>
-          </div>
+        <div className="download-column">
+          <div className="download-content">
+            <header className="download-head">
+              <h1>{copy.title}</h1>
+              <p>{copy.description}</p>
+            </header>
 
-          <DownloadPanel
-            release={release}
-            copy={copy.panel}
-            defaultSource={DEFAULT_DOWNLOAD_SOURCE}
-          />
+            <DownloadPanel
+              release={release}
+              copy={copy.panel}
+              defaultSource={DEFAULT_DOWNLOAD_SOURCE}
+            />
 
-          {prerelease ? (
-            <section className="flex gap-3 rounded-xl border border-fd-primary/25 bg-fd-primary/5 p-4">
-              <FlaskConical className="mt-0.5 size-5 shrink-0 text-fd-primary" />
-              <div className="space-y-1">
-                <p className="text-sm font-medium">
-                  {copy.prerelease.title.replace('{version}', prerelease.version)}
-                </p>
-                <p className="text-sm leading-6 text-fd-muted-foreground">
-                  {copy.prerelease.body}
-                </p>
-                <a
-                  href={prerelease.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-fd-primary hover:underline"
-                >
-                  {copy.prerelease.cta}
-                  <ArrowRight className="size-4" />
-                </a>
+            {prerelease ? (
+              <section className="download-note">
+                <FlaskConical aria-hidden />
+                <div>
+                  <h2>{copy.prerelease.title.replace('{version}', prerelease.version)}</h2>
+                  <p>{copy.prerelease.body}</p>
+                  <a className="text-link" href={prerelease.url} target="_blank" rel="noreferrer">
+                    {copy.prerelease.cta}
+                    <ArrowRight />
+                  </a>
+                </div>
+              </section>
+            ) : null}
+
+            <section className="download-requirements">
+              <h2>{copy.requirements.title}</h2>
+              <div>
+                <table>
+                  <thead>
+                    <tr>
+                      {copy.requirements.columns.map((column) => (
+                        <th key={column} scope="col">
+                          {column}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {copy.requirements.rows.map((row) => (
+                      <tr key={row.platform}>
+                        <th scope="row">{row.platform}</th>
+                        <td>{row.version}</td>
+                        <td>{row.architecture}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
-          ) : null}
 
-          <section className="space-y-3">
-            <h2 className="text-sm font-medium tracking-wide text-fd-muted-foreground uppercase">
-              {copy.requirements.title}
-            </h2>
-            <div className="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-fd-card/60 text-left text-xs text-fd-muted-foreground">
-                    {copy.requirements.columns.map((column) => (
-                      <th key={column} className="px-4 py-2.5 font-medium">
-                        {column}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {copy.requirements.rows.map((row) => (
-                    <tr
-                      key={row.platform}
-                      className="border-t border-black/10 dark:border-white/10"
-                    >
-                      <td className="px-4 py-2.5 font-medium">{row.platform}</td>
-                      <td className="px-4 py-2.5 text-fd-muted-foreground">{row.version}</td>
-                      <td className="px-4 py-2.5 text-fd-muted-foreground">
-                        {row.architecture}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+            <section className="download-note" data-tone="warning">
+              <ShieldAlert aria-hidden />
+              <div>
+                <h2>{copy.firstLaunch.title}</h2>
+                <p>{copy.firstLaunch.body}</p>
+                <Link className="text-link" href={docsUrl('/studio/installation')}>
+                  {copy.links.installGuide}
+                  <ArrowRight />
+                </Link>
+              </div>
+            </section>
 
-          <section className="flex gap-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
-            <ShieldAlert className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
-            <div className="space-y-1">
-              <p className="text-sm font-medium">{copy.firstLaunch.title}</p>
-              <p className="text-sm leading-6 text-fd-muted-foreground">
-                {copy.firstLaunch.body}
-              </p>
-              <Link
-                href={docsUrl('/studio/installation')}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-fd-primary hover:underline"
-              >
-                {copy.links.installGuide}
-                <ArrowRight className="size-4" />
+            <div className="download-links">
+              <Link href={docsUrl('/studio/getting-started')}>
+                <BookOpen />
+                {copy.links.gettingStarted}
               </Link>
+              <a href={STUDIO_RELEASES_PAGE} target="_blank" rel="noreferrer">
+                <ExternalLink />
+                {copy.links.allReleases}
+              </a>
             </div>
-          </section>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-            <Link
-              href={docsUrl('/studio/getting-started')}
-              className="inline-flex items-center gap-2 text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-            >
-              <BookOpen className="size-4" />
-              {copy.links.gettingStarted}
-            </Link>
-            <a
-              href={STUDIO_RELEASES_PAGE}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-            >
-              <ExternalLink className="size-4" />
-              {copy.links.allReleases}
-            </a>
           </div>
         </div>
-      </div>
 
-      {/*
-        In flow under the content on a phone, where there is no "right side" to
-        fill; from `lg` up it leaves the flow and takes the full height of the
-        page against the viewport's right edge.
-      */}
-      <DownloadPosterWall className="h-[22rem] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[46%]" />
-    </div>
+        {/*
+          In flow under the content on a phone, where there is no "right side" to
+          fill; from `lg` up it leaves the flow and takes the full height of the
+          page against the viewport's right edge.
+        */}
+        <DownloadPosterWall className="h-[22rem] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[46%]" />
+      </main>
+    </LandingLayout>
   );
 }

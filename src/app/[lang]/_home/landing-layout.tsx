@@ -81,7 +81,14 @@ export function LandingLayout({
                 {t.navDownload}
                 <ArrowRight />
               </Link>
-              <MobileMenu label={t.menu}>{links}</MobileMenu>
+              <MobileMenu label={t.menu}>
+                {links}
+                {/* Shown where the bar has no room for the download button. */}
+                <Link className="menu-download" href={download}>
+                  {t.navDownload}
+                  <ArrowRight />
+                </Link>
+              </MobileMenu>
             </div>
           </div>
         </header>
