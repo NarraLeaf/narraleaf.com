@@ -1360,6 +1360,9 @@ html:has(.leaf-home .preview[open]) {
     & .mobile-menu {
       display: block;
     }
+    & .pill {
+      display: none;
+    }
     & details nav {
       position: absolute;
       top: calc(100% + 8px);
@@ -1381,7 +1384,15 @@ html:has(.leaf-home .preview[open]) {
         background: #1d2a36;
       }
       & .menu-download {
-        display: none;
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-weight: 600;
+        color: #070d10;
+        background: #edfbff;
+        &:hover {
+          background: #cfeef7;
+        }
       }
     }
   }
@@ -1479,20 +1490,6 @@ html:has(.leaf-home .preview[open]) {
     & .bar > a:first-child {
       font-size: 15px;
       gap: 6px;
-    }
-    & .bar .pill {
-      display: none;
-    }
-    & .bar details nav .menu-download {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8px;
-      font-weight: 600;
-      color: #070d10;
-      background: #edfbff;
-      &:hover {
-        background: #cfeef7;
-      }
     }
     & h2 {
       font-size: clamp(24px, 5.75vw, 32px);
