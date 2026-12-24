@@ -1,10 +1,5 @@
 {
   "version": "v1.5.1",
-  "badges": [
-    "npm 开源包",
-    "React DOM + CSS 主渲染",
-    "不依赖 Canvas/WebGL 渲染引擎"
-  ],
   "headlineTop": "把视觉小说作为",
   "headlineAccent": "原生组件",
   "headlineBottom": "嵌入你的 React 应用",
@@ -34,7 +29,6 @@
   "codeStory": "import { Character, Dissolve, Menu, Scene, Story } from \"narraleaf-react\";\n\nconst emma = new Character(\"Emma\");\nconst scene = new Scene(\"morning\");\n\nscene.action([\n  scene.background.char(\"/bg_park.png\", new Dissolve({ duration: 500 })),\n  emma.say`早上好，Alex！`,\n  emma.say`要不要一起去吃早餐？`,\n  Menu.prompt(\"我该怎么办？\")\n    .choose(\"想去吃早餐吗？\", [emma.say`那我们走吧！`])\n    .choose(\"太早了，我们休息一下吧\", [emma.say`好吧，我们坐会儿`]),\n]);\n\nexport const story = new Story(\"Morning walk\").entry(scene);",
   "codeApp": "\"use client\";\n\nimport { Game, GameProviders, Player } from \"narraleaf-react\";\nimport { story } from \"./story\";\nimport { GameDialog } from \"./CustomDialog\";\n\nconst game = new Game({ dialog: GameDialog });\n\nexport default function App() {\n  return (\n    <GameProviders game={game}>\n      <Player\n        story={story}\n        width=\"100%\"\n        height=\"100%\"\n        onReady={({ liveGame }) => liveGame.newGame()}\n      />\n    </GameProviders>\n  );\n}",
   "codeDialog": "import { Dialog, Nametag, Texts, useDialog } from \"narraleaf-react\";\n\nexport function GameDialog() {\n  const { isNarrator } = useDialog();\n\n  return (\n    <Dialog className=\"rounded-2xl border border-white/15 bg-black/70 px-6 py-4\">\n      {!isNarrator && <Nametag className=\"font-semibold\" color=\"#82dff4\" />}\n      <Texts defaultColor=\"white\" fontSize={18} />\n    </Dialog>\n  );\n}",
-  "scenarioEyebrow": "真实业务场景",
   "scenarioTitle": "故事只是更大网页产品的一环",
   "scenarioIntro": "把角色对话、分支选择与状态反馈放进现有前端体验，不需要跳出宿主应用",
   "scenarios": [
@@ -55,32 +49,26 @@
       "对话逻辑与流式响应由宿主后端掌控，NarraLeaf-React 提供立绘调度、历史回滚与音视频元素，其中转场、视频与音效在文档中仍标注为测试功能"
     ]
   ],
-  "foundationEyebrow": "核心工程底座",
   "foundationTitle": "为前端架构师准备的四个底层机制",
   "foundationIntro": "不是泛化的“可定制”描述，而是可以直接放进现有 React 技术栈的工程能力",
   "foundation": [
     [
       "原生 React DOM + CSS",
-      "主渲染直接使用 React 组件与 CSS，不依赖 Canvas 或 WebGL 渲染引擎，可沿用宿主 Tailwind CSS 与 React 组件体系，外层路由、登录态与业务状态仍由宿主掌控",
-      "React DOM · CSS"
+      "主渲染直接使用 React 组件与 CSS，不依赖 Canvas 或 WebGL 渲染引擎，可沿用宿主 Tailwind CSS 与 React 组件体系，外层路由、登录态与业务状态仍由宿主掌控"
     ],
     [
       "静态动作树与任意点序列化",
-      "场景动作在启动前构建为可分析的动作树，异步演出由可中断的 Awaitables 与 Timelines 统一接管，StackModel 记录执行栈，任意时点都可通过 serialize 与 deserialize 保存和恢复",
-      "StackModel · serialize"
+      "场景动作在启动前构建为可分析的动作树，异步演出由可中断的 Awaitables 与 Timelines 统一接管，StackModel 记录执行栈，任意时点都可通过 serialize 与 deserialize 保存和恢复"
     ],
     [
       "Headless 级界面控制与路由解耦",
-      "对话框、选项菜单、通知栏、NVL 等 UI 组件均可替换为自定义 React 组件，游戏内多层页面由 LayoutRouter 配合 Layout 与 Page 组织，官方文档还提供自定义字体、快捷菜单、画廊与存档方案",
-      "LayoutRouter · custom UI"
+      "对话框、选项菜单、通知栏、NVL 等 UI 组件均可替换为自定义 React 组件，游戏内多层页面由 LayoutRouter 配合 Layout 与 Page 组织，官方文档还提供自定义字体、快捷菜单、画廊与存档方案"
     ],
     [
       "Puppet 扩展口按需挂载动态角色",
-      "核心包不附带 Live2D 或 Spine 运行时，开发者通过解耦的 Puppet 后端接口接入外部渲染器，Puppet 负责舞台位置、图层、镜头与存档状态，模型由后端按其授权绘制",
-      "Puppet backend"
+      "核心包不附带 Live2D 或 Spine 运行时，开发者通过解耦的 Puppet 后端接口接入外部渲染器，Puppet 负责舞台位置、图层、镜头与存档状态，模型由后端按其授权绘制"
     ]
   ],
-  "compareEyebrow": "架构选型",
   "compareTitle": "用一张表完成前端架构评审",
   "compareIntro": "只陈述典型架构差异，帮助技术负责人在现有 React 体系与独立叙事运行时之间做出选择",
   "compareHeaders": [
@@ -122,7 +110,6 @@
     ]
   ],
   "compareNote": "以上对比描述典型架构差异，实际表现取决于具体实现与内容规模",
-  "aiEyebrow": "Vibe Coding · AI 辅助编程",
   "aiTitle": "面向 AI 辅助编程的类型安全叙事 API",
   "aiBody": "传统视觉小说工具大多依赖私有脚本语法（DSL），大模型生成代码时容易编造不存在的指令；NarraLeaf-React 使用 TypeScript 类与链式 API，场景参数、转场类型与角色动作可由编译器和类型系统在开发时校验，让 Cursor、Claude Code 与 Codex 有明确的 API 可依，但生成结果仍需开发者审查",
   "aiResourcesTitle": "开发者上下文一键接入",
@@ -148,8 +135,7 @@
       "规划中"
     ]
   ],
-  "faqEyebrow": "常见问题",
-  "faqTitle": "开始前需要知道的事实边界",
+  "faqTitle": "在开始前了解",
   "faq": [
     [
       "NarraLeaf-React 是完整引擎或可视化编辑器吗？",
@@ -175,7 +161,5 @@
   "ctaNpm": "npm 包页面",
   "ecosystemBadge": "Studio 2.0 正式版",
   "ecosystemTitle": "同一套叙事运行时，也能从可视化编辑器起步",
-  "ecosystemBody": "NarraLeaf-React 同时作为 NarraLeaf Studio 2.0 的实时预览与运行时底座，如果团队包含不写代码的编剧与美术，或计划打包发布独立跨平台视觉小说，可直接使用 Studio 2.0 可视化编辑器",
-  "studioLink": "探索 NarraLeaf Studio",
-  "projectLink": "了解 NarraLeaf Project"
+  "ecosystemBody": "NarraLeaf-React 同时作为 NarraLeaf Studio 2.0 的实时预览与运行时底座，如果团队包含不写代码的编剧与美术，或计划打包发布独立跨平台视觉小说，可直接使用 Studio 2.0 可视化编辑器"
 }

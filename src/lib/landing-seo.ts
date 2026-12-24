@@ -98,9 +98,9 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
   },
   project: {
     en: {
-      title: 'The NarraLeaf Project: Studio, Team and React Player',
+      title: 'The NarraLeaf Project: Studio, Team, Player and React',
       description:
-        'An ecosystem for visual novel production and delivery: a zero-code Studio editor, a self-hosted Team collaboration server, and a lightweight React player that share one project model.',
+        'An ecosystem for visual novel production and delivery: a zero-code Studio editor, a self-hosted Team collaboration server, a multi-game Player launcher and a React framework that share one project model.',
       keywords: [
         'visual novel toolchain',
         'NarraLeaf Project',
@@ -109,15 +109,15 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
       ],
     },
     zh: {
-      title: 'NarraLeaf Project：Studio、Team 与 React 播放器',
+      title: 'NarraLeaf Project：Studio、Team、Player 与 React',
       description:
-        'NarraLeaf Project 生态总览：面向视觉小说制作与交付的零代码 Studio、自托管 Team 协作服务器与轻量 React 播放器，三条路径共用同一套项目模型。',
+        'NarraLeaf Project 生态总览：面向视觉小说制作与交付的零代码 Studio、自托管 Team 协作服务器、Player 多游戏启动器与 NarraLeaf-React 框架，四款产品共用同一套项目模型。',
       keywords: ['视觉小说工具链', 'NarraLeaf 项目', 'React 视觉小说播放器', '视觉小说生态'],
     },
     ja: {
-      title: 'NarraLeaf Project：Studio、Team、React プレイヤー',
+      title: 'NarraLeaf Project：Studio、Team、Player、React',
       description:
-        'ビジュアルノベルの制作と配信を扱うエコシステムです。ノーコードの Studio、セルフホスト型の Team コラボレーションサーバー、軽量な React プレイヤーが 1 つのプロジェクトモデルを共有します。',
+        'ビジュアルノベルの制作と配信を扱うエコシステムです。ノーコードの Studio、セルフホスト型の Team コラボレーションサーバー、ゲームランチャーの Player、NarraLeaf-React が 1 つのプロジェクトモデルを共有します。',
       keywords: [
         'ビジュアルノベル ツールチェーン',
         'NarraLeaf Project',

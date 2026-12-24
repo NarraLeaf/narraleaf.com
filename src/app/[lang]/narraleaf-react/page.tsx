@@ -15,6 +15,7 @@ import {
   FileText,
   Gamepad2,
   GraduationCap,
+  Leaf,
   Megaphone,
   Plus,
   Sparkles,
@@ -25,6 +26,7 @@ import { isLocale, localizedPath, type Locale } from '@/lib/i18n';
 import { landingPageSeo } from '@/lib/landing-seo';
 import { absoluteUrl, jsonLdScript, landingMetadata } from '@/lib/seo';
 import { reactRoute, siteUrl } from '@/lib/shared';
+import { homepage } from '../_home/copy';
 import { LandingLayout, reactRepository } from '../_home/landing-layout';
 import en from './en.json';
 import ja from './ja.json';
@@ -62,6 +64,7 @@ export default async function ReactPage(props: Props) {
   const docs = done('/docs/narraleaf-react');
   const studio = done('/');
   const project = done('/project');
+  const projectCard = homepage(lang).project;
   const seo = landingPageSeo('react', lang);
   const pageUrl = absoluteUrl(done(reactRoute));
 
@@ -127,7 +130,7 @@ export default async function ReactPage(props: Props) {
 
   return (
     <LandingLayout lang={lang} reactPage>
-      <main className="react-page" lang={lang}>
+      <main id="main-content" className="react-page" lang={lang} tabIndex={-1}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={jsonLdScript(appJsonLd)}
@@ -139,15 +142,6 @@ export default async function ReactPage(props: Props) {
 
         <section className="hero react-hero" id="overview">
           <div className="hero-intro">
-            <div className="react-meta">
-              <span className="react-version">
-                <BadgeCheck aria-hidden="true" />
-                {t.version}
-              </span>
-              {t.badges.map((badge) => (
-                <span key={badge}>{badge}</span>
-              ))}
-            </div>
             <h1>
               {t.headlineTop}
               <br />
@@ -178,27 +172,23 @@ export default async function ReactPage(props: Props) {
             />
           </div>
 
-          <div className="react-playground">
-            <ReactCodeTabs tabs={tabs} />
-            <div className="react-playground-preview">
-              <div className="react-preview-bar">
-                <span className="react-live-dot" aria-hidden="true" />
-                <span>{t.preview}</span>
-                <small>{t.previewStatus}</small>
-              </div>
-              <ReactDemoPlayer
-                title={`${t.preview} · NarraLeaf-React`}
-                src={`/${lang}/nlr-demo-frame?demo=introduction`}
-              />
+          <div className="react-hero-preview">
+            <div className="react-preview-bar">
+              <span className="react-live-dot" aria-hidden="true" />
+              <span>{t.preview}</span>
+              <small>{t.previewStatus}</small>
             </div>
+            <ReactDemoPlayer
+              title={`${t.preview} · NarraLeaf-React`}
+              src={`/${lang}/nlr-demo-frame?demo=introduction`}
+            />
           </div>
 
-          <p className="react-fact-capsule">{seo.description}</p>
+          <ReactCodeTabs tabs={tabs} />
         </section>
 
         <section className="wrap react-section" id="scenarios">
           <header className="react-section-head">
-            <p className="react-eyebrow">{t.scenarioEyebrow}</p>
             <h2>{t.scenarioTitle}</h2>
             <p>{t.scenarioIntro}</p>
           </header>
@@ -221,12 +211,11 @@ export default async function ReactPage(props: Props) {
 
         <section className="wrap react-section" id="foundation">
           <header className="react-section-head">
-            <p className="react-eyebrow">{t.foundationEyebrow}</p>
             <h2>{t.foundationTitle}</h2>
             <p>{t.foundationIntro}</p>
           </header>
           <div className="react-foundation-panel">
-            {t.foundation.map(([title, body, tag], index) => {
+            {t.foundation.map(([title, body], index) => {
               const Icon = foundationIcons[index];
               return (
                 <article className="react-foundation-item" key={title}>
@@ -236,7 +225,6 @@ export default async function ReactPage(props: Props) {
                     {title}
                   </h3>
                   <p>{body}</p>
-                  <code>{tag}</code>
                 </article>
               );
             })}
@@ -245,7 +233,6 @@ export default async function ReactPage(props: Props) {
 
         <section className="wrap react-section" id="architecture">
           <header className="react-section-head">
-            <p className="react-eyebrow">{t.compareEyebrow}</p>
             <h2>{t.compareTitle}</h2>
             <p>{t.compareIntro}</p>
           </header>
@@ -287,7 +274,6 @@ export default async function ReactPage(props: Props) {
 
         <section className="wrap react-section react-ai" id="ai">
           <div className="react-ai-copy">
-            <p className="react-eyebrow">{t.aiEyebrow}</p>
             <h2>{t.aiTitle}</h2>
             <p>{t.aiBody}</p>
             <div className="react-ai-snippet" aria-hidden="true">
@@ -354,7 +340,6 @@ export default async function ReactPage(props: Props) {
 
         <section className="wrap react-section react-faq" id="faq">
           <header className="react-section-head">
-            <p className="react-eyebrow">{t.faqEyebrow}</p>
             <h2>{t.faqTitle}</h2>
           </header>
           <div className="react-faq-list">
@@ -403,25 +388,28 @@ export default async function ReactPage(props: Props) {
                 </a>
               </div>
             </div>
-
-            <div className="react-ecosystem">
-              <span className="react-ecosystem-badge">
-                <BadgeCheck aria-hidden="true" />
-                {t.ecosystemBadge}
-              </span>
-              <h3>{t.ecosystemTitle}</h3>
-              <p>{t.ecosystemBody}</p>
-              <div className="react-ecosystem-links">
-                <Link href={studio}>
-                  {t.studioLink}
-                  <ArrowRight />
-                </Link>
-                <Link href={project}>
-                  {t.projectLink}
-                  <ArrowRight />
-                </Link>
+          </div>
+          <div className="more react-ecosystem">
+            <Link href={studio}>
+              <div>
+                <h3>
+                  <BadgeCheck aria-hidden="true" />
+                  {t.ecosystemTitle}
+                </h3>
+                <p>{t.ecosystemBadge} · {t.ecosystemBody}</p>
               </div>
-            </div>
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link href={project}>
+              <div>
+                <h3>
+                  <Leaf aria-hidden="true" />
+                  {projectCard[0]}
+                </h3>
+                <p>{projectCard[1]}</p>
+              </div>
+              <ArrowRight aria-hidden="true" />
+            </Link>
           </div>
         </section>
       </main>

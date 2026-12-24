@@ -1,70 +1,31 @@
 ---
-title: Project
-description: Overview of the NarraLeaf Project ecosystem for visual novel production, team collaboration, and React embedding.
+title: NarraLeaf Project
+description: Visual novel creation, team review, game distribution and React integration with NarraLeaf.
 ---
 
-NarraLeaf Project is an ecosystem for building visual novel experiences with a clear path from authoring to delivery. It brings together a zero-code Studio editor, a self-hosted Team collaboration server and a lightweight React player so teams can choose the right starting point without leaving the broader NarraLeaf Project model.
+<Overview>
 
-The project is designed around lightweight web technologies, structured content, and workflows that can grow from an individual prototype into a maintained software project. Authors can focus on scenes and narrative flow, while developers can keep access to TypeScript, version control, packaging, and application-level customization.
+[Studio 2.0](/docs/studio) runs on Windows x64 and Apple Silicon Macs. Author a visual novel without writing code, then build for Windows, macOS, Linux, Web, Player, Android or iOS.
 
-## Project philosophy
+[Team](/docs/team) is a self-hosted server for Studio projects. Grant access by role and project area, review lines together and compare revisions in the web console. NarraLeaf does not host your server.
 
-NarraLeaf Project is not only a product list. It is a project structure for keeping visual novel work understandable as it grows.
+[Player 1.0.0](/docs/player) runs compiled `.nlgame` packages. Organize a library, transfer saves between devices or set up a kiosk for a public demo.
 
-The ecosystem favors:
+[NarraLeaf-React](/docs/narraleaf-react) embeds interactive stories in React applications with a custom interface.
 
-- A clear separation between authoring tools, runtime behavior, rendering, and player integration.
-- Web and TypeScript foundations that fit existing development workflows.
-- Project files and tooling that can be reviewed, versioned, tested, and shipped like modern software.
-- Multiple entry points that share the same direction instead of becoming unrelated products.
-
-This lets a project begin with a visual workflow, move deeper into desktop delivery concerns when needed, or embed only the player layer inside an existing React product.
-
-## Main paths
-
-### NarraLeaf Studio
-
-[NarraLeaf Studio](/docs/studio) is the zero-code authoring and editing path. It is intended for creators and teams who want to build story structure, scenes, and production workflow through a guided visual environment.
-
-Studio is the best starting point when the primary task is creating and maintaining content before dealing with application internals.
-
-### NarraLeaf Team
-
-[NarraLeaf Team](/docs/team) is the collaboration server for projects made by more than one person. It holds the current documents, versions, roles, comments, reviews, to-dos and production record, and serves its own web console.
-
-Add Team when the project needs a shared source of truth, role-based access or a record of who changed what. Studio remains the authoring client.
-
-### NarraLeaf-React
-
-[NarraLeaf-React](/docs/narraleaf-react) is the lightweight React player path. It is intended for teams that want to embed visual novel experiences in a web product or customize the player UI deeply.
-
-This path keeps the player close to the React ecosystem, making it useful when the story experience is one part of a larger application.
-
-### Legacy NarraLeaf Desktop
-
-The earlier [NarraLeaf Desktop](/docs/narraleaf/library) toolchain is kept for existing projects. New projects use Studio for authoring, preview and desktop packaging; the Desktop pages are not part of the main documentation tabs.
-
-## Choosing where to start
-
-Start with [NarraLeaf Studio](/docs/studio) if your first goal is to create story content, manage scenes, and work through a visual production flow.
-
-Add [NarraLeaf Team](/docs/team) when several people need to work on the same project with roles, reviews and a server-held history.
-
-Start with [NarraLeaf-React](/docs/narraleaf-react) if you already have a React application, need a lightweight player, or want to own the surrounding UI and product experience.
-
-These paths are meant to be compatible parts of the same project ecosystem. A team can begin with one path and adopt another as the project becomes more technical, more collaborative, or closer to release.
+</Overview>
 
 ## Milestones
 
-### The project
+1. **2024.08** NarraLeaf Project begins. <span data-product="Project">Project</span>
+2. **2024.09** NarraLeaf-React arrives on npm. <span data-product="React">React</span>
+3. **2025.02** NarraLeaf Desktop ships. Studio now handles desktop builds. <span data-product="Studio">Studio</span>
+4. **2026.05** narraleaf.com brings product documentation together. <span data-product="Project">Project</span>
+5. **2026.08** The first public Studio release supports cross-platform builds. <span data-product="Studio">Studio</span>
+6. **2026.11** Team 1.0 brings self-hosted collaboration to Studio. <span data-product="Team">Team</span>
+7. **2026.12** Player 1.0.0 launches alongside Studio 2.0 and Team for distribution and live demos. <span data-product="Player">Player</span>
 
-- **August 10, 2024.** The NarraLeaf Project is founded.
-- **September 2024.** NarraLeaf-React is published to npm, the first public release of the React player.
-- **February 2025.** The NarraLeaf desktop toolchain is published, and a story ships as a desktop application.
-- **October 2025.** The NarraLeaf command line interface is published, covering scaffolding, local development, and builds.
-- **May 2026.** narraleaf.com opens, with documentation for the three paths in one place.
-- **August 2026.** NarraLeaf Studio reaches its first public release, and a project builds for Windows, macOS, Android, iOS, and the web.
-- **November 2026.** NarraLeaf Team 1.0 ships with server-held team documents, project roles, the collaboration record and its own web console. Studio 2.0 adds the matching Team project model.
+<StudioHistory>
 
 ### Before 0.1.0
 
@@ -113,8 +74,4 @@ Most of Studio was built in the ten months before the first version, while the p
 - **1.9.0.** The Skeleton Port template starts a port with the working screens but without the sample game, and template parts can be left out; plugins can contribute inline text effects, including the built-in dialogue shake; scenes can carry a `#description` header; characters can be filed by cast group and avatar crops can be framed on a detected head; the story outline pictures a scene's cast, and the character list shows real avatars.
 - **2.0.0.** Studio connects to NarraLeaf Team 1.1 as the authority for team documents. The workspace gains a Team history rail, file conflicts, offline replay, a server round-trip status, project roles and editor areas, browser sign-in and title-bar account state. Story work gains a stage timeline, direct stage placement, scene and line history, row comments, rename with references, script document import/export, Dev Mode language selection, agent-held Dev Mode and blueprint text copy/paste.
 
-## Ecosystem direction
-
-NarraLeaf Project is also growing around supporting tools for asset packaging, audio, UI composition, scripting, and production workflows. These tools are intended to support the three main paths rather than create separate product silos.
-
-The long-term goal is a coherent toolset for visual novel projects: approachable for creators, practical for developers, and structured enough for teams that need to maintain and ship real applications.
+</StudioHistory>

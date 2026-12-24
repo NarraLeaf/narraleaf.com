@@ -68,7 +68,7 @@ export function baseOptions(locale: Locale = i18n.defaultLanguage): BaseLayoutPr
             preload
             unoptimized
           />
-          <span>{navBrandName}</span>
+          <span className="leaf-wordmark">{navBrandName}</span>
         </span>
       ),
     },

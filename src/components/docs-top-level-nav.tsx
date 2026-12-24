@@ -42,7 +42,7 @@ export function DocsTopLevelNav({
               preload
               unoptimized
             />
-            <span>{navBrandName}</span>
+            <span className="leaf-wordmark">{navBrandName}</span>
           </Link>
         ) : null}
 

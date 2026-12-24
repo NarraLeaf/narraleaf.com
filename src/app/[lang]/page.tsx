@@ -78,7 +78,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(studioApplicationJsonLd(lang, release.version))}
       />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero" id="studio">
           <div className="hero-intro">
             <h1>

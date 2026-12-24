@@ -48,7 +48,7 @@ function subscribe(change: () => void) {
 type Controls = Copy['controls'];
 type PreviewMedia =
   | { source: HTMLVideoElement; playing: boolean }
-  | { image: string; label: string };
+  | { image: string; label: string; description?: string };
 
 const Playback = createContext<{
   lang: Locale;
@@ -56,7 +56,7 @@ const Playback = createContext<{
   paused: boolean;
   interactive: boolean;
   preview: (source: HTMLVideoElement) => void;
-  previewImage: (image: string, label: string) => void;
+  previewImage: (image: string, label: string, description?: string) => void;
   previewing: boolean;
 } | null>(null);
 
@@ -89,7 +89,9 @@ function useScrollReveals(reduced: boolean | undefined) {
     if (!main) return;
     const targets = main.querySelectorAll<HTMLElement>(
       ':scope > .wrap > :is(h2, p, .text-link), .chapter:not(.beyond) > :is(h2, p), ' +
-        '.tools article, .publish article, .masonry article, .final-cta > div > *, .more a',
+        '.tools article, .publish article, .masonry article, .final-cta > div > *, .more a, ' +
+        '.hub-section-head, .hub-matrix article, .hub-workflows-grid article, ' +
+        '.ptm-head, .ptm-controls, .ppl-head, .ppl-details, .ph-heading, .ph-community-grid',
     );
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -130,7 +132,7 @@ export function Cinema({
         paused: reduced ?? true,
         interactive: reduced !== undefined,
         preview: (source) => setPreview({ source, playing: !source.paused }),
-        previewImage: (image, label) => setPreview({ image, label }),
+        previewImage: (image, label, description) => setPreview({ image, label, description }),
         previewing: !!preview,
       }}
     >
@@ -155,6 +157,7 @@ function Preview({
   const player = useRef<HTMLVideoElement>(null);
   const [zoom, setZoom] = useState(false);
   const label = 'image' in media ? media.label : (media.source.getAttribute('aria-label') ?? '');
+  const description = 'image' in media ? media.description : undefined;
   useEffect(() => {
     dialog.current!.showModal();
     if ('image' in media) return;
@@ -172,16 +175,21 @@ function Preview({
       className="preview"
       onClose={close}
       aria-label={label}
+      aria-describedby={description ? 'preview-description' : undefined}
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
     >
       <div>
+        {description && (
+          <p id="preview-description" className="sr-only">
+            {description}
+          </p>
+        )}
         <div className="preview-bar">
           <strong>{label}</strong>
           <button
             aria-label={zoom ? controls.fit : controls.expand}
-            aria-pressed={zoom}
             onClick={() => setZoom(!zoom)}
           >
             {zoom ? <ZoomOut /> : <ZoomIn />}
@@ -190,9 +198,15 @@ function Preview({
             <X />
           </button>
         </div>
-        <div className="preview-view" data-zoom={zoom} tabIndex={0}>
+        <div
+          className="preview-view"
+          data-zoom={zoom}
+          role="region"
+          aria-label={label}
+          tabIndex={zoom ? 0 : undefined}
+        >
           {'image' in media ? (
-            <Image unoptimized src={media.image} width={2748} height={1852} alt={label} />
+            <Image unoptimized src={media.image} width={2748} height={1852} alt={description ?? label} />
           ) : (
             <video
               ref={player}
@@ -285,6 +299,20 @@ function menuKeyDown(event: ReactKeyboardEvent<HTMLDetailsElement>) {
   event.preventDefault();
   menu.open = true;
   options[target].focus();
+}
+
+function subscribeScroll(change: () => void) {
+  window.addEventListener('scroll', change, { passive: true });
+  return () => window.removeEventListener('scroll', change);
+}
+
+export function HeroHeader({ children }: { children: ReactNode }) {
+  const atTop = useSyncExternalStore(
+    subscribeScroll,
+    () => window.scrollY <= 0,
+    () => true,
+  );
+  return <header className={atTop ? 'at-top' : undefined}>{children}</header>;
 }
 
 export function HeaderTools({ lang, path }: { lang: Locale; path?: string }) {
@@ -380,7 +408,17 @@ export function ThemeMenu() {
   );
 }
 
-export function MobileMenu({ label, children }: { label: string; children: ReactNode }) {
+export function MobileMenu({
+  label,
+  children,
+  navLabel,
+  download,
+}: {
+  label: string;
+  children: ReactNode;
+  navLabel?: string;
+  download?: ReactNode;
+}) {
   const { controls } = useContext(Playback)!;
   const ref = useHeaderMenu();
   const [open, setOpen] = useState(false);
@@ -393,11 +431,13 @@ export function MobileMenu({ label, children }: { label: string; children: React
     >
       <summary aria-label={open ? controls.close : label}>{open ? <X /> : <Menu />}</summary>
       <nav
+        aria-label={navLabel}
         onClick={() => {
           ref.current!.open = false;
         }}
       >
         {children}
+        {download}
       </nav>
     </details>
   );

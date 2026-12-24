@@ -3,10 +3,10 @@ import Image from 'next/image';
 import { ArrowRight, Copyright } from 'lucide-react';
 import { localizedPath, type Locale } from '@/lib/i18n';
 import { homepage } from './copy';
-import { Cinema, HeaderTools, MobileMenu } from './media';
+import { Cinema, HeaderTools, HeroHeader, MobileMenu } from './media';
 import { githubRepoUrl } from '@/lib/layout.shared';
 import { GithubLogo } from '@/components/brand-icons';
-import { reactRoute, siteLogoPath } from '@/lib/shared';
+import { navBrandName, reactRoute, siteLogoPath } from '@/lib/shared';
 import { topLevelNavItems, type TopLevelNavKey } from '@/lib/top-level-nav';
 
 export const reactRepository = 'https://github.com/NarraLeaf/narraleaf-react';
@@ -36,6 +36,18 @@ export function LandingLayout({
   const project = url('/project');
   const nav = topLevelNavItems(lang);
   const current = active ?? (reactPage ? 'react' : undefined);
+  const Header = HeroHeader;
+  const skipLabel = { zh: '跳到主要内容', en: 'Skip to main content', ja: 'メインコンテンツへスキップ' }[lang];
+  const navLabel = {
+    zh: '主导航',
+    en: 'Primary navigation',
+    ja: 'メインナビゲーション',
+  }[lang];
+  const footerNavLabel = {
+    zh: '页脚导航',
+    en: 'Footer navigation',
+    ja: 'フッターナビゲーション',
+  }[lang];
   const links = (
     <>
       <Link href={studio}>Studio</Link>
@@ -57,14 +69,17 @@ export function LandingLayout({
   );
   return (
     <div className={className ? `leaf-home ${className}` : 'leaf-home'}>
+      <a className="skip-link" href="#main-content">
+        {skipLabel}
+      </a>
       <Cinema lang={lang} controls={t.controls}>
-        <header>
+        <Header>
           <div className="bar">
             <Link href={url('/')}>
               <Image src={siteLogoPath} alt="" width={26} height={26} unoptimized />
-              NarraLeaf
+              <span className="leaf-wordmark">NarraLeaf</span>
             </Link>
-            <nav>{links}</nav>
+            <nav aria-label={navLabel}>{links}</nav>
             <div className="bar-actions">
               <a
                 href={reactPage ? reactRepository : githubRepoUrl}
@@ -81,18 +96,29 @@ export function LandingLayout({
                 {t.navDownload}
                 <ArrowRight />
               </Link>
-              <MobileMenu label={t.menu}>{links}</MobileMenu>
+              <MobileMenu
+                label={t.menu}
+                navLabel={navLabel}
+                download={
+                  <Link className="mobile-download" href={download}>
+                    {t.navDownload}
+                    <ArrowRight />
+                  </Link>
+                }
+              >
+                {links}
+              </MobileMenu>
             </div>
           </div>
-        </header>
+        </Header>
         {children}
         {showFooter && (
           <footer>
             <div>
-              <Image src="/home/NarraLeaf.png" alt="NarraLeaf" width={140} height={31} unoptimized />
+              <Image src="/home/NarraLeaf.png" alt={navBrandName} width={140} height={31} unoptimized />
               <Image src="/home/mewbaka.svg" alt="MewBaka" width={112} height={25} unoptimized />
             </div>
-            <nav>
+            <nav aria-label={footerNavLabel}>
               <Link href={studio}>Studio 2.0</Link>
               <Link href={react}>NarraLeaf-React</Link>
               <Link href={project}>NarraLeaf Project</Link>

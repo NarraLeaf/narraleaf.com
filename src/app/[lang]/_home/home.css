@@ -62,6 +62,7 @@
 
   --space: clamp(84px, 9vw, 148px);
   --accent: #82dff4;
+  --content-width: 1152px;
   --rise-distance: clamp(16px, 3.2svh, 30px);
   --rise-ease: cubic-bezier(0.22, 0.65, 0.24, 1);
   background: #080a0c;
@@ -139,14 +140,36 @@
     flex-shrink: 0;
   }
   & .wrap {
-    width: min(1152px, 88%);
+    width: min(var(--content-width), 88%);
     margin-inline: auto;
+  }
+  & > .skip-link {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #edfbff;
+    color: #070d10;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 30px #0008;
+    transform: translateY(-160%);
+    transition: transform 0.18s ease;
+    &:focus-visible {
+      transform: translateY(0);
+      outline-offset: 3px;
+    }
   }
 
   & :is(a, button, summary, section[id], [tabindex]) {
     scroll-margin-block: 88px 24px;
   }
   & section[tabindex='-1']:focus {
+    outline: none;
+  }
+  & > #main-content:focus {
     outline: none;
   }
   & button:disabled {
@@ -169,8 +192,18 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    background: #080a0ce6;
-    backdrop-filter: blur(18px);
+    background: linear-gradient(180deg, rgb(10 14 18 / 0.94), rgb(8 10 12 / 0.88));
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 1px 0 rgb(255 255 255 / 0.08);
+    &.at-top {
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
   }
   & nav,
   & :is(.bar-actions, .bar > a, .hero-links, .pill, footer > div, .tour-links, .text-link) {
@@ -217,6 +250,9 @@
     }
     & nav a[aria-current='page'] {
       color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
     }
     & .pill {
       margin-left: 12px;
@@ -303,6 +339,15 @@
         width: 16px;
         height: 16px;
       }
+    }
+  }
+  & .mobile-download {
+    gap: 8px;
+    color: var(--accent);
+    font-weight: 600;
+    & svg {
+      width: 16px;
+      height: 16px;
     }
   }
   & .text-link,
@@ -1379,6 +1424,11 @@ html:has(.leaf-home .preview[open]) {
       }
       & a:hover {
         background: #1d2a36;
+      }
+      & .mobile-download {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid #344556;
       }
     }
   }

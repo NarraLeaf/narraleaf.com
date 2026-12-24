@@ -38,36 +38,9 @@
     & h1 span {
       color: var(--accent);
     }
-  }
-  & .react-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 22px;
-    color: #c3d3dc;
-    font-size: 12px;
-    line-height: 1.3;
-    & > span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 26px;
-      padding: 4px 10px;
-      border: 1px solid #2b414f;
-      border-radius: 999px;
-      background: #0c161dcc;
-      white-space: nowrap;
-    }
-  }
-  & .react-version {
-    color: #a6efff;
-    border-color: #3c6777 !important;
-    background: #82dff414 !important;
-    font-weight: 600;
-    & svg {
-      width: 14px;
-      height: 14px;
+    & > .react-code-panel {
+      grid-column: 1 / -1;
+      margin-top: 8px;
     }
   }
   & .react-lead {
@@ -86,33 +59,6 @@
       width: fit-content;
     }
   }
-  & .react-fact-capsule {
-    grid-column: 1 / -1;
-    margin: 4px 0 0;
-    padding: 14px 18px;
-    border: 1px solid #2a3d49;
-    border-radius: 14px;
-    background: #0c161dcc;
-    color: #aebfca;
-    font-size: 13px;
-    line-height: 1.55;
-    text-align: left;
-    text-wrap: pretty;
-  }
-  & .react-playground {
-    display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(250px, 0.88fr);
-    gap: 12px;
-    min-width: 0;
-    padding: 12px;
-    text-align: left;
-    border: 1px solid #2b3e4a;
-    border-radius: 24px;
-    background: linear-gradient(145deg, #111c24, #0a1117);
-    box-shadow:
-      0 24px 70px #0008,
-      inset 0 1px #ffffff0b;
-  }
   & .react-code-panel {
     display: flex;
     flex-direction: column;
@@ -120,6 +66,7 @@
     border: 1px solid #263743;
     border-radius: 16px;
     background: #10171f;
+    text-align: left;
     overflow: hidden;
   }
   & .react-code-tabs {
@@ -225,7 +172,7 @@
       vertical-align: top;
     }
   }
-  & .react-playground-preview {
+  & .react-hero-preview {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -428,14 +375,6 @@
     max-width: 860px;
     margin-inline: auto;
     text-align: center;
-    & .react-eyebrow {
-      margin-bottom: 14px;
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
     & h2 {
       font-size: clamp(30px, 2.8vw, 44px);
       line-height: 1.2;
@@ -556,24 +495,6 @@
       line-height: 1.7;
       text-wrap: pretty;
     }
-    & code {
-      display: inline-block;
-      margin-top: 22px;
-      padding: 7px 11px;
-      border: 1px solid #2a3e4c;
-      border-radius: 9px;
-      background: #0a1218;
-      color: #8edff0;
-      font-family:
-        ui-monospace,
-        SFMono-Regular,
-        Menlo,
-        Monaco,
-        Consolas,
-        'Liberation Mono',
-        monospace;
-      font-size: 12px;
-    }
   }
   & .react-table-wrap {
     margin-top: 48px;
@@ -643,7 +564,7 @@
   }
   & .react-ai {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: clamp(32px, 5vw, 72px);
     padding: clamp(34px, 5vw, 68px);
@@ -653,15 +574,8 @@
       radial-gradient(ellipse at 5% 0%, #193a46aa, transparent 55%),
       #0e161d;
     text-align: left;
-    & .react-eyebrow {
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
     & h2 {
-      margin-top: 14px;
+      margin-top: 0;
       font-size: clamp(30px, 2.8vw, 42px);
       line-height: 1.2;
     }
@@ -873,9 +787,6 @@
     }
   }
   & .react-start {
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
     padding: clamp(34px, 5vw, 72px);
     border: 1px solid #263a46;
     border-radius: 30px;
@@ -902,70 +813,6 @@
       }
     }
   }
-  & .react-ecosystem {
-    width: 100%;
-    max-width: 920px;
-    margin-inline: auto;
-    padding: 24px 28px;
-    border: 1px solid #2b414e;
-    border-radius: 20px;
-    background: #0a1319b3;
-    text-align: left;
-    & h3 {
-      margin-top: 14px;
-      color: #f1f9fc;
-      font-size: clamp(20px, 1.8vw, 25px);
-      font-weight: 600;
-      line-height: 1.35;
-    }
-    & p {
-      max-width: 760px;
-      margin-top: 10px;
-      color: #a9beca;
-      font-size: 14px;
-      line-height: 1.65;
-      text-wrap: pretty;
-    }
-  }
-  & .react-ecosystem-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    width: fit-content;
-    padding: 5px 10px;
-    border: 1px solid #3b6575;
-    border-radius: 999px;
-    background: #82dff414;
-    color: #9eeeff;
-    font-size: 12px;
-    font-weight: 600;
-    & svg {
-      width: 14px;
-      height: 14px;
-    }
-  }
-  & .react-ecosystem-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    margin-top: 18px;
-    & a {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 40px;
-      color: #8fe4f7;
-      font-size: 14px;
-      font-weight: 600;
-      & svg {
-        width: 15px;
-        height: 15px;
-      }
-      &:hover {
-        color: white;
-      }
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     & .react-player iframe,
     & .react-card,
@@ -976,14 +823,7 @@
   }
   @media (max-width: 1180px) {
     & .hero.react-hero {
-      grid-template-columns: 100%;
       gap: 34px;
-    }
-    & .react-playground {
-      max-width: 980px;
-    }
-    & .react-hero .hero-intro {
-      max-width: 780px;
     }
   }
   @media (max-width: 960px) {
@@ -997,6 +837,7 @@
   }
   @media (max-width: 860px) {
     & .hero.react-hero {
+      grid-template-columns: 100%;
       gap: 30px;
       padding-top: 48px;
       text-align: center;
@@ -1005,23 +846,16 @@
       align-items: center;
       margin-inline: auto;
     }
-    & .react-meta,
     & .react-hero .hero-links {
       justify-content: center;
     }
     & .react-lead {
       margin-inline: auto;
     }
-    & .react-fact-capsule {
-      text-align: left;
-    }
     & .react-install {
       margin-inline: auto;
     }
-    & .react-playground {
-      grid-template-columns: 100%;
-    }
-    & .react-playground-preview {
+    & .react-hero-preview {
       max-width: 680px;
       width: 100%;
       margin-inline: auto;
@@ -1050,10 +884,6 @@
         font-size: clamp(27px, 7vw, 38px);
       }
     }
-    & .react-meta {
-      margin-bottom: 18px;
-      font-size: 11px;
-    }
     & .react-section-head {
       & h2 {
         font-size: clamp(26px, 7vw, 34px);
@@ -1062,8 +892,7 @@
         font-size: 15px;
       }
     }
-    & .react-playground {
-      padding: 8px;
+    & .react-code-panel {
       border-radius: 18px;
     }
     & .react-code-panel-body {
@@ -1118,9 +947,6 @@
       padding: 32px 18px;
       border-radius: 22px;
     }
-    & .react-ecosystem {
-      padding: 20px;
-    }
   }
   @media (max-width: 480px) {
     & .react-hero .hero-links,
@@ -1166,10 +992,6 @@
         }
       }
     }
-    & .react-fact-capsule {
-      padding: 12px 14px;
-      font-size: 12px;
-    }
     & .react-code-tab {
       padding: 7px 9px;
       & span {
@@ -1181,9 +1003,6 @@
     }
     & .react-preview-bar small {
       display: none;
-    }
-    & .react-ecosystem-links {
-      gap: 8px 16px;
     }
   }
   @media (max-width: 380px) {

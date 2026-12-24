@@ -1,28 +1,15 @@
-import { projectSource } from '@/lib/source';
-import { type Locale } from '@/lib/i18n';
-import { DocsShell } from '../docs/docs-shell';
+import { notFound } from 'next/navigation';
+import { isLocale } from '@/lib/i18n';
+import { LandingLayout } from '../_home/landing-layout';
+import '../_home/home.css';
+import './project.css';
 
 export default async function Layout({ children, params }: LayoutProps<'/[lang]/project'>) {
   const { lang } = await params;
-  const locale = lang as Locale;
-
+  if (!isLocale(lang)) notFound();
   return (
-    <>
-      {/*
-        Project is a single page, so the docs sidebar has nothing to list.
-        Disabling it still leaves the mobile subnav's sidebar toggle, which would
-        open an empty drawer — hide that leftover trigger. Scoped to this route
-        because the layout only mounts on /project.
-      */}
-      <style>{`#nd-subnav button:has(svg.lucide-panel-left){display:none}`}</style>
-      <DocsShell
-        locale={locale}
-        active="project"
-        tree={projectSource.getPageTree(locale)}
-        sidebar={{ enabled: false }}
-      >
-        {children}
-      </DocsShell>
-    </>
+    <LandingLayout lang={lang} active="project" path="/project" className="project-hub">
+      {children}
+    </LandingLayout>
   );
 }

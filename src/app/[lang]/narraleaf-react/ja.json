@@ -1,10 +1,5 @@
 {
   "version": "v1.5.1",
-  "badges": [
-    "npm オープンソース",
-    "React DOM + CSS メイン描画",
-    "Canvas/WebGL レンダラー不要"
-  ],
   "headlineTop": "ビジュアルノベルを",
   "headlineAccent": "ネイティブに",
   "headlineBottom": "React アプリに組み込む",
@@ -34,7 +29,6 @@
   "codeStory": "import { Character, Dissolve, Menu, Scene, Story } from \"narraleaf-react\";\n\nconst emma = new Character(\"Emma\");\nconst scene = new Scene(\"morning\");\n\nscene.action([\n  scene.background.char(\"/bg_park.png\", new Dissolve({ duration: 500 })),\n  emma.say`おはよう、アレックス！`,\n  emma.say`一緒に朝ごはんを食べに行く？`,\n  Menu.prompt(\"どうしよう？\")\n    .choose(\"朝ごはんに行こう\", [emma.say`じゃあ行こう！`])\n    .choose(\"まだ早いよ\", [emma.say`わかった、少し休もう`]),\n]);\n\nexport const story = new Story(\"Morning walk\").entry(scene);",
   "codeApp": "\"use client\";\n\nimport { Game, GameProviders, Player } from \"narraleaf-react\";\nimport { story } from \"./story\";\nimport { GameDialog } from \"./CustomDialog\";\n\nconst game = new Game({ dialog: GameDialog });\n\nexport default function App() {\n  return (\n    <GameProviders game={game}>\n      <Player\n        story={story}\n        width=\"100%\"\n        height=\"100%\"\n        onReady={({ liveGame }) => liveGame.newGame()}\n      />\n    </GameProviders>\n  );\n}",
   "codeDialog": "import { Dialog, Nametag, Texts, useDialog } from \"narraleaf-react\";\n\nexport function GameDialog() {\n  const { isNarrator } = useDialog();\n\n  return (\n    <Dialog className=\"rounded-2xl border border-white/15 bg-black/70 px-6 py-4\">\n      {!isNarrator && <Nametag className=\"font-semibold\" color=\"#82dff4\" />}\n      <Texts defaultColor=\"white\" fontSize={18} />\n    </Dialog>\n  );\n}",
-  "scenarioEyebrow": "実務での利用シーン",
   "scenarioTitle": "物語は、より大きな Web プロダクトの一部になる",
   "scenarioIntro": "キャラクターの会話、分岐選択、状態フィードバックを既存のフロントエンド体験へ組み込み、ホストアプリから離れずに物語を届けられます",
   "scenarios": [
@@ -55,32 +49,26 @@
       "会話ロジックとストリーミング応答はホスト側のバックエンドが担当し、NarraLeaf-React は立ち絵の演出、履歴ロールバック、音声・動画要素を提供します；トランジション、動画、音声はドキュメントでベータ機能と記載されています"
     ]
   ],
-  "foundationEyebrow": "コアエンジニアリング基盤",
   "foundationTitle": "フロントエンド設計者のための 4 つの実行基盤",
   "foundationIntro": "漠然としたカスタマイズ性ではなく、既存の React 技術スタックへ直接組み込めるエンジニアリング機能です",
   "foundation": [
     [
       "React DOM + CSS のネイティブ描画",
-      "メイン描画は React コンポーネントと CSS を使い、Canvas や WebGL の描画エンジンに依存しないため、ホストの Tailwind CSS と React コンポーネントの構成を活かせます；外側のルーティング、ログイン状態、業務状態はホストが管理します",
-      "React DOM · CSS"
+      "メイン描画は React コンポーネントと CSS を使い、Canvas や WebGL の描画エンジンに依存しないため、ホストの Tailwind CSS と React コンポーネントの構成を活かせます；外側のルーティング、ログイン状態、業務状態はホストが管理します"
     ],
     [
       "静的アクションツリーと任意時点のシリアライズ",
-      "シーンアクションは再生前に解析可能なツリーとして構築され、非同期演出は中断可能な Awaitables と Timelines が担当し、StackModel が実行スタックを保持するため、serialize と deserialize で任意の時点を保存・復元できます",
-      "StackModel · serialize"
+      "シーンアクションは再生前に解析可能なツリーとして構築され、非同期演出は中断可能な Awaitables と Timelines が担当し、StackModel が実行スタックを保持するため、serialize と deserialize で任意の時点を保存・復元できます"
     ],
     [
       "Headless UI 制御とルーティングの分離",
-      "ダイアログ、選択メニュー、通知、NVL などの UI コンポーネントを独自の React コンポーネントへ置き換えられ、ゲーム内の複数ページ構成は LayoutRouter と Layout・Page で組み立てます；カスタムフォント、クイックメニュー、ギャラリー、セーブの実装例もドキュメントにあります",
-      "LayoutRouter · custom UI"
+      "ダイアログ、選択メニュー、通知、NVL などの UI コンポーネントを独自の React コンポーネントへ置き換えられ、ゲーム内の複数ページ構成は LayoutRouter と Layout・Page で組み立てます；カスタムフォント、クイックメニュー、ギャラリー、セーブの実装例もドキュメントにあります"
     ],
     [
       "必要なときだけ Puppet バックエンドを接続",
-      "Live2D や Spine のランタイムは含まれません；分離された Puppet バックエンド API から外部レンダラーを接続し、Puppet はステージ位置、レイヤー、カメラ、セーブ状態を担当し、モデルの描画は各ライセンスに従ってバックエンドが行います",
-      "Puppet backend"
+      "Live2D や Spine のランタイムは含まれません；分離された Puppet バックエンド API から外部レンダラーを接続し、Puppet はステージ位置、レイヤー、カメラ、セーブ状態を担当し、モデルの描画は各ライセンスに従ってバックエンドが行います"
     ]
   ],
-  "compareEyebrow": "アーキテクチャ選定",
   "compareTitle": "1 つの表でフロントエンド設計をレビュー",
   "compareIntro": "典型的なアーキテクチャの違いだけを整理し、既存の React 構成と独立したノベルランタイムのどちらを選ぶかを支援します",
   "compareHeaders": [
@@ -122,7 +110,6 @@
     ]
   ],
   "compareNote": "この表は典型的なアーキテクチャの違いを示すもので、実際の性能は実装とコンテンツ規模によって変わります",
-  "aiEyebrow": "Vibe Coding · AI 支援開発",
   "aiTitle": "AI 支援開発のための型安全なノベル API",
   "aiBody": "従来のビジュアルノベルツールは独自のスクリプト言語（DSL）に依存することが多く、LLM が存在しない命令を生成する原因になります；NarraLeaf-React は TypeScript のクラスとチェーン可能な API を使い、シーン引数、トランジション、キャラクターアクションを開発時にコンパイラーと型システムで検証するため、Cursor、Claude Code、Codex が参照できる具体的な API がありますが、生成結果は開発者が確認する必要があります",
   "aiResourcesTitle": "開発者向けコンテキストをすぐに接続",
@@ -148,8 +135,7 @@
       "準備中"
     ]
   ],
-  "faqEyebrow": "よくある質問",
-  "faqTitle": "始める前に知っておきたい境界",
+  "faqTitle": "始める前に知っておくこと",
   "faq": [
     [
       "NarraLeaf-React は完全なエンジンやビジュアルエディターですか？",
@@ -175,7 +161,5 @@
   "ctaNpm": "npm パッケージ",
   "ecosystemBadge": "Studio 2.0 正式版",
   "ecosystemTitle": "同じノベルランタイムを、ビジュアルエディターから始めることもできます",
-  "ecosystemBody": "NarraLeaf-React は NarraLeaf Studio 2.0 のライブプレビューとランタイム基盤も担っています；コードを書かないシナリオライターやアーティストが参加する場合、またはクロスプラットフォームの独立したビジュアルノベルを配布する場合は、Studio 2.0 のビジュアルエディターから始められます",
-  "studioLink": "NarraLeaf Studio を見る",
-  "projectLink": "NarraLeaf Project を知る"
+  "ecosystemBody": "NarraLeaf-React は NarraLeaf Studio 2.0 のライブプレビューとランタイム基盤も担っています；コードを書かないシナリオライターやアーティストが参加する場合、またはクロスプラットフォームの独立したビジュアルノベルを配布する場合は、Studio 2.0 のビジュアルエディターから始められます"
 }
