@@ -12,7 +12,7 @@ const copy = {
   zh: {
     eyebrow: '03 / NARRALEAF TEAM',
     title: 'NarraLeaf Team',
-    meta: 'v1.1.7 · MIT · 自托管服务器',
+    meta: 'MIT · 自托管服务器',
     statement:
       '没有官方云端托管，也不绑定第三方账号。在自有内网或容器运行一台团队服务器，把剧本、美术与审校流程握在自己手里。',
     docs: '部署文档',
@@ -60,7 +60,7 @@ const copy = {
   en: {
     eyebrow: '03 / NARRALEAF TEAM',
     title: 'NarraLeaf Team',
-    meta: 'v1.1.7 · MIT · SELF-HOSTED SERVER',
+    meta: 'MIT · SELF-HOSTED SERVER',
     statement:
       'No hosted cloud service and no third-party account lock-in. Run a team server on your own network or in a container, and keep story, art and review workflows in your hands.',
     docs: 'Deployment guide',
@@ -108,7 +108,7 @@ const copy = {
   ja: {
     eyebrow: '03 / NARRALEAF TEAM',
     title: 'NarraLeaf Team',
-    meta: 'v1.1.7 · MIT · セルフホストサーバー',
+    meta: 'MIT · セルフホストサーバー',
     statement:
       '公式のクラウドホスティングや外部アカウントへの依存はありません。社内ネットワークやコンテナでチームサーバーを運用し、物語、素材、レビューの流れを自分たちで管理できます。',
     docs: '導入ガイド',
@@ -165,20 +165,22 @@ const stages = [
 type Language = keyof typeof copy;
 type StageId = (typeof stages)[number]['id'];
 
-function Commands({ lang, version }: { lang: Language; version: string }) {
+function Commands({ lang, version }: { lang: Language; version: string | null }) {
   const t = copy[lang].command;
   const [docker, setDocker] = useState(true);
   const [status, setStatus] = useState<'copy' | 'copied' | 'error'>('copy');
+  // Release tags carry a `v`, image tags do not.
+  const image = `ghcr.io/narraleaf/team:${version?.replace(/^v/, '') ?? 'latest'}`;
   const command = docker
-    ? `docker pull ghcr.io/narraleaf/team:${version} &&
+    ? `docker pull ${image} &&
 docker run -d --name nlteam \\
   -e NLTEAM_HOSTNAME=team.example.com \\
   --add-host team.example.com:127.0.0.1 \\
   -p 54080:54080 -p 41337:41337/tcp \\
   -p 41337:41337/udp \\
   -v team:/var/lib/nlteam \\
-  ghcr.io/narraleaf/team:${version}`
-    : `git clone --branch v${version} --depth 1 \\
+  ${image}`
+    : `git clone ${version ? `--branch ${version} ` : ''}--depth 1 \\
   https://github.com/NarraLeaf/NarraLeaf-Team.git &&
 cd NarraLeaf-Team &&
 npm ci && npm run build &&
@@ -248,14 +250,13 @@ node dist/nlteam.js up --root "$HOME/nlteam" \\
   );
 }
 
-export default function Team({ lang }: { lang: Locale }) {
+export default function Team({ lang, version }: { lang: Locale; version: string | null }) {
   const language: Language = lang;
   const t = copy[language];
   const docs = localizedPath('/docs/team', language);
   const imageLocale = language === 'zh' ? 'zh' : 'en';
   const previewImage = useImagePreview();
   const [stage, setStage] = useState<StageId>('thread');
-  const version = '1.1.7';
   const current = stages.find((item) => item.id === stage)!;
   const currentCopy = t.stages[stage];
   const currentImage =
@@ -271,7 +272,7 @@ export default function Team({ lang }: { lang: Locale }) {
           <div className="ptm-heading">
             <p className="ptm-eyebrow">{t.eyebrow}</p>
             <h2 id="team-title">{t.title}</h2>
-            <p className="ptm-meta">{t.meta}</p>
+            <p className="ptm-meta">{version ? `${version} · ${t.meta}` : t.meta}</p>
             {language === 'ja' && (
               <p className="ptm-locale-note">スクリーンショットは English 版の画面です。</p>
             )}

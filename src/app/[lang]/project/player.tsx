@@ -7,7 +7,7 @@ import { localizedPath, type Locale } from '@/lib/i18n';
 import { useImagePreview } from '../_home/media';
 import './player.css';
 
-export default function Player({ lang }: { lang: Locale }) {
+export default function Player({ lang, version }: { lang: Locale; version: string | null }) {
   const t = (zh: string, en: string, ja: string) => (lang === 'zh' ? zh : lang === 'ja' ? ja : en);
   const previewImage = useImagePreview();
   const [mode, setMode] = useState<'library' | 'booth'>('library');
@@ -71,7 +71,9 @@ export default function Player({ lang }: { lang: Locale }) {
         <header className="ppl-head">
           <div className="ppl-meta">
             <span className="ppl-eyebrow">04 / NARRALEAF PLAYER</span>
-            <span className="ppl-version">v1.0.0 · WINDOWS · MACOS · ANDROID</span>
+            <span className="ppl-version">
+              {version ? `${version} · ` : null}WINDOWS · MACOS · ANDROID
+            </span>
           </div>
           <h2 id="player-title">{titleNode}</h2>
           <p className="ppl-lede">

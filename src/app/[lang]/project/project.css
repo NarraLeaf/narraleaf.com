@@ -11,7 +11,12 @@
   --project-line: #24333f;
   --project-muted: #9eb0be;
   --project-accent: var(--accent);
-  --project-mono: LeafJetBrainsMono, ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The CJK faces keep Chinese and Japanese out of the browser's `monospace` fallback,
+     which is a serif on Windows. */
+  --project-mono:
+    LeafJetBrainsMono, ui-monospace, SFMono-Regular, Menlo, LeafOPPO, 'PingFang SC',
+    'Microsoft YaHei', monospace;
+  --project-section: clamp(52px, 5vw, 76px);
   --project-ease: cubic-bezier(0.22, 0.65, 0.24, 1);
   --project-card-radius: 16px;
   --project-surface: #11171f;
@@ -32,6 +37,12 @@
   background-image: none;
   color: var(--project-paper);
   text-align: left;
+}
+
+.leaf-home.project-hub:lang(ja) {
+  --project-mono:
+    LeafJetBrainsMono, ui-monospace, SFMono-Regular, Menlo, 'Hiragino Sans', 'Yu Gothic UI',
+    Meiryo, monospace;
 }
 
 .leaf-home.project-hub ::selection {
@@ -82,7 +93,7 @@
   margin: 0;
   color: var(--project-accent);
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.08em;
@@ -90,7 +101,7 @@
 }
 
 .hub-hero {
-  padding: clamp(64px, 7vw, 108px) 0 clamp(64px, 6.5vw, 96px);
+  padding: clamp(56px, 5.5vw, 84px) 0 clamp(48px, 4.5vw, 68px);
   background:
     radial-gradient(ellipse 58% 60% at 72% 20%, #1a414d 0%, #0b1419 58%, transparent 100%),
     var(--project-charcoal);
@@ -103,9 +114,12 @@
   column-gap: clamp(32px, 5vw, 72px);
 }
 
+.leaf-home .hub-title {
+  margin: 18px 0 0;
+}
+
 .hub-title {
   max-width: 13em;
-  margin: 22px 0 0;
   color: var(--project-paper);
   font-size: clamp(40px, 4.6vw, 64px);
   font-weight: 700;
@@ -116,6 +130,12 @@
 
 .hub-title span {
   display: block;
+}
+
+/* Keeps "multi-platform" from breaking at its hyphen on a phone. */
+.hub-title b {
+  font-weight: inherit;
+  white-space: nowrap;
 }
 
 .hub-title span:last-child {
@@ -158,8 +178,8 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  max-width: 460px;
-  aspect-ratio: 1 / 1;
+  max-width: 500px;
+  aspect-ratio: 5 / 4;
   margin: 0 auto;
   overflow: visible;
   background: radial-gradient(
@@ -239,7 +259,7 @@
 .hub-map-root-label {
   color: var(--project-accent);
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.12em;
@@ -261,7 +281,7 @@
   background: #0a151bdb;
   color: #9cc2d1;
   font-family: var(--project-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
   transform: translate(-50%, -50%);
@@ -342,36 +362,32 @@
 .hub-map-node-index {
   color: #82dff4b3;
   font-family: var(--project-mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .hub-map-node strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-}
-
-.hub-map-node em {
-  color: var(--project-link-bright);
-  font-family: var(--project-mono);
-  font-size: 10px;
-  font-style: normal;
 }
 
 .leaf-home.project-hub .hub-map-caption {
   display: grid;
   gap: 4px;
   width: 100%;
-  max-width: 460px;
+  max-width: 500px;
+  /* Room for the longest caption, so choosing a product does not move the map. */
+  min-height: 88px;
+  align-content: start;
   margin: 14px auto 0;
   color: var(--project-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
 .hub-map-caption-label {
   color: var(--project-accent);
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -382,7 +398,7 @@
 }
 
 .hub-products {
-  padding: clamp(72px, 7vw, 104px) 0 clamp(60px, 6vw, 84px);
+  padding: var(--project-section) 0;
   background: var(--project-charcoal);
 }
 
@@ -395,7 +411,7 @@
 }
 
 .hub-section-head h2 {
-  margin: 10px 0 0;
+  margin: 14px 0 0;
   color: var(--project-paper);
   font-size: clamp(30px, 3.2vw, 42px);
   font-weight: 700;
@@ -414,7 +430,6 @@
   display: flex;
   position: relative;
   min-width: 0;
-  min-height: 340px;
   flex-direction: column;
   padding: 26px 22px;
   border: 1px solid var(--project-border);
@@ -430,7 +445,7 @@
 .hub-product-index {
   color: var(--project-accent);
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.55;
   letter-spacing: 0.04em;
@@ -450,7 +465,7 @@
   margin-top: 6px !important;
   color: var(--project-muted-2);
   font-family: var(--project-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -467,7 +482,7 @@
   padding-top: 26px;
   color: var(--project-muted-2);
   font-family: var(--project-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.65;
   letter-spacing: 0.02em;
 }
@@ -516,7 +531,7 @@
   padding: 16px 20px;
   color: var(--project-muted);
   font-family: var(--project-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
   letter-spacing: 0.01em;
 }
@@ -530,14 +545,14 @@
   margin-bottom: 4px;
   color: var(--project-accent);
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .hub-workflows {
-  padding: clamp(72px, 7vw, 104px) 0 clamp(60px, 6vw, 84px);
+  padding: var(--project-section) 0;
   background: var(--project-charcoal);
 }
 
@@ -550,7 +565,6 @@
 .hub-workflows-grid article {
   display: flex;
   min-width: 0;
-  min-height: 380px;
   flex-direction: column;
   padding: 26px;
   border: 1px solid var(--project-border);
@@ -570,7 +584,7 @@
 .hub-workflows-grid h3 span {
   color: var(--project-accent);
   font-family: var(--project-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.05em;
 }
@@ -589,7 +603,7 @@
   margin: 0 0 7px;
   color: var(--project-muted-2);
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.04em;
@@ -655,25 +669,6 @@ a.hub-workflow-link:hover {
   }
 }
 
-@media (min-width: 861px) and (max-width: 920px) {
-  .hub-map-node {
-    gap: 5px;
-    padding: 6px 8px;
-  }
-
-  .hub-map-node-index {
-    display: none;
-  }
-
-  .hub-map-node strong {
-    font-size: 12px;
-  }
-
-  .hub-map-node em {
-    font-size: 9.5px;
-  }
-}
-
 @media (max-width: 980px) {
   .hub-platforms {
     grid-template-columns: minmax(0, 1fr);
@@ -725,7 +720,6 @@ a.hub-workflow-link:hover {
   .hub-title:lang(en),
   .hub-title:lang(ja) {
     max-width: none;
-    margin-top: 18px;
     font-size: clamp(32px, 9vw, 46px);
     white-space: normal;
   }
@@ -736,11 +730,6 @@ a.hub-workflow-link:hover {
 
   .hub-title:lang(zh) > span {
     display: block;
-  }
-
-  .hub-hero-intro {
-    font-size: 14px;
-    line-height: 1.75;
   }
 
   .hub-section-head {
@@ -776,25 +765,16 @@ a.hub-workflow-link:hover {
     display: none;
   }
 
-  .hub-map-node strong {
-    font-size: 12px;
-  }
-
-  .hub-map-node em {
-    font-size: 9.5px;
-  }
-
   .hub-map-dir {
     padding: 3px 6px;
-    font-size: 9.5px;
+  }
+
+  .leaf-home.project-hub .hub-map-caption {
+    min-height: 106px;
   }
 
   .hub-map-root {
     padding: 6px 10px;
-  }
-
-  .hub-map-root-name {
-    font-size: 11px;
   }
 
   .hub-platforms p {

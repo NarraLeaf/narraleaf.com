@@ -12,7 +12,7 @@
 .ptm-band {
   box-sizing: border-box;
   overflow-x: clip;
-  padding: clamp(72px, 7vw, 104px) clamp(16px, 3vw, 24px);
+  padding: var(--project-section) clamp(16px, 3vw, 24px);
   background: transparent;
   color: #edf7fa;
   color-scheme: dark;
@@ -56,7 +56,7 @@
   margin: 0;
   color: var(--project-accent, #82dff4);
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.08em;
@@ -83,7 +83,7 @@
   text-transform: uppercase;
 }
 
-.ptm-locale-note {
+.leaf-home .ptm-locale-note {
   margin: 8px 0 0;
   color: var(--project-muted-2);
   font-size: 12px;
@@ -222,7 +222,6 @@
   position: relative;
   display: flex;
   min-width: 0;
-  min-height: 124px;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
@@ -260,7 +259,7 @@
 .ptm-control-index {
   color: var(--project-accent, #82dff4);
   font-family: var(--project-mono, LeafJetBrainsMono, ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.06em;
@@ -309,7 +308,7 @@
 .ptm-terminal-label {
   color: var(--project-accent, #82dff4);
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.08em;
@@ -323,7 +322,7 @@
   background: transparent;
   color: #b8cbd6;
   font-family: var(--project-mono, LeafJetBrainsMono, ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   cursor: pointer;
   transition:
@@ -445,14 +444,14 @@
 .ptm-ops strong {
   color: #e8f5f9;
   font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
 .ptm-ops span {
   color: var(--project-muted-2);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -463,6 +462,14 @@
 
 .leaf-home .ptm-band .ptm-shot:focus-visible {
   outline-offset: 4px;
+}
+
+@media (min-width: 901px) {
+  .ptm-commands pre {
+    padding: 28px 32px;
+    font-size: 14px;
+    line-height: 1.9;
+  }
 }
 
 @media (max-width: 900px) {
@@ -477,10 +484,6 @@
 }
 
 @media (max-width: 700px) {
-  .ptm-band {
-    padding-block: 64px;
-  }
-
   .ptm-stage-wrap {
     display: flex;
     flex-direction: column;
@@ -514,8 +517,12 @@
   }
 
   .ptm-control {
-    min-height: 124px;
-    padding: 16px;
+    padding: 12px 14px 14px;
+  }
+
+  .ptm-control-detail {
+    font-size: 12px;
+    line-height: 1.5;
   }
 
   .leaf-home .ptm-band .ptm-terminal-meta a {
@@ -538,10 +545,6 @@
 }
 
 @media (max-width: 440px) {
-  .ptm-controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .ptm-terminal-bar {
     align-items: flex-start;
   }

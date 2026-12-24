@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { i18n, isLocale } from '@/lib/i18n';
 import { jsonLdScript, landingMetadata } from '@/lib/seo';
 import { breadcrumbJsonLd } from '@/lib/structured-data';
+import { getProductVersions } from '@/lib/product-versions';
 import { Overview, Workflows } from '../overview';
 import Team from '../team';
 import Player from '../player';
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const { lang, slug } = await params;
   if (!isLocale(lang) || slug?.length) notFound();
+  const versions = await getProductVersions();
   return (
     <main id="main-content" className="hub" tabIndex={-1}>
       <script
@@ -33,9 +35,9 @@ export default async function Page({ params }: Props) {
           ]),
         )}
       />
-      <Overview lang={lang} />
-      <Team lang={lang} />
-      <Player lang={lang} />
+      <Overview lang={lang} versions={versions} />
+      <Team lang={lang} version={versions.team} />
+      <Player lang={lang} version={versions.player} />
       <Workflows lang={lang} />
       <History lang={lang} />
     </main>

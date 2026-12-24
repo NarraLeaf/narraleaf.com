@@ -6,6 +6,7 @@ import { homepage } from './copy';
 import { Cinema, HeaderTools, HeroHeader, MobileMenu } from './media';
 import { githubRepoUrl } from '@/lib/layout.shared';
 import { GithubLogo } from '@/components/brand-icons';
+import { Wordmark } from '@/components/wordmark';
 import { navBrandName, reactRoute, siteLogoPath } from '@/lib/shared';
 import { topLevelNavItems, type TopLevelNavKey } from '@/lib/top-level-nav';
 
@@ -77,7 +78,7 @@ export function LandingLayout({
           <div className="bar">
             <Link href={url('/')}>
               <Image src={siteLogoPath} alt="" width={26} height={26} unoptimized />
-              <span className="leaf-wordmark">NarraLeaf</span>
+              <Wordmark />
             </Link>
             <nav aria-label={navLabel}>{links}</nav>
             <div className="bar-actions">

@@ -227,6 +227,19 @@ export async function getStudioRelease(): Promise<StudioReleaseInfo> {
   };
 }
 
+/**
+ * The newest published Studio build, pre-releases included: `v2.0.0-Beta.2`.
+ *
+ * For pages that describe what Studio does now. Anything offering a download
+ * uses `getStudioRelease`, which only answers with a release that has files.
+ */
+export async function getNewestStudioVersion(): Promise<string | null> {
+  const releases = await fetchReleases();
+  return (
+    releases.find((release) => release.tag_name.toLowerCase() !== 'nightly')?.tag_name ?? null
+  );
+}
+
 export type StudioPrereleaseInfo = {
   tag: string;
   /** The tag without its leading `v`, hyphens read as spaces: `2.0.0 Beta`. */
