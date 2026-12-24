@@ -101,6 +101,11 @@ const config = {
       },
     ];
     const docsRedirects = [
+      {
+        source: '/projects',
+        destination: '/project',
+        permanent: true,
+      },
       // Team's pages lived under Studio's until they became a tab of their own.
       {
         source: '/docs/studio/team',

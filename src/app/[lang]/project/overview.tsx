@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { localizedPath, type Locale } from '@/lib/i18n';
+import type { ProductVersions } from '@/lib/product-versions';
 
 function translate(lang: Locale) {
   return (zh: string, en: string, ja: string) => ({ zh, en, ja })[lang];
@@ -15,21 +16,21 @@ const consumers = [
   [0, 1, 2, 3],
 ];
 const dirPositions: ReadonlyArray<readonly [number, number]> = [
-  [50, 25],
-  [26.3, 35],
-  [35.3, 70.2],
-  [73.7, 35],
-  [64.7, 70.2],
+  [50, 19],
+  [24, 33],
+  [31, 68],
+  [76, 33],
+  [68, 68],
 ];
 const productPositions: ReadonlyArray<readonly [number, number]> = [
-  [21, 21],
-  [79, 21],
-  [79, 79],
-  [21, 79],
+  [17, 11],
+  [83, 11],
+  [83, 89],
+  [17, 89],
 ];
 const edges = consumers.flatMap((dirs, product) => dirs.map((dir) => ({ product, dir })));
 
-export function Overview({ lang }: { lang: Locale }) {
+export function Overview({ lang, versions }: { lang: Locale; versions: ProductVersions }) {
   const t = translate(lang);
   const url = (path: string) => localizedPath(path, lang);
   const [selected, select] = useState<number | null>(null);
@@ -42,7 +43,7 @@ export function Overview({ lang }: { lang: Locale }) {
       index: '01',
       name: 'Studio',
       fullName: 'NarraLeaf Studio',
-      version: 'v2.0.0',
+      version: versions.studio,
       role: t('制作与构建', 'Creation & build', '制作とビルド'),
       flow: t(
         '在 Studio 编排剧情与界面，从同一份工程读写全部目录，并构建为七端游戏。',
@@ -54,7 +55,8 @@ export function Overview({ lang }: { lang: Locale }) {
         'Visual scripting, canvas UI, 600+ blueprints and builds for seven targets.',
         'ビジュアルな脚本、キャンバス UI、600 以上のブループリント、7 形式へのビルド。',
       ),
-      spec: 'MPL-2.0 · Windows x64 / macOS Apple Silicon',
+      license: 'MPL-2.0',
+      platforms: 'Windows x64 / macOS Apple Silicon',
       links: [
         [t('主页', 'Home', 'ホーム'), url('/')],
         [t('下载', 'Download', 'ダウンロード'), url('/download')],
@@ -64,7 +66,7 @@ export function Overview({ lang }: { lang: Locale }) {
       index: '02',
       name: 'Team',
       fullName: 'NarraLeaf Team',
-      version: 'v1.1.7',
+      version: versions.team,
       role: t('自托管协作', 'Self-hosted collaboration', 'セルフホスト共同制作'),
       flow: t(
         '与 Studio 双向同步，让成员批注、对比、恢复修订并维护分区权限。',
@@ -76,7 +78,8 @@ export function Overview({ lang }: { lang: Locale }) {
         'Self-hosted project server with a trilingual web console and scoped reviews.',
         '自前で運用するプロジェクトサーバー。3 言語の Web コンソールと領域別レビュー。',
       ),
-      spec: 'MIT · Docker / Node.js 24',
+      license: 'MIT',
+      platforms: 'Docker / Node.js 24',
       links: [
         [t('部署文档', 'Deployment guide', '導入ガイド'), url('/docs/team/deploy')],
         [t('深入', 'Explore', '詳細'), '#team'],
@@ -86,7 +89,7 @@ export function Overview({ lang }: { lang: Locale }) {
       index: '03',
       name: 'Player',
       fullName: 'NarraLeaf Player',
-      version: 'v1.0.0',
+      version: versions.player,
       role: t('启动器与展台', 'Launcher & kiosk', 'ランチャーと展示'),
       flow: t(
         '运行 Studio 编译出的 .nlgame，管理多部作品并支持展台锁定、复位与轮播。',
@@ -98,7 +101,8 @@ export function Overview({ lang }: { lang: Locale }) {
         'A multi-title library and convention kiosk for compiled .nlgame packages.',
         '.nlgame パッケージを動かす多作品ライブラリとイベント向け展示モード。',
       ),
-      spec: 'MPL-2.0 · Windows / macOS / Android',
+      license: 'MPL-2.0',
+      platforms: 'Windows / macOS / Android',
       links: [
         [
           t('下载', 'Download', 'ダウンロード'),
@@ -111,7 +115,7 @@ export function Overview({ lang }: { lang: Locale }) {
       index: '04',
       name: 'React',
       fullName: 'NarraLeaf-React',
-      version: 'v1.5.1',
+      version: versions.react,
       role: t('网页原生嵌入', 'Native web embedding', 'Web ネイティブ組み込み'),
       flow: t(
         '将 Studio 的故事运行时嵌入现有 React 应用，复用宿主路由、组件与状态。',
@@ -123,7 +127,8 @@ export function Overview({ lang }: { lang: Locale }) {
         'A pure TypeScript narrative framework for React with no Canvas dependency.',
         'Canvas に依存しない TypeScript 製の React ナラティブフレームワーク。',
       ),
-      spec: 'MPL-2.0 · npm',
+      license: 'MPL-2.0',
+      platforms: 'npm',
       links: [
         [t('专页', 'Product page', '製品ページ'), url('/narraleaf-react')],
         ['npm', 'https://www.npmjs.com/package/narraleaf-react'],
@@ -134,9 +139,9 @@ export function Overview({ lang }: { lang: Locale }) {
   const caption =
     active === null
       ? t(
-          '悬停、聚焦或点击产品，追踪它读取的工程目录。',
-          'Hover, focus or select a product to trace the project directories it reads.',
-          '製品にカーソルを合わせるか選択して、読み取るプロジェクト構成を確認します。',
+          '选择一款产品，查看它读取的工程目录。',
+          'Select a product to see the project directories it reads.',
+          '製品を選ぶと、読み取るプロジェクト構成を確認できます。',
         )
       : products[active].flow;
   const selectedCaption = selected === null ? '' : `${products[selected].name}: ${products[selected].flow}`;
@@ -167,7 +172,14 @@ export function Overview({ lang }: { lang: Locale }) {
               <h1 className="hub-title" id="project-title">
                 {titleLines.map((line, index) => (
                   <span key={line}>
-                    {line}
+                    {line.startsWith('multi-platform') ? (
+                      <>
+                        <b>multi-platform</b>
+                        {line.slice('multi-platform'.length)}
+                      </>
+                    ) : (
+                      line
+                    )}
                     {lang === 'en' && index < titleLines.length - 1 ? ' ' : null}
                   </span>
                 ))}
@@ -224,7 +236,7 @@ export function Overview({ lang }: { lang: Locale }) {
                     {name}
                   </span>
                 ))}
-                {products.map(({ index, name, version }, i) => (
+                {products.map(({ index, name }, i) => (
                   <button
                     key={name}
                     type="button"
@@ -246,7 +258,6 @@ export function Overview({ lang }: { lang: Locale }) {
                       {index}
                     </span>
                     <strong>{name}</strong>
-                    <em>{version}</em>
                     <span id={`ecosystem-desc-${i}`} className="sr-only">
                       {t('读取目录：', 'Reads directories: ', '読み取る構成: ')}
                       {dirNames(i).join(dirSeparator)}
@@ -279,15 +290,15 @@ export function Overview({ lang }: { lang: Locale }) {
             </div>
           </header>
           <div className="hub-matrix">
-            {products.map(({ index, fullName, version, role, intro, spec, links }) => (
+            {products.map(({ index, fullName, version, role, intro, license, platforms, links }) => (
               <article key={fullName}>
                 <p className="hub-product-index">
                   {index} / {role}
                 </p>
                 <h3>{fullName}</h3>
-                <p className="hub-product-version">{version}</p>
+                <p className="hub-product-version">{version ? `${version} · ${license}` : license}</p>
                 <p className="hub-product-intro">{intro}</p>
-                <p className="hub-product-spec">{spec}</p>
+                <p className="hub-product-spec">{platforms}</p>
                 <div className="hub-product-links">
                   {links.map(([label, href]) => (
                     <a
@@ -347,7 +358,7 @@ export function Workflows({ lang }: { lang: Locale }) {
     {
       index: '02',
       title: t('社团与商业工作室', 'Circles & studios', 'サークル・スタジオ'),
-      combination: 'Studio 2.0 + Team 1.1.7 + Player',
+      combination: 'Studio 2.0 + Team + Player',
       inputLabel: t('典型协同', 'Typical collaboration', '主な共同制作'),
       input: t(
         '内网私有仓、台词行批注、CSV 本地化审校',

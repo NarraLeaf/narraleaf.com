@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { type Locale, localizedPath } from '@/lib/i18n';
 import { navBrandName, siteLogoPath } from '@/lib/shared';
+import { Wordmark } from './wordmark';
 import { type TopLevelNavKey, topLevelNavItems } from '@/lib/top-level-nav';
 
 export function DocsTopLevelNav({
@@ -42,7 +43,7 @@ export function DocsTopLevelNav({
               preload
               unoptimized
             />
-            <span className="leaf-wordmark">{navBrandName}</span>
+            <Wordmark className="shrink-0" />
           </Link>
         ) : null}
 
