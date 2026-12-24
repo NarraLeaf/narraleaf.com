@@ -100,7 +100,7 @@ export function LandingLayout({
                 label={t.menu}
                 navLabel={navLabel}
                 download={
-                  <Link className="mobile-download" href={download}>
+                  <Link className="menu-download" href={download}>
                     {t.navDownload}
                     <ArrowRight />
                   </Link>
