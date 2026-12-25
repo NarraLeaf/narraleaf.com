@@ -204,7 +204,7 @@ export function socialMetadataFor({
 /** Renders one structured-data block. */
 export function jsonLdScript(data: Record<string, unknown>) {
   return {
-    __html: JSON.stringify(data).replaceAll('<', '\u003c'),
+    __html: JSON.stringify(data).replaceAll('<', '\\u003c'),
   };
 }
 

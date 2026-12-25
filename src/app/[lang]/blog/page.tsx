@@ -36,7 +36,7 @@ export default async function BlogIndexPage(props: PageProps<'/[lang]/blog'>) {
                   <div className="blog-card-body">
                     <PostMeta post={post} locale={lang} />
                     <h2>
-                      <Link href={blogPostUrl(slug, lang)}>
+                      <Link href={blogPostUrl(slug, lang)} prefetch={false}>
                         <KeepHyphenated text={post.data.title} />
                       </Link>
                     </h2>

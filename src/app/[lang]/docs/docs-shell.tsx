@@ -50,7 +50,7 @@ export function DocsShell({
       <DocsLayout
         tree={tree}
         tabs={tabs}
-        sidebar={{ ...sidebar, footer: <ThemeMenu /> }}
+        sidebar={{ prefetch: false, ...sidebar, footer: <ThemeMenu /> }}
         nav={{
           url: localizedPath('/', locale),
           title: <span className="docs-subnav-title">{title ?? fallbackTitle}</span>,

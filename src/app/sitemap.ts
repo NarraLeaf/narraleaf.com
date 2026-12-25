@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { blogSource, pagesWrittenIn, source } from '@/lib/source';
+import { blogSource, indexedDocs } from '@/lib/source';
 import { blogPostLocales, publishedBlogSlugs } from '@/lib/blog';
 import { i18n, type Locale, localizedPath } from '@/lib/i18n';
 import { absoluteUrl } from '@/lib/seo';
@@ -7,8 +7,7 @@ import { blogRoute, docsRoute, downloadRoute, projectRoute, reactRoute, tutorial
 import { tutorialLocales, tutorialSeries, tutorialSlugs } from '@/lib/tutorials';
 
 /**
- * Every URL on the site worth indexing, in both languages, each one paired with
- * its counterpart in the other.
+ * Every URL worth indexing, paired with its available translations.
  *
  * The site publishes around 1,200 addressable pages and links to most of them
  * from a sidebar that a crawler only reaches after it has already found the
@@ -64,7 +63,7 @@ function localizedEntries(
 }
 
 /**
- * The documentation and project trees, grouped by page so translations pair up.
+ * The documentation tree, grouped by page so translations pair up.
  *
  * A page that has not been translated yet is listed only in the languages it
  * was written in. The site still serves it under the other prefixes, falling
@@ -89,13 +88,9 @@ function contentEntries(): MetadataRoute.Sitemap {
   };
 
   for (const locale of i18n.languages) {
-    for (const page of pagesWrittenIn(source, locale)) {
-      // `/docs/narraleaf` redirects into the library section; the pages beneath
-      // it are listed on their own.
-      if (page.slugs.length === 1 && page.slugs[0] === 'narraleaf') continue;
+    for (const page of indexedDocs(locale)) {
       record(`${docsRoute}/${page.slugs.join('/')}`, locale, page.data.lastModified);
     }
-
   }
 
   return ordered.flatMap((path) =>
@@ -105,7 +100,7 @@ function contentEntries(): MetadataRoute.Sitemap {
       {
         changeFrequency: 'weekly',
         // A documentation page ranks below the landing pages it is reached from,
-        // except for the three section roots, which are the entry points readers
+        // except for the section roots, which are the entry points readers
         // are most often looking for.
         priority: path.split('/').length <= 3 ? 0.8 : 0.6,
       },
@@ -170,6 +165,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     }),
     ...localizedEntries(reactRoute, [...i18n.languages], {
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    }),
+    ...localizedEntries(projectRoute, [...i18n.languages], {
       changeFrequency: 'monthly',
       priority: 0.9,
     }),

@@ -1,4 +1,5 @@
 import { getPageImage, getPageMarkdownUrl, loadPageData, source, translatedLocales } from '@/lib/source';
+import { Callout } from 'fumadocs-ui/components/callout';
 import {
   DocsBody,
   DocsDescription,
@@ -7,13 +8,14 @@ import {
   MarkdownCopyButton,
   ViewOptionsPopover,
 } from 'fumadocs-ui/layouts/docs/page';
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { docsRoute, gitConfig } from '@/lib/shared';
 import { type Locale, i18n, localizedPath } from '@/lib/i18n';
 import { alternatesFor, jsonLdScript, keywordsFor, socialMetadataFor } from '@/lib/seo';
-import { breadcrumbJsonLd, type BreadcrumbEntry, techArticleJsonLd } from '@/lib/structured-data';
+import { breadcrumbJsonLd, type BreadcrumbEntry, articleJsonLd } from '@/lib/structured-data';
 import type { Metadata } from 'next';
 
 export type DocsProductSegment =
@@ -49,6 +51,24 @@ const PRODUCT_ROOTS: Record<DocsProductSegment, string> = {
   team: `${docsRoute}/team`,
   narraleaf: `${docsRoute}/narraleaf/library`,
   'narraleaf-react': `${docsRoute}/narraleaf-react`,
+};
+
+const desktopNotice = {
+  en: {
+    title: 'NarraLeaf Desktop has been archived',
+    message: 'This documentation is for existing projects only.',
+    link: 'Start a new project with NarraLeaf Studio',
+  },
+  zh: {
+    title: 'NarraLeaf Desktop 已归档',
+    message: '本文档仅供维护已有项目时参考。',
+    link: '使用 NarraLeaf Studio 创建新项目',
+  },
+  ja: {
+    title: 'NarraLeaf Desktop はアーカイブされました',
+    message: 'このドキュメントは既存のプロジェクト向けです。',
+    link: 'NarraLeaf Studio で新しいプロジェクトを作成する',
+  },
 };
 
 function fullSlug(segment: DocsProductSegment, slugSuffix?: string[]): string[] {
@@ -129,7 +149,8 @@ export async function DocumentationEntryPage(props: {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(
-          techArticleJsonLd({
+          articleJsonLd({
+            type: 'TechArticle',
             locale,
             path,
             title: page.data.title,
@@ -144,6 +165,14 @@ export async function DocumentationEntryPage(props: {
           breadcrumbJsonLd(locale, breadcrumbEntries(segment, slugs, locale, page.data.title)),
         )}
       />
+      {segment === 'narraleaf' && (
+        <Callout type="warning" title={desktopNotice[locale].title}>
+          {desktopNotice[locale].message}{' '}
+          <Link className="underline underline-offset-4" href={localizedPath(PRODUCT_ROOTS.studio, locale)}>
+            {desktopNotice[locale].link}
+          </Link>
+        </Callout>
+      )}
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="docs-page-actions flex flex-row gap-2 items-center border-b pb-6">
@@ -186,6 +215,7 @@ export async function documentationEntryMetadata(props: {
     // site template the result line would end `... | NarraLeaf Studio |
     // NarraLeaf`.
     title: { absolute: title },
+    ...(segment === 'narraleaf' && { robots: { index: false, follow: true } }),
     description: page.data.description,
     keywords: keywordsFor(locale, [page.data.title, PRODUCT_NAMES[segment]]),
     alternates: alternatesFor(path, locale, availableLocales(slugs)),

@@ -12,6 +12,7 @@ import {
   Undo2,
   Package,
   Plug,
+  Plus,
   Languages,
   GitCommitHorizontal,
   Scroll,
@@ -27,7 +28,7 @@ import { isLocale, localizedPath } from '@/lib/i18n';
 import { reactRoute, siteLogoPath } from '@/lib/shared';
 import { jsonLdScript, landingMetadata } from '@/lib/seo';
 import { studioApplicationJsonLd } from '@/lib/structured-data';
-import { getStudioRelease } from '@/lib/studio-release';
+import { getStableStudioRelease } from '@/lib/studio-release';
 import { homepage } from './_home/copy';
 import { Clip } from './_home/media';
 import { LandingLayout } from './_home/landing-layout';
@@ -62,6 +63,7 @@ const icons = [Cable, MessagesSquare, Paperclip, ShieldCheck, Files, Undo2];
 const proIcons = [
   Package,
   Plug,
+  Plus,
   Languages,
   GitCommitHorizontal,
   Scroll,
@@ -81,7 +83,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
   const url = (path: string) => localizedPath(path, lang);
   const react = url(reactRoute);
   const project = url('/project');
-  const release = await getStudioRelease();
+  const release = await getStableStudioRelease();
   const download = url('/download');
   const shotLang = lang === 'ja' ? 'en' : lang;
   const shots: Record<number, { name: string; width: number; height: number }> = {
@@ -113,7 +115,9 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
             alt={title}
             width={shot.width}
             height={shot.height}
-            unoptimized
+            unoptimized={shot.name === 'dev-reload'}
+            sizes="(max-width: 760px) calc(90vw - 40px), (max-width: 1310px) calc(44vw - 70px), 506px"
+            quality={60}
           />
         )}
       </article>
@@ -123,7 +127,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
     <LandingLayout lang={lang}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLdScript(studioApplicationJsonLd(lang, release.version))}
+        dangerouslySetInnerHTML={jsonLdScript(studioApplicationJsonLd(lang, release.tag_name))}
       />
       <main id="main-content" tabIndex={-1}>
         <section className="hero" id="studio">
@@ -213,6 +217,17 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                 <ArrowRight />
               </a>
             </article>
+            <article>
+              <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" fill="currentColor">
+                <path d="M16 0.5L29.4234 8.25V23.75L16 31.5L2.57661 23.75V8.25L16 0.5Z" />
+              </svg>
+              <h3>{t.skills[0]}</h3>
+              <p>{t.skills[1]}</p>
+              <a className="text-link" href="https://github.com/NarraLeaf/Skills">
+                {t.skills[2]}
+                <ArrowRight />
+              </a>
+            </article>
           </div>
         </section>
         <section className="wrap pro" id="production">
@@ -231,6 +246,32 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
             <ArrowRight />
           </Link>
         </section>
+        <section className="wrap studio-faq" id="faq" aria-labelledby="faq-title">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={jsonLdScript({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              inLanguage: lang,
+              mainEntity: t.faq.map(([question, answer]) => ({
+                '@type': 'Question',
+                name: question,
+                acceptedAnswer: { '@type': 'Answer', text: answer },
+              })),
+            })}
+          />
+          <h2 id="faq-title">{t.faqTitle}</h2>
+          <p>{t.faqText}</p>
+          {t.faq.map(([question, answer], index) => (
+            <details key={question} open={index === 0 ? true : undefined}>
+              <summary>
+                {question}
+                <Plus aria-hidden="true" />
+              </summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </section>
         <section className="wrap end" id="download">
           <div className="final-cta">
             <div>
@@ -241,14 +282,23 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                 <ArrowRight />
               </Link>
             </div>
-            <Image
-              className="studio-shot"
-              src={`/home/${lang}/agent.webp`}
-              alt={t.sidekickDemo}
-              width={1218}
-              height={784}
-              unoptimized
-            />
+            <span className="studio-shot">
+              {[
+                ['agent', t.sidekickDemo],
+                ['story', t.features[0][0]],
+                ['canvas', t.features[1][0]],
+                ['timeline', t.features[4][0]],
+              ].map(([name, alt], index) => (
+                <Image
+                  key={name}
+                  src={`/home/${lang}/${name}.webp`}
+                  alt={alt}
+                  style={{ animationDelay: `${index * 4 - 16}s` }}
+                  fill
+                  unoptimized
+                />
+              ))}
+            </span>
           </div>
           <div className="more">
             {[t.react, t.project].map(([title, body], i) => (

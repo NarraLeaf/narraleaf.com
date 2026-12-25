@@ -205,6 +205,21 @@ const STUDIO_2_RELEASE = {
   })),
 };
 
+export async function getStableStudioRelease() {
+  const releases = (await fetchReleases()).filter(
+    (release) => !release.prerelease && Number(release.tag_name.split('.')[0].replace(/^v/, '')) >= 2,
+  );
+
+  // One release for every row, rather than the newest asset per platform: a page
+  // offering a 0.5.0 Windows build beside a 0.4.0 macOS build under a single
+  // version number would be lying about what the visitor is downloading.
+  return (
+    releases.find((candidate) =>
+      candidate.assets.some((asset) => STUDIO_TARGETS.some((target) => target.match(asset.name))),
+    ) ?? STUDIO_2_RELEASE
+  );
+}
+
 /**
  * Resolve the current release into plain, serialisable rows.
  *
@@ -213,18 +228,7 @@ const STUDIO_2_RELEASE = {
  * boundary.
  */
 export async function getStudioRelease(): Promise<StudioReleaseInfo> {
-  const releases = (await fetchReleases()).filter(
-    (release) => !release.prerelease && Number(release.tag_name.split('.')[0].replace(/^v/, '')) >= 2,
-  );
-
-  // One release for every row, rather than the newest asset per platform: a page
-  // offering a 0.5.0 Windows build beside a 0.4.0 macOS build under a single
-  // version number would be lying about what the visitor is downloading.
-  const release =
-    releases.find((candidate) =>
-      candidate.assets.some((asset) => STUDIO_TARGETS.some((target) => target.match(asset.name))),
-    ) ?? STUDIO_2_RELEASE;
-
+  const release = await getStableStudioRelease();
   const mirror = await fetchMirrorFiles(release.tag_name);
 
   return {

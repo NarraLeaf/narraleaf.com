@@ -11,6 +11,14 @@
   font-display: swap;
 }
 @font-face {
+  font-family: LeafHeadings;
+  src:
+    local('AlimamaShuHeiTi'),
+    url('../../../assets/home/AlimamaShuHeiTi-Headings.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
   font-family: LeafShuHeiTi;
   src:
     local('AlimamaShuHeiTi'),
@@ -41,6 +49,14 @@
   from {
     opacity: 0;
     transform: translateY(-5px);
+  }
+}
+@keyframes leaf-studio-shot {
+  0%, 21%, 100% {
+    opacity: 1;
+  }
+  25%, 96% {
+    opacity: 0;
   }
 }
 @keyframes leaf-slide {
@@ -417,7 +433,7 @@
       letter-spacing: -0.025em;
     }
     & h1:lang(zh) {
-      font-family: LeafShuHeiTi, LeafOPPO, sans-serif;
+      font-family: LeafHeadings, LeafShuHeiTi, LeafOPPO, sans-serif;
       font-weight: 700;
       font-synthesis: none;
     }
@@ -1216,8 +1232,8 @@
     margin-top: 64px;
     border-top: 1px solid #24303a;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4%;
     padding: 54px 6px 0;
     & article {
       display: flex;
@@ -1288,6 +1304,49 @@
   & .own .text-link {
     margin-top: 18px;
   }
+  & .studio-faq {
+    max-width: 960px;
+    & > p {
+      margin-bottom: 36px;
+    }
+    & details {
+      margin-top: 12px;
+      text-align: left;
+      border: 1px solid #344050;
+      border-radius: 16px;
+      background: var(--card);
+    }
+    & summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      cursor: pointer;
+      &:focus-visible {
+        outline-offset: -4px;
+        border-radius: 16px;
+      }
+      font-size: clamp(16px, 1.4vw, 19px);
+      font-weight: 600;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      & svg {
+        width: 18px;
+        color: var(--accent);
+      }
+    }
+    & details[open] summary svg {
+      transform: rotate(45deg);
+    }
+    & details p {
+      padding: 0 22px 20px;
+      color: var(--muted);
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+  }
   & main > .end {
     margin-top: 60px;
   }
@@ -1313,13 +1372,24 @@
       padding-top: clamp(56px, 6vw, 84px);
     }
     & .studio-shot {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      height: auto;
+      aspect-ratio: 1218 / 784;
       align-self: start;
       border-radius: 14px;
       box-shadow:
         0 14px 38px #0007,
         0 0 0 1px #ffffff26;
+      & img {
+        object-fit: cover;
+        animation: leaf-studio-shot 16s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        & img:not(:first-child) {
+          display: none;
+        }
+      }
     }
     & h2 + p {
       margin-top: 12px;
@@ -1446,7 +1516,6 @@ html:has(.leaf-home .preview[open]) {
     }
     & .publish {
       padding-inline: 0;
-      gap: 6%;
     }
     & .final-cta .pill {
       margin-top: 22px;

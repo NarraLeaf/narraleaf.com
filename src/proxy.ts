@@ -92,6 +92,13 @@ function handleI18n(request: NextRequest): NextResponse {
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   void event;
 
+  const studio = request.nextUrl.pathname.match(/^\/(?:(en|zh|ja)\/)?studio$/);
+  if (studio) {
+    const target = request.nextUrl.clone();
+    target.pathname = studio[1] && studio[1] !== i18n.defaultLanguage ? `/${studio[1]}` : '/';
+    return NextResponse.redirect(target, 301);
+  }
+
   if (request.nextUrl.pathname.endsWith('.mdx')) {
     const result = getLocalizedDocsContentPath(request.nextUrl.pathname);
     if (result) {

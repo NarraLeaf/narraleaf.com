@@ -102,6 +102,12 @@ const config = {
   async headers() {
     return [
       {
+        // These files can change in place. Keep repeat visits fast without
+        // pinning an older demo in the browser for more than an hour.
+        source: '/home/:path*.:ext(mp4|webm|webp|png|svg|woff2)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }],
+      },
+      {
         source: '/static/img/:path*',
         headers: [
           {

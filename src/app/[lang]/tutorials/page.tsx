@@ -35,7 +35,7 @@ export default async function TutorialsIndexPage(props: PageProps<'/[lang]/tutor
         {groups.length === 0 ? (
           <p className="tutorials-empty">{copy.empty}</p>
         ) : (
-          groups.map(({ series, episodes }) => (
+          groups.map(({ series, episodes }, seriesIndex) => (
             <section key={series.id} aria-labelledby={`series-${series.id}`} className="tutorials-series">
               <div className="tutorials-series-head">
                 <h2 id={`series-${series.id}`}>{series.title[lang]}</h2>
@@ -62,8 +62,8 @@ export default async function TutorialsIndexPage(props: PageProps<'/[lang]/tutor
                           src={video.poster}
                           alt=""
                           fill
-                          priority={index < 3}
-                          sizes="(min-width: 1024px) 352px, (min-width: 640px) 50vw, 100vw"
+                          preload={seriesIndex === 0 && index === 0}
+                          sizes="(min-width: 72rem) 22rem, (min-width: 1024px) calc((100vw - 6rem) / 3), (min-width: 640px) calc(50vw - 2.25rem), calc(100vw - 3rem)"
                           className="tutorial-cover-image"
                         />
                         <span className="tutorial-length">{formatClock(video.length)}</span>
@@ -72,7 +72,9 @@ export default async function TutorialsIndexPage(props: PageProps<'/[lang]/tutor
                         <p className="tutorial-label">{video.label}</p>
                         <h3 className="tutorial-title">
                           {/* Stretched over the whole card, so the title stays the one link. */}
-                          <Link href={tutorialUrl(episode.slug, lang)}>{video.title}</Link>
+                          <Link href={tutorialUrl(episode.slug, lang)} prefetch={false}>
+                            {video.title}
+                          </Link>
                         </h3>
                         <p className="tutorial-card-summary">{video.summary}</p>
                       </div>

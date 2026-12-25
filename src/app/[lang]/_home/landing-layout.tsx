@@ -51,17 +51,17 @@ export function LandingLayout({
   }[lang];
   const links = (
     <>
-      <Link href={studio}>Studio</Link>
-      <Link href={react} aria-current={current === 'react' ? 'page' : undefined}>
+      <Link prefetch={false} href={studio}>Studio</Link>
+      <Link prefetch={false} href={react} aria-current={current === 'react' ? 'page' : undefined}>
         React
       </Link>
-      <Link href={project} aria-current={current === 'project' ? 'page' : undefined}>
+      <Link prefetch={false} href={project} aria-current={current === 'project' ? 'page' : undefined}>
         Project
       </Link>
       {(['docs', 'tutorials', 'blog'] as const).map((key) => {
         const item = nav.find((item) => item.key === key)!;
         return (
-          <Link key={key} href={item.href} aria-current={current === key ? 'page' : undefined}>
+          <Link prefetch={false} key={key} href={item.href} aria-current={current === key ? 'page' : undefined}>
             {item.label}
           </Link>
         );
@@ -76,7 +76,7 @@ export function LandingLayout({
       <Cinema lang={lang} controls={t.controls}>
         <Header>
           <div className="bar">
-            <Link href={url('/')}>
+            <Link prefetch={false} href={url('/')}>
               <Image src={siteLogoPath} alt="" width={26} height={26} unoptimized />
               <Wordmark />
             </Link>
@@ -120,10 +120,10 @@ export function LandingLayout({
               <Image src="/home/mewbaka.svg" alt="MewBaka" width={112} height={25} unoptimized />
             </div>
             <nav aria-label={footerNavLabel}>
-              <Link href={studio}>Studio 2.0</Link>
-              <Link href={react}>NarraLeaf-React</Link>
-              <Link href={project}>NarraLeaf Project</Link>
-              <Link href={download}>{t.navDownload}</Link>
+              <Link prefetch={false} href={studio}>Studio 2.0</Link>
+              <Link prefetch={false} href={react}>NarraLeaf-React</Link>
+              <Link prefetch={false} href={project}>NarraLeaf Project</Link>
+              <Link prefetch={false} href={download}>{t.navDownload}</Link>
             </nav>
             <div className="credits">
               {!reactPage && (
