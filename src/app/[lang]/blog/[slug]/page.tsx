@@ -8,7 +8,8 @@ import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { getMDXComponents } from '@/components/mdx';
 import { blogSource, loadPageData } from '@/lib/source';
 import { blogCopy, blogPostImage, blogPostLocales, getBlogPost, getBlogPosts } from '@/lib/blog';
-import { alternatesFor, keywordsFor, socialMetadataFor } from '@/lib/seo';
+import { articleJsonLd } from '@/lib/structured-data';
+import { alternatesFor, jsonLdScript, keywordsFor, socialMetadataFor } from '@/lib/seo';
 import { blogRoute } from '@/lib/shared';
 import { i18n, isLocale, localizedPath } from '@/lib/i18n';
 import { LandingLayout } from '../../_home/landing-layout';
@@ -27,10 +28,26 @@ export default async function BlogPostPage(props: PageProps<'/[lang]/blog/[slug]
   const copy = blogCopy[lang];
   const data = await loadPageData(post.data);
   const MDX = data.body;
+  const article = {
+    ...articleJsonLd({
+      type: 'BlogPosting',
+      locale: lang,
+      path: `${blogRoute}/${slug}`,
+      title: data.title,
+      description: data.description,
+      image: blogPostImage(slug, lang, post),
+    }),
+    datePublished: new Date(data.date).toISOString(),
+    dateModified: data.lastModified ? new Date(data.lastModified).toISOString() : undefined,
+    author: data.authors.length
+      ? data.authors.map((name) => ({ '@type': 'Person', name }))
+      : undefined,
+  };
 
   return (
     <LandingLayout lang={lang} active="blog">
       <main className="blog-page dark" lang={lang}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(article)} />
         <Link href={localizedPath(blogRoute, lang)} className="text-link">
           <ArrowLeft />
           {copy.allPosts}

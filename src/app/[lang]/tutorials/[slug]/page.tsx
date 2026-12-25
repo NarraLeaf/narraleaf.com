@@ -6,7 +6,7 @@ import { VideoFrame } from '@/components/video-frame';
 import { i18n, isLocale, localizedPath } from '@/lib/i18n';
 import { landingPageSeo } from '@/lib/landing-seo';
 import { absoluteUrl, alternatesFor, jsonLdScript, keywordsFor, socialMetadataFor } from '@/lib/seo';
-import { tutorialsRoute } from '@/lib/shared';
+import { siteUrl, tutorialsRoute } from '@/lib/shared';
 import {
   formatClock,
   getTutorial,
@@ -40,6 +40,8 @@ export default async function TutorialPage(props: PageProps<'/[lang]/tutorials/[
   const videoJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
+    publisher: { '@id': `${siteUrl}/#organization` },
+    about: { '@id': `${siteUrl}/#studio`, name: 'NarraLeaf Studio' },
     name: video.title,
     description: video.summary,
     thumbnailUrl: absoluteUrl(video.poster),

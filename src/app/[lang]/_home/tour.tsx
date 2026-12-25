@@ -52,7 +52,8 @@ function useChapters(reduced: boolean | undefined) {
     let animation: ReturnType<typeof animate> | undefined;
     let snapEnd = 0;
     let direction = 0;
-    let reverseDistance = 0;
+    let previousStep = 0;
+    let wheelReadyAt = -Infinity;
     let distance = 0;
     let distanceAt = -Infinity;
     let previous = -Infinity;
@@ -122,7 +123,6 @@ function useChapters(reduced: boolean | undefined) {
       previous = -Infinity;
       previousDelta = 0;
       direction = 0;
-      reverseDistance = 0;
       distance = 0;
       distanceAt = -Infinity;
       snappedAt = -Infinity;
@@ -222,9 +222,17 @@ function useChapters(reduced: boolean | undefined) {
         boundaryLock = undefined;
       }
       if (position < last - 0.002) exitSettled = false;
-      previousPosition = position;
       const progress = Math.min(last, Math.max(0, position));
-      setStep(Math.round(progress));
+      const nextStep = Math.round(progress);
+      // The pane and copy start entering halfway through the scroll tween.
+      // Match the copy, blueprint and delayed scenario transitions in home.css.
+      if (nextStep !== previousStep) {
+        previousStep = nextStep;
+        const duration = nextStep === last ? 940 : nextStep === graph ? 720 : 520;
+        wheelReadyAt = performance.now() + (reduced ? 160 : duration);
+      }
+      previousPosition = position;
+      setStep(nextStep);
       stage.style.setProperty('--progress', String((progress + 1) / (last + 1)));
       if (
         !animation &&
@@ -266,25 +274,20 @@ function useChapters(reduced: boolean | undefined) {
       const delta = event.deltaY * (event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? current.unit : 1);
       const magnitude = Math.abs(delta);
       if (!magnitude) return;
-      const fading = previousDelta > 0 && magnitude < previousDelta - 0.5;
-      const elapsed = now - snappedAt;
-      const renewed =
-        !Number.isFinite(previous) ||
-        gap >= 220 ||
-        (!fading && gap >= 70) ||
-        (Number.isFinite(elapsed) &&
-          elapsed >= 160 &&
-          magnitude >= 22 &&
-          magnitude > previousDelta * 1.6);
+      const tail =
+        sign === direction &&
+        gap < 70 &&
+        now - snappedAt < 1000 &&
+        (magnitude < previousDelta - 0.5 || magnitude < 4);
       previous = now;
       previousDelta = magnitude;
 
-      if (exiting) {
+      if (exiting || animation) {
         event.preventDefault();
         return;
       }
       if (exitSettled) {
-        if (sign > 0 && !renewed) {
+        if (sign > 0 && tail) {
           event.preventDefault();
           return;
         }
@@ -310,16 +313,16 @@ function useChapters(reduced: boolean | undefined) {
         return;
       }
 
+      // Discard input during the transition. Never finish a snap early or
+      // queue another one, even when wheel events arrive in separate bursts.
+      if (now < wheelReadyAt || tail) {
+        event.preventDefault();
+        return;
+      }
+
       const atStart = Math.abs(current.position) <= 0.002 && sign < 0;
       const atEnd = Math.abs(current.position - last) <= 0.002 && sign > 0;
       if (!entering && !returning && (atStart || atEnd)) {
-        // Absorb a momentum tail at the boundary, but release a deliberate
-        // new push without requiring a long fixed pause.
-        if (Number.isFinite(snappedAt) && !renewed) {
-          event.preventDefault();
-          return;
-        }
-        stopAnimation(true);
         if (atEnd && sign > 0) {
           const leaving = measure();
           const target = exitScrollPosition(leaving);
@@ -333,84 +336,16 @@ function useChapters(reduced: boolean | undefined) {
         return;
       }
 
-      let position = current.position;
-      let { unit } = current;
-      if (direction && sign !== direction) {
-        if (animation) {
-          // Ignore small reverse jitter during a snap. If the user really
-          // reverses, settle onto the current snap target and move back from
-          // that integer step instead of cancelling halfway.
-          reverseDistance = gap > 160 ? magnitude : reverseDistance + magnitude;
-          if (reverseDistance < 22) {
-            event.preventDefault();
-            return;
-          }
-          stopAnimation(true);
-          const settled = measure();
-          position = settled.position;
-          unit = settled.unit;
-          snappedAt = -Infinity;
-          distance = 22;
-          distanceAt = now;
-          direction = sign;
-          reverseDistance = 0;
-        } else {
-          direction = sign;
-          distance = 0;
-          distanceAt = now;
-          snappedAt = -Infinity;
-          reverseDistance = 0;
-        }
-      } else {
-        reverseDistance = 0;
-      }
-
-      if (
-        Number.isFinite(snappedAt) &&
-        !renewed &&
-        (fading || gap < 160 || elapsed < 520)
-      ) {
-        event.preventDefault();
-        return;
-      }
-
-      // A deliberate renewed push finishes the current snap target first so
-      // the next card is always calculated from a whole step.
-      if (animation) {
-        stopAnimation(true);
-        const settled = measure();
-        position = settled.position;
-        unit = settled.unit;
-        snappedAt = -Infinity;
-        distance = 0;
-        distanceAt = now;
-      }
-
-      const next = position + delta / unit;
-      const enteringNow = position < -0.002 && next >= 0;
-      const returningNow = position > last + 0.002 && next <= last;
-      // Leave the rest of the page and both outward directions to the browser.
-      if (
-        !enteringNow &&
-        !returningNow &&
-        (position < -0.002 ||
-          position > last + 0.002 ||
-          (position <= 0.002 && sign < 0) ||
-          (position >= last - 0.002 && sign > 0))
-      ) {
-        stopAnimation(false);
-        resetWheel();
-        return;
-      }
-
       event.preventDefault();
+      const { position, unit } = current;
+      if (direction !== sign) distance = 0;
       direction = sign;
       if (now - distanceAt > 600) distance = 0;
       distanceAt = now;
       distance += magnitude;
       if (
-        !enteringNow &&
-        !returningNow &&
+        !entering &&
+        !returning &&
         Math.abs(position - Math.round(position)) < 0.01 &&
         distance < 22
       )
@@ -419,9 +354,9 @@ function useChapters(reduced: boolean | undefined) {
       distance = 0;
       const target =
         sign > 0 ? Math.floor(position + 0.002) + 1 : Math.ceil(position - 0.002) - 1;
-      const destination = enteringNow
+      const destination = entering
         ? 0
-        : returningNow
+        : returning
           ? last
           : Math.max(0, Math.min(last, target));
       snapTo(destination, position, unit, now, sign);

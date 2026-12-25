@@ -50,6 +50,7 @@ export function DownloadPosterCard({ src, sizes }: { src: StaticImageData; sizes
         src={src}
         alt=""
         sizes={sizes}
+        quality={60}
         onLoad={() => setLoaded(true)}
         // Eager, against the default, because the browser's lazy heuristic is
         // built for scrolling: it starts a fetch once an image is close to the

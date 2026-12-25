@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
-import { isLocale } from '@/lib/i18n';
-import { jsonLdScript, landingMetadata } from '@/lib/seo';
+import { isLocale, localizedPath } from '@/lib/i18n';
+import { landingPageSeo } from '@/lib/landing-seo';
+import { projectRoute, siteUrl } from '@/lib/shared';
+import { absoluteUrl, jsonLdScript, landingMetadata } from '@/lib/seo';
 import { breadcrumbJsonLd } from '@/lib/structured-data';
 import { getProductVersions } from '@/lib/product-versions';
 import { Overview, Workflows } from './overview';
@@ -22,8 +24,30 @@ export default async function Page({ params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const versions = await getProductVersions();
+  const url = absoluteUrl(localizedPath(projectRoute, lang));
+  const copy = landingPageSeo('project', lang);
+  const project = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    url,
+    name: copy.title,
+    description: copy.description,
+    inLanguage: lang,
+    isPartOf: { '@id': `${siteUrl}/#website` },
+    about: [
+      ['studio', 'NarraLeaf Studio'],
+      ['team', 'NarraLeaf Team'],
+      ['player', 'NarraLeaf Player'],
+      ['react', 'NarraLeaf-React'],
+    ].map(([id, name]) => ({
+      '@id': `${siteUrl}/#${id}`,
+      name,
+      subjectOf: { '@id': `${url}#${id}`, '@type': 'WebPageElement' },
+    })),
+  };
   return (
     <main id="main-content" className="project-page" tabIndex={-1}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(project)} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(

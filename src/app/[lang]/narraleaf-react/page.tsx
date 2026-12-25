@@ -76,8 +76,8 @@ export default async function ReactPage(props: Props) {
 
   const appJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    '@id': `${pageUrl}#software`,
+    '@type': ['SoftwareApplication', 'SoftwareSourceCode'],
+    '@id': `${siteUrl}/#react`,
     name: 'NarraLeaf-React',
     description: seo.description,
     applicationCategory: 'DeveloperApplication',
@@ -85,6 +85,8 @@ export default async function ReactPage(props: Props) {
     operatingSystem: 'Web',
     softwareVersion: t.version.replace(/^v/, ''),
     url: pageUrl,
+    sameAs: [npmRepository, reactRepository],
+    softwareHelp: absoluteUrl(docs),
     downloadUrl: npmRepository,
     codeRepository: reactRepository,
     programmingLanguage: 'TypeScript',

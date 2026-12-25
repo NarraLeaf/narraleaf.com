@@ -114,9 +114,9 @@ export function Overview({ lang, versions }: { lang: Locale; versions: ProductVe
           </h1>
           <p>
             {t(
-              '同一个项目目录，从剧本与角色出发，经 Team 同步审校，由 Studio 构建为 .nlgame，在 Player 运行，或嵌入 React',
-              'One project directory, from story and cast through Team review, Studio builds, Player playback and React embedding.',
-              'ひとつのプロジェクトから、Team で同期・レビューし、Studio でビルドした .nlgame を Player で実行、あるいは React に組み込みます',
+              'NarraLeaf Project 提供四款视觉小说工具。用 Studio 零代码创作，用自托管的 Team 协作审校，用 Player 运行 .nlgame 游戏包，或用 NarraLeaf-React 把故事嵌入网页。',
+              'NarraLeaf Project offers four tools for visual novels. Create games without code in Studio, review changes on a self-hosted Team server, run .nlgame files in Player or embed stories in web apps with NarraLeaf-React.',
+              'NarraLeaf Project はノベルゲーム向けの 4 つのツールを提供します。Studio でコードを書かずに制作し、自前の Team サーバーで変更をレビューできます。Player で .nlgame ファイルを実行したり、NarraLeaf-React で物語を Web アプリに組み込んだりできます。',
             )}
           </p>
         </div>

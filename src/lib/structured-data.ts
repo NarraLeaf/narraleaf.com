@@ -1,4 +1,5 @@
 import { type Locale, localizedPath } from './i18n';
+import { landingPageSeo } from './landing-seo';
 import { absoluteUrl } from './seo';
 import { appName, navBrandName, siteUrl } from './shared';
 import { STUDIO_REPO } from './studio-release';
@@ -62,10 +63,15 @@ export function studioApplicationJsonLd(locale: Locale, version: string) {
     '@type': 'SoftwareApplication',
     '@id': `${siteUrl}/#studio`,
     name: 'NarraLeaf Studio',
+    description: landingPageSeo('home', locale).description,
+    license: 'https://www.mozilla.org/MPL/2.0/',
+    sameAs: `https://github.com/${STUDIO_REPO}`,
+    subjectOf: absoluteUrl(localizedPath('/docs/studio', locale)),
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: 'Game Development',
-    operatingSystem: 'Windows 10, Windows 11, macOS 11 or later, Linux x86_64',
-    url: absoluteUrl(localizedPath('/download', locale)),
+    operatingSystem: 'Windows 10, Windows 11, macOS 11 or later (Apple Silicon), Linux x86_64',
+    url: absoluteUrl(localizedPath('/', locale)),
+    installUrl: absoluteUrl(localizedPath('/download', locale)),
     downloadUrl: `https://github.com/${STUDIO_REPO}/releases/tag/${version}`,
     // Releases are tagged `v0.9.1`; the version field wants the version.
     softwareVersion: version.replace(/^v/, ''),
@@ -105,7 +111,7 @@ export function breadcrumbJsonLd(locale: Locale, entries: BreadcrumbEntry[]) {
   };
 }
 
-export type TechArticleInput = {
+export type ArticleInput = {
   locale: Locale;
   /** Language-neutral path of the page. */
   path: string;
@@ -115,19 +121,20 @@ export type TechArticleInput = {
   image: string;
 };
 
-/** One documentation page, as an article belonging to this site. */
-export function techArticleJsonLd({
+/** A documentation page or blog post belonging to this site. */
+export function articleJsonLd({
+  type,
   locale,
   path,
   title,
   description,
   image,
-}: TechArticleInput) {
+}: ArticleInput & { type: 'TechArticle' | 'BlogPosting' }) {
   const url = absoluteUrl(localizedPath(path, locale));
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'TechArticle',
+    '@type': type,
     '@id': `${url}#article`,
     headline: title,
     ...(description ? { description } : {}),

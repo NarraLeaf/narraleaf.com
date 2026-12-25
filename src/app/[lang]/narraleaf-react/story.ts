@@ -11,12 +11,17 @@ import {
   Dissolve,
   i,
 } from 'narraleaf-react';
+import { getImageProps } from 'next/image';
 import room from '@/assets/react/room.jpg';
 import outside from '@/assets/react/outside.jpg';
 import narraSprite from '@/assets/react/narra.png';
 import type { Locale } from '@/lib/i18n';
 
 export function createIntroduction(locale: Locale) {
+  // The runtime accepts a single URL. Use the 2x source for a 960px stage
+  // so the image optimizer serves a compressed full-HD background.
+  const roomUrl = getImageProps({ src: room, alt: '', width: 960 }).props.src;
+  const outsideUrl = getImageProps({ src: outside, alt: '', width: 960 }).props.src;
   const t = <T>(copy: Record<Locale, T>) => copy[locale];
   const docsUrl = t({
     zh: 'https://www.narraleaf.com/zh/docs/narraleaf-react',
@@ -34,10 +39,10 @@ export function createIntroduction(locale: Locale) {
     background: 'white',
   });
   const functionScene = new Scene('function_scene', {
-    background: outside.src,
+    background: outsideUrl,
   });
   const transitionScene = new Scene('transition_scene', {
-    background: outside.src,
+    background: outsideUrl,
   });
   const narrator = new Character(t({ zh: '旁白', en: 'Narrator', ja: 'ナレーター' }));
   const narra = new Character('Narra');
@@ -50,7 +55,7 @@ export function createIntroduction(locale: Locale) {
     zoom: 0.6,
   });
   mainScene.action([
-    mainScene.background.char(room.src, new FadeIn({ duration: 1000 })),
+    mainScene.background.char(roomUrl, new FadeIn({ duration: 1000 })),
     narraImage.show({
       duration: 1000,
     }),
@@ -271,7 +276,7 @@ export function createIntroduction(locale: Locale) {
               ja: '背景やキャラクター、アクションはシーンごとに設定できます',
             }),
           ),
-        functionScene.background.char(room.src, new FadeIn({ duration: 1000 })),
+        functionScene.background.char(roomUrl, new FadeIn({ duration: 1000 })),
         narra.say(
           t({
             zh: '您可以使用平滑过渡来改变背景',
@@ -280,7 +285,7 @@ export function createIntroduction(locale: Locale) {
           }),
         ),
         functionScene.background.char(
-          outside.src,
+          outsideUrl,
           new FadeIn({ duration: 1000, offset: [50, 50] }),
         ),
         functionScene.jumpTo(transitionScene),

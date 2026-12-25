@@ -7,6 +7,7 @@ import {
   docsContentRoute,
   docsImageRoute,
   docsRoute,
+  siteUrl,
 } from './shared';
 import { i18n, type Locale } from './i18n';
 
@@ -62,7 +63,7 @@ export async function getLLMText(
 ) {
   const processed = await page.data.getText('processed');
 
-  return `# ${page.data.title} (${page.url})
+  return `# ${page.data.title} (${siteUrl}${page.url})
 
 ${processed}`;
 }
@@ -96,4 +97,9 @@ export function pagesWrittenIn<Page extends { path: string; slugs: string[] }>(
   locale: Locale,
 ): Page[] {
   return from.getPages(locale).filter((page) => isWrittenIn(page, locale));
+}
+
+/** Keep the archived Desktop reference accessible outside discovery indexes. */
+export function indexedDocs(locale: Locale) {
+  return pagesWrittenIn(source, locale).filter((page) => page.slugs[0] !== 'narraleaf');
 }

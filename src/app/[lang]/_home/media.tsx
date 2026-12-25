@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { preload } from 'react-dom';
 import {
   createContext,
   useContext,
@@ -122,13 +123,17 @@ export function Cinema({
 }) {
   const reduced = useReducedMotion();
   useScrollReveals(reduced);
+  const connection = typeof navigator !== 'undefined'
+    ? (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    : undefined;
+  const limitData = connection?.saveData || connection?.effectiveType?.endsWith('2g');
   const [preview, setPreview] = useState<PreviewMedia>();
   return (
     <Playback.Provider
       value={{
         lang,
         controls,
-        paused: reduced ?? true,
+        paused: reduced !== false || !!limitData,
         interactive: reduced !== undefined,
         preview: (source) => setPreview({ source, playing: !source.paused }),
         previewImage: (image, label, description) => setPreview({ image, label, description }),
@@ -459,13 +464,35 @@ export function Clip({
   const enabled = local ?? !paused;
   const hero = name === 'hero';
   const base = hero ? '/home' : `/home/${lang}`;
+  const poster = base + '/' + (hero ? 'hero-poster' : name) + '.webp';
+  if (hero) preload(poster, { as: 'image', fetchPriority: 'high' });
+  useEffect(() => {
+    // The fixed blueprint intersects the viewport even while its chapter is hidden.
+    if (hero || !interactive || (name === 'blueprint' && !active)) return;
+    const el = video.current!;
+    if (el.getAttribute('poster') === poster) return;
+    if (!('IntersectionObserver' in window)) {
+      el.poster = poster;
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.poster = poster;
+        observer.disconnect();
+      },
+      { rootMargin: '320px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [active, hero, interactive, name, poster]);
   useEffect(() => {
     const el = video.current!;
     if (name === 'blueprint') el.playbackRate = 0.68;
   }, [name, base]);
   useEffect(() => {
     const el = video.current!;
-    if (!active || !interactive || !enabled || previewing) return;
+    if (!active || !interactive || !enabled || previewing || !('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.intersectionRatio >= 0.4) void el.play().catch(() => {});
@@ -502,7 +529,7 @@ export function Clip({
           aria-label={label}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          poster={base + '/' + (hero ? 'hero-poster' : name) + '.webp'}
+          poster={hero ? poster : undefined}
         >
           {hero && <source src="/home/hero-loop.webm" type="video/webm" />}
           <source src={base + '/' + (hero ? 'hero-loop' : name) + '.mp4'} type="video/mp4" />

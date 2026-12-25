@@ -15,9 +15,9 @@ export function homepage(lang: Locale) {
     prefix: t('不只是', 'Go beyond ', 'その先の'),
     accent: t('视觉小说', 'visual novels', '体験まで'),
     lead: t(
-      'NarraLeaf Studio 赋能游戏创作，像现代软件一样构建视觉小说\n零代码写剧情，自由改界面，用蓝图做出更多样的玩法',
-      'Build visual novels with a modern toolkit in NarraLeaf Studio\nWrite without code, design every screen and connect gameplay with blueprints',
-      'NarraLeaf Studio で、物語からゲームへ\nコードなしで脚本を書き、画面をデザインし、ブループリントで遊びを広げよう',
+      'NarraLeaf Studio 是免费开源的视觉小说制作工具，商业发行零抽成。\n不用写代码就能编排分支剧情、设计界面，用 600 多个蓝图节点搭建玩法。',
+      'NarraLeaf Studio is a free, open-source visual novel maker with no royalties.\nWrite branching stories, design screens and build gameplay with 600+ nodes, all without code.',
+      'NarraLeaf Studio は無料で使えるオープンソースのノベルゲーム制作ツールです。\nコードを書かずに物語を分岐させ、画面をデザインし、600 種類以上のノードで遊びを組み立てられます。',
     ),
     intro: t('初次见面，新的引擎', 'Meet your new engine', 'はじめまして、新しいエンジンです'),
     introText: t(
@@ -190,6 +190,15 @@ export function homepage(lang: Locale) {
       ),
       t('阅读 Steamworks 文档', 'Read Steamworks docs', 'Steamworks 文書を読む'),
     ],
+    skills: [
+      t('从技能开始', 'Start with Skills', 'スキルから始める'),
+      t(
+        'NarraLeaf Studio 提供标准 Skill，包括 NarraLeaf Studio 操作指南、Studio 插件开发指南以及 NarraLeaf React 程序指南\n不再晕头转向，让辅助也能快人一步',
+        'NarraLeaf Studio provides standard Skills for using Studio, building Studio plugins and programming with NarraLeaf React — Give your agent the guidance it needs to help you faster',
+        'NarraLeaf Studio の標準スキルには、Studio の操作、プラグイン開発、NarraLeaf React でのプログラミングのガイドが含まれます　エージェントが手順を把握し、すばやく作業をサポートします',
+      ),
+      t('安装 NarraLeaf Skills', 'Install NarraLeaf Skills', 'NarraLeaf Skills をインストール'),
+    ],
     pro: t(
       '为专业级工程设计\n从第一部同人短篇到全平台商业大作，不必换引擎',
       'Built for production\nOne engine from short story to commercial release',
@@ -305,6 +314,54 @@ export function homepage(lang: Locale) {
       'Studio は MPL-2.0 のオープンソース　無料で利用できます\n個人でも企業でもエンジンの購入やロイヤリティは不要\nプロジェクトはローカルに保存され、オフラインでも制作できます',
     ),
     license: t('了解授权相关内容', 'Explore licensing', 'ライセンスについて'),
+    faqTitle: t('常见问题', 'Frequently asked questions', 'よくある質問'),
+    faqText: t(
+      '从安装 Studio 到发布游戏，解答你关于制作与商用的疑问',
+      'What to know before you start creating and selling games with Studio',
+      'Studio のインストールからゲームの制作・販売まで、よくある疑問にお答えします',
+    ),
+    faq: [
+      [
+        t('不会写代码，也能做视觉小说吗？', 'Can I make a visual novel without coding?', 'プログラミングが初めてでもゲームを完成させられますか？'),
+        t(
+          '可以，在故事编辑器里写对白、添加选项，在画布上摆放立绘和按钮　想让选择影响结局，可以用蓝图记录好感度，再根据数值进入不同的剧情分支',
+          'Write dialogue and choices in the story editor, then arrange characters and buttons on the canvas — To give players different endings, use blueprints to track affinity and branch the story based on its value',
+          'はい、ストーリーエディターで台詞と選択肢を書き、キャンバスに立ち絵やボタンを配置できます　選択によって結末を変えたいときは、ブループリントで好感度を記録し、その値に応じて物語を分岐させます',
+        ),
+      ],
+      [
+        t('用 Studio 做的游戏可以卖吗？', 'Can I sell games made with NarraLeaf Studio?', 'NarraLeaf Studio で作ったゲームは販売できますか？'),
+        t(
+          '可以，NarraLeaf 不收取授权费，也不参与销售分成　发行时请保留导出包中的许可文件　使用第三方素材、插件或模板时，还需遵守各自的授权条款',
+          'NarraLeaf charges no licensing fees or royalties — Keep the license files included in the exported game and follow the terms for any third-party assets, plugins or templates you use',
+          'はい、NarraLeaf へのライセンス料やロイヤリティの支払いは不要です　書き出したゲームに含まれるライセンスファイルは残し、外部の素材、プラグイン、テンプレートはそれぞれの利用条件に従ってください',
+        ),
+      ],
+      [
+        t('哪些电脑可以安装 Studio？', 'Which computers can run Studio?', 'Studio はどのパソコンで使えますか？'),
+        t(
+          'Studio 支持 Windows 10 和 11（x64）、搭载 Apple 芯片且运行 macOS 11 或更高版本的 Mac，以及 Linux（x86_64，AppImage）',
+          'Studio runs on Windows 10 and 11 (x64), Apple silicon Macs with macOS 11 or later, and Linux (x86_64, AppImage)',
+          'Windows 10・11（x64）、macOS 11 以降の Apple シリコン搭載 Mac、Linux（x86_64、AppImage 形式）に対応しています',
+        ),
+      ],
+      [
+        t('做好游戏后，可以发布到哪些平台？', 'Where can I publish my game?', '完成したゲームはどの環境向けに書き出せますか？'),
+        t(
+          '同一个工程可以导出 Windows、macOS、Linux、Android 和 iOS 版本，也可以生成能在浏览器里游玩的 Web 版，或导出供 NarraLeaf Player 加载的游戏包',
+          'From one project, you can build for Windows, macOS, Linux, Android and iOS — You can also publish a web version that runs in a browser or export a game package for NarraLeaf Player',
+          '同じプロジェクトから Windows、macOS、Linux、Android、iOS 向けに書き出せます　ブラウザで遊べる Web 版や、NarraLeaf Player 用のゲームパッケージも作成できます',
+        ),
+      ],
+      [
+        t('断网后还能继续制作吗？', 'Can I work offline?', 'オフラインでも制作できますか？'),
+        t(
+          '可以，工程保存在本地，离线时也能写剧情、调整界面和试玩游戏　下载新插件或与远程团队服务器同步时需要连接网络',
+          'Studio saves projects on your computer, so you can write scenes, edit screens and playtest offline — You need a connection to download new plugins or sync with a remote team server',
+          'はい、プロジェクトはパソコンに保存されるので、オフラインでもシナリオの執筆、画面の編集、テストプレイができます　プラグインのダウンロードやリモートサーバーとの同期にはネットワーク接続が必要です',
+        ),
+      ],
+    ],
     last: t('最后一步，开始制作', 'Ready to create?', 'さあ、制作を始めよう'),
     lastText: t(
       '下载免费开源的 NarraLeaf Studio 2.0\n开始制作属于你的故事！',

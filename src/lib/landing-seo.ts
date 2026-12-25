@@ -33,9 +33,9 @@ export const landingPaths: Record<LandingPageKey, string> = {
 const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
   home: {
     en: {
-      title: 'NarraLeaf: Visual Novel Studio, Team Server and React Player',
+      title: 'NarraLeaf Studio – Free, Open-Source Visual Novel Maker',
       description:
-        'NarraLeaf builds visual novels as software. Author and ship in NarraLeaf Studio, share a project through NarraLeaf Team, or embed the story in a React app with narraleaf-react.',
+        'Create visual novels without coding. Write branching dialogue, design custom screens and build gameplay with 600+ blueprint nodes. No royalties on commercial games.',
       keywords: [
         'visual novel',
         'build a visual novel',
@@ -44,15 +44,15 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
       ],
     },
     zh: {
-      title: 'NarraLeaf：视觉小说编辑器、团队服务器与 React 播放器',
+      title: 'NarraLeaf Studio｜免费开源的零代码 Galgame 与视觉小说制作软件',
       description:
-        'NarraLeaf 用做软件的方式做视觉小说。在 NarraLeaf Studio 中编写、预览并交付项目，用 NarraLeaf Team 共享团队项目，也可以用 narraleaf-react 把剧情嵌进 React 应用。',
+        '用 NarraLeaf Studio 编排分支剧情、设计游戏界面，用 600 多个蓝图节点搭建互动玩法。工程保存在本地，可离线创作，商业发行无需支付引擎分成。',
       keywords: ['视觉小说', '视觉小说开发', '制作视觉小说', '视觉小说游戏引擎'],
     },
     ja: {
-      title: 'NarraLeaf：ビジュアルノベル Studio、Team サーバー、React プレイヤー',
+      title: 'NarraLeaf Studio｜無料で使えるオープンソースのノベルゲーム制作ツール',
       description:
-        'NarraLeaf はビジュアルノベルをソフトウェアとして作ります。NarraLeaf Studio で制作と配布を行い、NarraLeaf Team でチームプロジェクトを共有し、narraleaf-react で React アプリに物語を組み込めます。',
+        'コードを書かずにシナリオを分岐させ、画面を自由にデザイン。600 種類以上のブループリントノードでゲームの仕組みを作れます。商用利用でもロイヤリティは不要です。',
       keywords: [
         'ビジュアルノベル',
         'ノベルゲーム開発',
@@ -65,7 +65,7 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
     en: {
       title: 'Download NarraLeaf Studio for Windows, macOS and Linux',
       description:
-        'Download NarraLeaf Studio, the free visual novel editor for Windows, macOS and Linux. Assets, interfaces, story, localization, team collaboration and production builds in one workspace.',
+        'Get the free visual novel editor for Windows 10 or 11, Apple silicon Macs running macOS 11 or later, or x86-64 Linux. Check system requirements and installation steps.',
       keywords: [
         'download visual novel maker',
         'free visual novel editor',
@@ -75,9 +75,9 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
       ],
     },
     zh: {
-      title: '下载 NarraLeaf Studio（Windows、macOS 和 Linux）',
+      title: '免费下载 NarraLeaf Studio｜Windows、macOS 和 Linux',
       description:
-        '下载 NarraLeaf Studio，面向 Windows、macOS 和 Linux 的免费视觉小说编辑器。资源、界面、剧情、本地化、团队协作与正式构建都在同一个工作区里。',
+        '下载适合你电脑的视觉小说编辑器，查看系统要求与安装说明。支持 Windows 10/11、搭载 Apple 芯片的 Mac（macOS 11 及以上）和 x86_64 Linux（AppImage）。',
       keywords: [
         '视觉小说制作软件下载',
         '免费视觉小说编辑器',
@@ -87,9 +87,9 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
       ],
     },
     ja: {
-      title: 'NarraLeaf Studio をダウンロード（Windows / macOS / Linux）',
+      title: 'NarraLeaf Studio 無料ダウンロード｜Windows・macOS・Linux',
       description:
-        'Windows、macOS、Linux 向けの無料ビジュアルノベルエディタ、NarraLeaf Studio をダウンロードします。アセット、インターフェース、ストーリー、ローカライズ、チーム共同編集、製品版ビルドが 1 つのワークスペースにそろっています。',
+        'ノベルゲーム制作ツールの動作環境とインストール手順を確認できます。Windows 10・11、Apple シリコン搭載 Mac（macOS 11 以降）、Linux（x86_64）に対応しています。',
       keywords: [
         'ノベルゲーム制作ソフト ダウンロード',
         '無料 ビジュアルノベル エディタ',
@@ -101,9 +101,9 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
   },
   project: {
     en: {
-      title: 'The NarraLeaf Project: Studio, Team, Player and React',
+      title: 'NarraLeaf Project – Studio, Team, Player and React',
       description:
-        'An ecosystem for visual novel production and delivery: a zero-code Studio editor, a self-hosted Team collaboration server, a multi-game Player launcher and a React framework that share one project model.',
+        'Explore four tools for visual novels. Create games in Studio, collaborate on a self-hosted Team server, launch games with Player or embed stories in React.',
       keywords: [
         'visual novel toolchain',
         'NarraLeaf Project',
@@ -112,15 +112,15 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
       ],
     },
     zh: {
-      title: 'NarraLeaf Project：Studio、Team、Player 与 React',
+      title: 'NarraLeaf Project｜视觉小说制作、团队协作与游戏发布',
       description:
-        'NarraLeaf Project 生态总览：面向视觉小说制作与交付的零代码 Studio、自托管 Team 协作服务器、Player 多游戏启动器与 NarraLeaf-React 框架，四款产品共用同一套项目模型。',
+        '了解 NarraLeaf 的四款工具。用 Studio 制作视觉小说，搭建 Team 服务器协作，用 Player 管理和启动多款游戏，或用 NarraLeaf-React 将剧情嵌入网站。',
       keywords: ['视觉小说工具链', 'NarraLeaf 项目', 'React 视觉小说播放器', '视觉小说生态'],
     },
     ja: {
-      title: 'NarraLeaf Project：Studio、Team、Player、React',
+      title: 'NarraLeaf Project｜ノベルゲーム制作・共同編集・配信のためのツール',
       description:
-        'ビジュアルノベルの制作と配信を扱うエコシステムです。ノーコードの Studio、セルフホスト型の Team コラボレーションサーバー、ゲームランチャーの Player、NarraLeaf-React が 1 つのプロジェクトモデルを共有します。',
+        'Studio でのゲーム制作、セルフホスト型の Team での共同編集、Player でのゲーム管理、NarraLeaf-React での Web アプリへの組み込みを紹介します。',
       keywords: [
         'ビジュアルノベル ツールチェーン',
         'NarraLeaf Project',
@@ -131,9 +131,9 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
   },
   react: {
     en: {
-      title: 'NarraLeaf-React: Interactive Narrative Player for React Apps',
+      title: 'NarraLeaf-React – A TypeScript Visual Novel Framework for React',
       description:
-        'NarraLeaf-React is a TypeScript interactive narrative player framework whose primary rendering uses React DOM and CSS without a Canvas or WebGL rendering engine; it embeds in existing React projects, lets the host own saves, and excludes a visual editor and standalone app packaging',
+        'Embed branching stories in a React app with TypeScript. Render scenes with React DOM and CSS, use your own components and manage saves in the host app.',
       keywords: [
         'NarraLeaf-React',
         'React visual novel',
@@ -142,9 +142,9 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
       ],
     },
     zh: {
-      title: 'NarraLeaf-React：面向 React 应用的交互叙事播放器框架',
+      title: 'NarraLeaf-React｜用 TypeScript 在 React 应用中嵌入视觉小说',
       description:
-        'NarraLeaf-React 是以 TypeScript 编写、主渲染基于 React DOM 与 CSS 的交互叙事播放器框架，不经 Canvas 或 WebGL 渲染引擎，可嵌入现有 React 项目，存档由宿主掌控，不含可视化编辑器与独立端打包能力',
+        '用 TypeScript 编排分支剧情，通过 React DOM 和 CSS 渲染场景。可复用现有 React 组件，由宿主管理存档，无需 Canvas 或 WebGL 渲染引擎。',
       keywords: [
         'NarraLeaf-React',
         'React 视觉小说',
@@ -153,9 +153,9 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
       ],
     },
     ja: {
-      title: 'NarraLeaf-React：React アプリ向けインタラクティブノベルプレイヤー',
+      title: 'NarraLeaf-React｜React にノベルゲームを組み込む TypeScript フレームワーク',
       description:
-        'NarraLeaf-React は TypeScript で書かれた React 向けインタラクティブノベルプレイヤーフレームワークで、メイン描画は React DOM と CSS を使い Canvas や WebGL の描画エンジンに依存せず、既存の React プロジェクトへ組み込め、セーブはホスト側が管理し、ビジュアルエディターや単体アプリのパッケージングは含みません',
+        'TypeScript で物語の分岐を記述し、React DOM と CSS でシーンを描画します。既存の React コンポーネントを活用し、セーブデータはアプリ側で管理できます。',
       keywords: [
         'NarraLeaf-React',
         'React ビジュアルノベル',
@@ -166,19 +166,19 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
   },
   blog: {
     en: {
-      title: 'NarraLeaf Blog',
+      title: 'NarraLeaf Blog – Release Notes and Project News',
       description:
         'Release announcements and news from the NarraLeaf Project: NarraLeaf Studio, NarraLeaf Team and NarraLeaf-React.',
       keywords: ['NarraLeaf blog', 'NarraLeaf release', 'narraleaf-react release'],
     },
     zh: {
-      title: 'NarraLeaf 博客',
+      title: 'NarraLeaf 博客｜版本发布与项目动态',
       description:
         'NarraLeaf Project 的版本发布与动态，涵盖 NarraLeaf Studio、NarraLeaf Team 与 NarraLeaf-React。',
       keywords: ['NarraLeaf 博客', 'NarraLeaf 版本发布', 'narraleaf-react 更新'],
     },
     ja: {
-      title: 'NarraLeaf ブログ',
+      title: 'NarraLeaf ブログ｜リリース情報と開発ニュース',
       description:
         'NarraLeaf Project のリリース情報とお知らせ。NarraLeaf Studio、NarraLeaf Team、NarraLeaf-React の最新情報を掲載しています。',
       keywords: ['NarraLeaf ブログ', 'NarraLeaf リリース', 'narraleaf-react アップデート'],
@@ -188,18 +188,19 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
     en: {
       title: 'NarraLeaf Studio Tutorials',
       description:
-        'Video tutorials for NarraLeaf Studio. Each episode covers one task, from creating a project to building and publishing a game.',
+        'Learn to make a visual novel without coding. Follow NarraLeaf Studio video tutorials from your first project to building and publishing a game.',
       keywords: ['NarraLeaf Studio tutorial', 'visual novel tutorial', 'how to make a visual novel'],
     },
     zh: {
       title: 'NarraLeaf Studio 教程',
-      description: 'NarraLeaf Studio 的视频教程。每集讲解一项操作，从新建项目到构建并发布游戏。',
+      description:
+        '跟着视频学做 Galgame 和视觉小说。从创建第一个 NarraLeaf Studio 工程开始，逐步完成游戏制作、构建与发布。',
       keywords: ['NarraLeaf Studio 教程', '视觉小说制作教程', '视觉小说怎么做'],
     },
     ja: {
       title: 'NarraLeaf Studio チュートリアル',
       description:
-        'NarraLeaf Studio の動画チュートリアルです。1 回につき 1 つの作業を扱い、最初のプロジェクトの作成から、ゲームのビルドと公開までを解説します。',
+        'ノベルゲームの作り方を動画で解説します。NarraLeaf Studio で初めてのプロジェクトを作成し、ゲームをビルドして公開するまでを学べます。',
       keywords: ['NarraLeaf Studio チュートリアル', 'ノベルゲームの作り方', 'ビジュアルノベル 制作 入門'],
     },
   },
