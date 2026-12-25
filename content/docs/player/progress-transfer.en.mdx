@@ -3,7 +3,7 @@ title: Progress transfer
 description: Carry a player's progress from one version of a work to another.
 ---
 
-Two versions of the same work usually have different `gameId`s, so their saves cannot read each other. That is intentional: a demo and a full release are different builds. What an author wants to carry across is smaller and explicit: persistent variables, the scene the player stopped at, and the scenes they have visited.
+Two versions of the same work usually have different `gameId`s, so their saves cannot read each other. Different release builds use different gameIds and do not share saves. A progress document carries only the necessary facts: persistent variables, the scene where the player stopped, and the scenes they have visited.
 
 A progress document holds exactly that. Player and Studio's desktop builds read and write the same file, so a player can move between them.
 
@@ -13,13 +13,13 @@ A progress document holds exactly that. Player and Studio's desktop builds read 
 | --- | --- |
 | Windows | `%APPDATA%\NarraLeaf\progress\<progressKey>.json` |
 | macOS | `~/Library/Application Support/NarraLeaf/progress/<progressKey>.json` |
-| Linux | `$XDG_DATA_HOME/NarraLeaf/progress/<progressKey>.json`, or `~/.local/share/...` when unset |
+| Linux | `$XDG_DATA_HOME/NarraLeaf/progress/<progressKey>.json`, or `~/.local/share/...` when unset (shared progress contract path; the current Player release does not provide a Linux build) |
 
 The folder is deliberately outside every version's user data folder, because the two versions differ exactly there. Portable mode does not move it: a progress file shared between versions is the point. Removing a game does not delete it either, because it belongs to the work, not to one installation.
 
 ## progressKey
 
-The key comes from `pack.json` in the package. It must be stable across versions, is not derived from `gameId`, and is not accepted from the game's JavaScript: the host decides which work a window runs, otherwise `progress.write` would be a way to write into another work's document.
+The key comes from `pack.json` in the package. It must be stable across versions, is not derived from `gameId`, and is not accepted from the game's JavaScript: the host decides which work a window runs, otherwise `progress.write` would become a path for writing into another work's document.
 
 A key is a file name, so it must be non-empty, at most 200 characters, not start with `.`, contain no `/`, backslash or control characters, use no Windows-invalid characters, and not end with a dot or space. An invalid key is treated as missing.
 
@@ -53,7 +53,7 @@ The capability string is `progress.transfer`. Results distinguish three states:
 - `found` — the file was read and validated.
 - `failed` — the file could not be read, did not parse, has a higher schema version, or belongs to another work.
 
-`write` returns `written` or `failed`. The request carries only what the game knows: `storyId`, variables and the anchor. The host supplies `progressKey`, `schemaVersion` and `writtenAt`.
+`write` returns `written` or `failed`. The request carries only what the game knows: `storyId`, variables, the anchor and `visitedSceneIds`. The host supplies `progressKey`, `schemaVersion` and `writtenAt`.
 
 The methods are an additive extension of Host API v1. An older host reports `unsupported`, which the game's adapter turns into `failed`, so the author's failure branch still runs. Android reports `unsupported` because it has no progress folder shared with Studio.
 

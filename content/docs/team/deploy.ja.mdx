@@ -1,18 +1,18 @@
 ---
 title: サーバーをデプロイする
-description: コンテナで NarraLeaf Team 1.1 を動かし、アドレスとポートを決め、コンソールを開き、バックアップする
+description: コンテナで NarraLeaf Team 1.2.0 を動かし、アドレスとポートを決め、コンソールを開き、バックアップする
 ---
 
 Team サーバーは 1 台のマシンで動き、所有するすべてを 1 つのディレクトリに保存します。コンテナイメージにはバージョン管理サーバー、ドキュメントカーネル、Web コンソールが含まれます。
 
 ## Docker を使う
 
-`compose.yaml` を書きます。`NLTEAM_HOSTNAME` を利用者がアクセスする名前に変更してください。この値は証明書と各トークンの audience に入ります。
+`compose.yaml` を書きます。`NLTEAM_HOSTNAME` と `extra_hosts` の `team.example.com` を、利用者がアクセスする名前に変更してください。この値は証明書と各トークンの audience に入ります。
 
 ```yaml
 services:
   team:
-    image: ghcr.io/narraleaf/team:1.1.7
+    image: ghcr.io/narraleaf/team:1.2.0
     restart: unless-stopped
     environment:
       NLTEAM_HOSTNAME: team.example.com
@@ -162,7 +162,7 @@ docker compose up -d
 nlteam backup --root /srv/team
 ```
 
-`backup` は `<root>/backups/nlteam-backup-YYYYMMDD-HHMMSS.tar.gz`（UTC）を書き出し、サーバー稼働中にも実行できます。コンテナでは `docker compose exec team nlteam backup` と書きます。コンソールのストレージページでもバックアップを取得でき、管理画面の `backup.every_hours`（既定はオフ）で定期バックアップを、`backup.keep`（既定は 7）で保持数を設定します。ルート配下のバックアップは保護対象と同じディスクにあるため、別の場所にもコピーしてください。
+`backup` は `<root>/backups/nlteam-backup-YYYYMMDD-HHMMSS.tar.gz`（UTC）を書き出し、サーバー稼働中にも実行できます。コンテナでは `docker compose exec team nlteam backup` と書きます。コンソールのバックアップページではバックアップの作成と一覧表示、前回の定期バックアップ結果の確認ができます。ストレージページにはプロジェクト内容と履歴の使用量が表示されます。管理画面の `backup.every_hours`（既定はオフ）で定期バックアップを、`backup.keep`（既定は 7）で保持数を設定します。ルート配下のバックアップは保護対象と同じディスクにあるため、別の場所にもコピーしてください。
 
 復元の前にサーバーを停止します。すでにファイルがあるルートへ復元するには `--force` が必要で、元の内容は削除されず `<root>/before-restore-YYYYMMDD-HHMMSS/` に移されます。アーカイブはそのルート自身のバックアップでも構いません。
 

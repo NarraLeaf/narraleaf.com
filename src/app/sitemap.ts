@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { blogSource, pagesWrittenIn, projectSource, source } from '@/lib/source';
+import { blogSource, pagesWrittenIn, source } from '@/lib/source';
 import { blogPostLocales, publishedBlogSlugs } from '@/lib/blog';
 import { i18n, type Locale, localizedPath } from '@/lib/i18n';
 import { absoluteUrl } from '@/lib/seo';
@@ -96,10 +96,6 @@ function contentEntries(): MetadataRoute.Sitemap {
       record(`${docsRoute}/${page.slugs.join('/')}`, locale, page.data.lastModified);
     }
 
-    for (const page of pagesWrittenIn(projectSource, locale)) {
-      const slugs = page.slugs.join('/');
-      record(slugs ? `${projectRoute}/${slugs}` : projectRoute, locale, page.data.lastModified);
-    }
   }
 
   return ordered.flatMap((path) =>

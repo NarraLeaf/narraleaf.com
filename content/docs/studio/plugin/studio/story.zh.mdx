@@ -3,18 +3,18 @@ title: story
 description: 场景编辑器里的故事动作，以及它们插入的插件行
 ---
 
-`app.services.story.actions` 在场景编辑器的插入调板中注册操作，归入 **工具** 分组。每个操作构建一个故事块并插入。这个块可以是标准故事块，插件不在之后文档照样保留它；也可以是插件自己的行，故事走到这一行时由你的 runtime 入口运行
+`app.services.story.actions` 在场景编辑器的插入调板中注册操作，归入 **工具** 分组。每个操作构建一个故事块并插入。这个块可以是标准故事块，插件不在之后文档照样保留它；也可以是插件自身的行，故事走到这一行时由作者的 runtime 入口运行
 
 ## 读取项目里的故事
 
-`app.services.story` 上还有一份**只读**目录，给那些需要让作者指向某个故事位置的插件面板用 —— 一条回忆记录要点名它重放的场景，一个成就要点名它在哪里解锁。
+`app.services.story` 上还有一份**只读**目录，供需要让作者指向某个故事位置的插件面板使用 —— 一条回忆记录要点名它重放的场景，一个成就要点名它在哪里解锁
 
 | 方法 | 签名 |
 | --- | --- |
 | `listStories` | `() => PluginStoryEntry[]` —— `{ id, name }`。故事列表本就在内存里，所以它是同步的 |
-| `listScenes` | `(storyId: string) => Promise<PluginSceneEntry[]>` —— `{ id, name, storyId }`，按作者自己文档里的顺序。它需要故事文档，所以要等一次加载 |
+| `listScenes` | `(storyId: string) => Promise<PluginSceneEntry[]>` —— `{ id, name, storyId }`，按作者文档中的顺序。它需要故事文档，所以要等一次加载 |
 
-只读是故意的：创建与编辑故事仍然归 Studio。
+只读是故意的：创建与编辑故事仍然归 Studio
 
 ## `actions` 上的方法
 
@@ -27,7 +27,7 @@ description: 场景编辑器里的故事动作，以及它们插入的插件行
 
 ```ts
 type StoryPluginActionRegistration = {
-    id: string;                 // 以你的插件 id 为前缀
+    id: string;                 // 以插件 id 为前缀
     label: string;
     detail?: string;            // 调板中的次要行
     group?: string;
@@ -40,7 +40,7 @@ type StoryPluginActionRegistration = {
 
 `createBlock` 收到 `generateId()`——用它生成块所需的任何 id——以及 `initialText`，即作者在命令后面输入的文字。返回一个 `StoryBlock`。在第三方帧的 `studio` 入口中，`createBlock` 要跨消息边界，因此行会在作者提交动作后片刻才插入，而不是同步插入
 
-作者有两种方式用到这个动作：从命令菜单里选中它，或者输入它的命令词再按 Enter。命令词是 `keywords` 中的一个词或它的开头，或者标签、id 开头的那个词。`/rock rpsResult` 会插入标签为 **Rock, Paper, Scissors** 的动作，`initialText` 为 `rpsResult`。翻译过的标签随作者的界面语言变化，`keywords` 不变，所以要在所有语言下都能用的命令词写进 `keywords`。内置命令的名字永远指内置命令；不是单个词的关键词在注册时被拒绝
+作者有两种方式用到这个动作：从命令菜单里选中它，或者输入它的命令词再按 Enter。命令词是 `keywords` 中的一个词或它的开头，或者标签、id 开头的那个词。`/rock rpsResult` 会插入标签为 **Rock, Paper, Scissors** 的动作，`initialText` 为 `rpsResult`。翻译过的标签随作者的界面语言变化，`keywords` 不变，所以要在所有语言下都能用的命令词写入 `keywords`。内置命令的名字始终指内置命令；不是单个词的关键词在注册时被拒绝
 
 Studio 1.6.0 及以后的版本读取 `keywords` 和 `params`，更早的版本忽略这两项
 
@@ -57,9 +57,9 @@ app.services.story.actions.register({
 
 `StoryBlock`、`StoryBlockId` 和 `StoryBlockKind` 由 `narraleaf-studio/plugin` 导出
 
-## 插件自己的行
+## 插件自身的行
 
-`kind: "action"`、payload 为 `action: "plugin"` 的块，是你的插件自己的行：
+`kind: "action"`、payload 为 `action: "plugin"` 的块，是插件自身的行：
 
 ```ts
 createBlock: ({ generateId, initialText }) => ({
@@ -78,9 +78,9 @@ createBlock: ({ generateId, initialText }) => ({
 
 - `params` 以 JSON 存放这一行需要的任何内容。Studio 保存它，只通过动作声明的[属性面板字段](#属性面板里的字段)修改它
 - 这一行在编辑器里不做任何事。在游戏里，runtime 入口用同一个 `actionId` 在 [`app.game.storyActions`](/zh/docs/studio/plugin/api-reference#gamestoryactions) 注册的处理会运行它，故事等它结束
-- 只要场景里还有这一行，工程就依赖你的插件，每次运行和构建都会带上它。没有这个插件时，这一行什么都不做，工程会报告缺少插件
+- 只要场景里还有这一行，工程就依赖插件，每次运行和构建都会带上它。没有这个插件时，这一行不执行操作，工程会报告缺少插件
 
-`describe` 是这一行在场景编辑器里显示的文字，根据它自己的 `params` 得出。不提供、返回空或者抛错时，这一行显示 `label`。在帧中的入口里，Studio 在插件第一次答复前显示动作的 `label`，答复到达或变化后再刷新该行。参数会改变这一行的行为时就提供它，让作者能读到参数：
+`describe` 是这一行在场景编辑器里显示的文字，根据它自身的 `params` 得出。不提供、返回空或者抛出错误时，这一行显示 `label`。在帧中的入口里，Studio 在插件第一次答复前显示动作的 `label`，答复到达或变化后再刷新该行。参数会改变这一行的行为时就提供它，使作者可以读取参数：
 
 ```ts
 describe: params => `Rock, Paper, Scissors → ${String(params.variable ?? "")}`,

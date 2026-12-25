@@ -19,7 +19,6 @@ import {
   Menu,
   Monitor,
   Moon,
-  MoveHorizontal,
   Pause,
   Play,
   RotateCcw,
@@ -164,6 +163,7 @@ function Preview({
     const { source, playing } = media;
     const video = player.current!;
     video.currentTime = source.currentTime;
+    video.playbackRate = source.playbackRate;
     if (playing) void video.play().catch(() => {});
     return () => {
       if (video.readyState) source.currentTime = video.currentTime;
@@ -461,6 +461,10 @@ export function Clip({
   const base = hero ? '/home' : `/home/${lang}`;
   useEffect(() => {
     const el = video.current!;
+    if (name === 'blueprint') el.playbackRate = 0.68;
+  }, [name, base]);
+  useEffect(() => {
+    const el = video.current!;
     if (!active || !interactive || !enabled || previewing) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -506,12 +510,6 @@ export function Clip({
       </div>
       {interactive && active && (
         <div className="clip-tools" role="group" aria-label={label}>
-          {name === 'blueprint' && (
-            <span>
-              <MoveHorizontal />
-              {controls.pan}
-            </span>
-          )}
           <button onClick={() => play()} aria-label={toggle} title={toggle}>
             {playing ? <Pause /> : <Play />}
           </button>

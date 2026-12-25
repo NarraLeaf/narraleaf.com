@@ -7,20 +7,21 @@ import { localizedPath, type Locale } from '@/lib/i18n';
 import { useImagePreview } from '../_home/media';
 import './player.css';
 
-export default function Player({ lang, version }: { lang: Locale; version: string | null }) {
+export default function Player({ lang }: { lang: Locale; version?: string | null }) {
   const t = (zh: string, en: string, ja: string) => (lang === 'zh' ? zh : lang === 'ja' ? ja : en);
   const previewImage = useImagePreview();
   const [mode, setMode] = useState<'library' | 'booth'>('library');
   const imageLocale = lang === 'zh' ? 'zh' : 'en';
+  const docs = localizedPath('/docs/player', lang);
   const titleNode =
     lang === 'zh' ? (
       <>
-        一次安装，收藏并展出<span className="ppl-title-keep">每一部 NarraLeaf 作品。</span>
+        一次安装，收藏并展出<span className="ppl-title-keep">每一部 NarraLeaf 作品</span>
       </>
     ) : lang === 'ja' ? (
       <>
         一度のインストールで、すべての{' '}
-        <span className="ppl-title-keep">NarraLeaf 作品を</span>集め、展示する。
+        <span className="ppl-title-keep">NarraLeaf 作品を</span>集め、展示する
       </>
     ) : (
       <>
@@ -34,14 +35,19 @@ export default function Player({ lang, version }: { lang: Locale; version: strin
       label: t('玩家游戏库', 'Player library', 'プレイヤーライブラリ'),
       image: `/static/img/docs/player/${imageLocale}/library-overview.webp`,
       alt: t(
-        'NarraLeaf Player 的游戏库：按组排列的游戏磁贴，侧栏显示游戏库、展台模式与最近游玩。',
+        'NarraLeaf Player 的游戏库：按组排列的游戏磁贴，侧栏显示游戏库、展台模式与最近游玩',
         'NarraLeaf Player game library with grouped game tiles and a sidebar for the library, booth mode and recently played games.',
-        'NarraLeaf Player のゲームライブラリ。グループ分けされたゲームのタイルと、ライブラリ、展示モード、最近遊んだゲームを表示するサイドバー。',
+        'NarraLeaf Player のゲームライブラリグループ分けされたゲームのタイルと、ライブラリ、展示モード、最近遊んだゲームを表示するサイドバー',
       ),
       previewLabel: t(
         'NarraLeaf Player · 玩家游戏库',
         'NarraLeaf Player · Player library',
         'NarraLeaf Player · プレイヤーライブラリ',
+      ),
+      detail: t(
+        '整理多部作品并按组管理',
+        'Organise multiple works in groups',
+        '複数作品をグループで整理',
       ),
     },
     {
@@ -53,59 +59,56 @@ export default function Player({ lang, version }: { lang: Locale; version: strin
       ),
       image: `/static/img/docs/player/${imageLocale}/booth-mode.webp`,
       alt: t(
-        'NarraLeaf Player 的漫展展台模式设置：全屏锁定、密码退出、无操作自动重置与多作品轮播。',
+        'NarraLeaf Player 的漫展展台模式设置：全屏锁定、密码退出、无操作自动重置与多作品轮播',
         'NarraLeaf Player convention booth settings for fullscreen lock, password-protected exit, idle reset and multi-game rotation.',
-        'NarraLeaf Player のイベント展示モード設定。全画面ロック、パスワード付き終了、無操作リセット、複数作品の巡回。',
+        'NarraLeaf Player のイベント展示モード設定：全画面ロック、パスワード付き終了、無操作リセット、複数作品の巡回',
       ),
       previewLabel: t(
         'NarraLeaf Player · 漫展展台模式',
         'NarraLeaf Player · Convention booth mode',
         'NarraLeaf Player · イベント展示モード',
       ),
+      detail: t(
+        '锁定全屏、自动复位与轮播',
+        'Fullscreen lock, idle reset and rotation',
+        '全画面ロック、自動リセット、巡回',
+      ),
     },
   ] as const;
 
   return (
-    <section id="player" className="ppl-band" aria-labelledby="player-title">
+    <section id="player" className="wrap project-section ppl-band" aria-labelledby="player-title">
       <div className="ppl-inner">
-        <header className="ppl-head">
-          <div className="ppl-meta">
-            <span className="ppl-eyebrow">04 / NARRALEAF PLAYER</span>
-            <span className="ppl-version">
-              {version ? `${version} · ` : null}WINDOWS · MACOS · ANDROID
-            </span>
-          </div>
+        <header className="project-section-head">
           <h2 id="player-title">{titleNode}</h2>
           <p className="ppl-lede">
             {t('只运行 Studio 编译出的 ', 'Runs only compiled ', 'Studio でビルドした ')}
             <code>.nlgame</code>
             {t(
-              ' 成品包，不暴露工程源码。',
+              ' 成品包，不暴露工程源码',
               ' packages exported by Studio, without exposing editable project source.',
-              ' 完成パッケージのみを実行し、編集用プロジェクトのソースは公開しません。',
+              ' 完成パッケージのみを実行し、編集用プロジェクトのソースは公開しません',
             )}
           </p>
           {lang === 'ja' && (
-            <p className="ppl-locale-note">スクリーンショットは English 版の画面です。</p>
+            <p className="project-note">スクリーンショットは English 版の画面です</p>
           )}
         </header>
 
-        <div
-          className="ppl-toggle"
-          role="group"
-          aria-label={t('切换 Player 展示内容', 'Switch Player view', 'Player の表示を切り替える')}
-        >
-          {modes.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={mode === item.id}
-              aria-controls="player-stage"
-              onClick={() => setMode(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="hero-links ppl-head-links">
+          <a
+            className="pill"
+            href="https://github.com/NarraLeaf/NarraLeaf-Player/releases/latest"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('下载 Player 正式版', 'Download Player', 'Player 正式版をダウンロード')}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+          <a className="pill secondary" href={docs}>
+            {t('查看文档', 'View docs', 'ドキュメントを見る')}
+            <ArrowRight aria-hidden="true" />
+          </a>
         </div>
 
         <div id="player-stage" className="ppl-stage-frame">
@@ -141,14 +144,14 @@ export default function Player({ lang, version }: { lang: Locale; version: strin
           })}
         </div>
 
-        <div className="ppl-details">
-          <div className="ppl-detail">
+        <div className="ppl-details project-card-grid">
+          <div className="ppl-detail project-card">
             <h3>{t('01 / 面向玩家', '01 / FOR PLAYERS', '01 / プレイヤー向け')}</h3>
             <p>
               {lang === 'zh' && (
                 <>
                   用可调整大小、拖动排序的磁贴库整理作品；把 <code>.nlgame</code>{' '}
-                  拖入窗口即可安装，并在安装时校验发行者签名。PC 与 Android 可双向互导存档。
+                  拖入窗口即可安装，并在安装时校验发行者签名，PC 与 Android 可双向互导存档
                 </>
               )}
               {lang === 'en' && (
@@ -160,16 +163,16 @@ export default function Player({ lang, version }: { lang: Locale; version: strin
               )}
               {lang === 'ja' && (
                 <>
-                  サイズ変更と並べ替えができるタイルライブラリで作品を整理。{' '}
+                  サイズ変更と並べ替えができるタイルライブラリで作品を整理{' '}
                   <code>.nlgame</code>{' '}
-                  をウィンドウにドロップするとインストールされ、インストール時に発行者署名を検証します。PC
-                  と Android 間でセーブを双方向に移行できます。
+                  をウィンドウにドロップするとインストールされ、インストール時に発行者署名を検証しますPC
+                  と Android 間でセーブを双方向に移行できます
                 </>
               )}
             </p>
           </div>
 
-          <div className="ppl-detail">
+          <div className="ppl-detail project-card">
             <h3>
               {t(
                 '02 / 面向线下展会与同人摊位',
@@ -179,33 +182,30 @@ export default function Player({ lang, version }: { lang: Locale; version: strin
             </h3>
             <p>
               {lang === 'zh' &&
-                '锁定全屏运行，退出需要密码；访客无操作后自动清除存档与进度并复位，也可在多部作品之间自动轮播。'}
+                '锁定全屏运行，退出需要密码；访客无操作后自动清除存档与进度并复位，也可在多部作品之间自动轮播'}
               {lang === 'en' &&
                 'Lock the app in fullscreen and require a password to exit. After inactivity, automatically clear saves and progress, reset the session, or rotate through multiple works.'}
               {lang === 'ja' &&
-                '全画面にロックして実行し、終了にはパスワードが必要です。無操作時はセーブと進行状況を消去して自動リセットし、複数の作品を順番に巡回することもできます。'}
+                '全画面にロックして実行し、終了にはパスワードが必要であり、無操作時はセーブと進行状況を消去して自動リセットし、複数の作品を順番に巡回することもできます'}
             </p>
           </div>
+
+          {modes.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              className="project-card ppl-mode-card"
+              aria-pressed={mode === item.id}
+              aria-controls="player-stage"
+              onClick={() => setMode(item.id)}
+            >
+              <span className="ppl-mode-index">0{i + 3}</span>
+              <strong>{item.label}</strong>
+              <span>{item.detail}</span>
+            </button>
+          ))}
         </div>
 
-        <div className="ppl-links">
-          <a
-            href="https://github.com/NarraLeaf/NarraLeaf-Player/releases/latest"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t('下载 Player 正式版', 'Download Player', 'Player 正式版をダウンロード')}
-            <ArrowUpRight aria-hidden="true" />
-          </a>
-          <a href={localizedPath('/docs/player/package-format', lang)}>
-            {t('.nlgame 格式规格', '.nlgame format spec', '.nlgame 形式仕様')}
-            <ArrowRight aria-hidden="true" />
-          </a>
-          <a href={localizedPath('/docs/player/booth-mode', lang)}>
-            {t('展台指南', 'Booth guide', '展示モードガイド')}
-            <ArrowRight aria-hidden="true" />
-          </a>
-        </div>
       </div>
     </section>
   );

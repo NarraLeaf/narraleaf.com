@@ -204,33 +204,33 @@ export function homepage(lang: Locale) {
       [
         t('一次制作，全平台商业交付', 'One project, multiple platforms', '一つの作品を各環境へ'),
         t(
-          '为 Windows、macOS、Linux、Web、Android 和 iOS 配置发行目标，也可以导出到 NarraLeaf Player　为体验版和正式版分别选择要打包的内容，发布后通过补丁更新',
-          'Configure Windows, macOS, Linux, web, Android, iOS and NarraLeaf Player builds — Package different content for demos and releases, then deliver patches',
-          'Windows、macOS、Linux、Web、Android、iOS、NarraLeaf Player に対応　体験版と製品版の収録内容を選び、公開後はパッチで更新',
+          '为 Windows、macOS、Linux、Web、Android 和 iOS 配置发行目标，也可以导出到 NarraLeaf Player　同一工程可分别打包体验版、正式版和 DLC，图标、签名与内容保护在一个窗口里完成',
+          'Configure Windows, macOS, Linux, web, Android, iOS and NarraLeaf Player builds — Package demos, releases and DLC separately, with icons, signing and content protection in one window',
+          'Windows、macOS、Linux、Web、Android、iOS、NarraLeaf Player に対応　体験版、製品版、DLC を別々にパックし、アイコン、署名、コンテンツ保護を一つの画面で設定できます',
         ),
       ],
       [
         t('完整插件体系', 'Plugin support', 'プラグイン対応'),
         t(
-          '为编辑器添加蓝图节点、界面控件和语言包　把团队常用的工具做成插件，在下一部作品里继续使用',
-          'Extend Studio with nodes, controls and language packs — Reuse your team’s tools in the next game',
-          'ノード、UI 部品、言語パックを追加　チームのツールを次回作にも活用できます',
+          '从商店安装社区插件，或从文件夹加载团队内部工具　节点、控件、语言包与 Agent 工具都能随项目启用，权限会在安装前列清',
+          'Install community plugins from the store or load internal tools from a folder — Nodes, controls, language packs and agent tools follow each project, with permissions listed before install',
+          'ストアからコミュニティ製プラグインを導入し、社内ツールはフォルダーから追加　ノード、UI 部品、言語パック、Agent ツールをプロジェクトごとに有効化し、権限はインストール前に確認できます',
         ),
       ],
       [
         t('多语言翻译表与独立配音管线', 'Translation and voice tracks', '翻訳と多言語ボイス'),
         t(
-          '并排校对原文与译文，通过 CSV 与译者交换文本　每种语言独立管理配音，同一句台词可以拥有不同的声音',
-          'Review translations alongside the source, exchange CSV files and manage separate recordings for every language',
-          '原文と訳文を並べて校正し、CSV で受け渡し　音声は言語ごとに管理できます',
+          '并排校对原文与译文，通过 CSV、XLIFF、PO 或 JSON 与译者交换文本　每种语言独立管理配音，同一句台词可以拥有不同的声音',
+          'Review translations alongside the source, exchange CSV, XLIFF, PO or JSON files and manage separate recordings for every language',
+          '原文と訳文を並べて校正し、CSV、XLIFF、PO、JSON で受け渡し　音声は言語ごとに管理できます',
         ),
       ],
       [
         t('看得懂的版本控制', 'Readable version history', '読みやすい変更履歴'),
         t(
-          '对照场景、台词和角色的修改记录　接入 NarraLeaf Team，让成员在具体的台词旁留下批注',
-          'Compare changes to scenes, dialogue and characters — Connect NarraLeaf Team for comments on specific lines',
-          'シーンや台詞、キャラクターの差分を比較　NarraLeaf Team で台詞ごとにコメントできます',
+          '自动保存场景快照，逐行对照新增、删除与改写　接入 NarraLeaf Team 后，还能同步提交记录，并在具体台词旁讨论、标记待办或已解决',
+          'Keep automatic scene snapshots and compare added, removed or rewritten lines — Connect NarraLeaf Team to sync commits and discuss specific lines with to-do and resolved threads',
+          'シーンのスナップショットを自動作成し、追加・削除・書き換えを行単位で比較　NarraLeaf Team と接続するとコミットを同期し、台詞ごとにコメントや ToDo、解決状態を管理できます',
         ),
       ],
       [
@@ -247,6 +247,54 @@ export function homepage(lang: Locale) {
           '剧情、界面、逻辑和资源分开管理　美术调整对话框时，编剧也能继续润色下一场戏',
           'Keep story, UI, logic and assets separate — A designer can refine the dialogue box while a writer edits the next scene',
           '物語、画面、ロジック、素材を分けて管理　会話枠の調整と次のシーンの執筆を並行できます',
+        ),
+      ],
+      [
+        t('从模板开始，不从零搭工程', 'Start from a ready project', 'テンプレートから開始'),
+        t(
+          '从空白工程或自带标准界面与示例故事的骨架起步　也可以导入现有的 Studio 项目包，或直接从版本控制服务器克隆工程',
+          'Start blank or from a skeleton with ready-made screens and sample scenes — Import an existing Studio project package or clone directly from a version-control server',
+          '空のプロジェクトか、標準画面とサンプルストーリー付きの骨組みから開始　Studio プロジェクトを読み込むか、バージョン管理サーバーから直接クローンすることもできます',
+        ),
+      ],
+      [
+        t('素材集中管理，引用一目了然', 'One asset library, fully accounted for', 'アセットを一元管理'),
+        t(
+          '把图片、音频、视频、字体与模型拖进统一资产库，按组整理　总览会列出引用数量与未使用体积，远程素材也会下载到本地，离线仍可继续',
+          'Drop images, audio, video, fonts and models into one asset library and group them — The overview reports references and unused size, while remote assets are downloaded for offline work',
+          '画像、音声、動画、フォント、モデルを一つのアセットライブラリへドラッグして整理　参照数と未使用サイズを一覧でき、リモート素材もローカルへ保存してオフラインで利用できます',
+        ),
+      ],
+      [
+        t('边改边看，问题现场定位', 'Edit and reload in the real runtime', '編集しながら実機で確認'),
+        t(
+          '在真实游戏运行时中试玩，改动剧情、界面、蓝图或素材后自动重新加载　可以从指定台词、场景或变量状态开始，并用调试面板定位问题',
+          'Play in the real game runtime, then reload after editing story, UI, blueprints or assets — Start from a chosen line, scene or variable snapshot and trace issues in the debug panel',
+          '実際のゲームランタイムで試遊し、ストーリーや画面、ブループリント、素材の変更を自動で再読み込み　指定した台詞、シーン、変数状態から開始し、デバッグパネルで問題を確認できます',
+        ),
+      ],
+      [
+        t('小修小补，不必重新下载整部游戏', 'Patch a release without a full download', '公開後の修正をパッチで配信'),
+        t(
+          '已经发布的桌面版本可以单独导出补丁，不必让玩家重新下载整个游戏　补丁携带新台词、场景、译文与素材，导出前还会统计可能受影响的存档',
+          'Ship a separate patch for an already released desktop build without making players download the whole game again — Patches carry new lines, scenes, translations and assets, with save-impact checks before export',
+          '公開済みのデスクトップ版には個別のパッチを書き出せ、ゲーム全体を再ダウンロードさせずに更新可能　新しい台詞、シーン、翻訳、素材を含め、書き出し前にセーブへの影響を確認できます',
+        ),
+      ],
+      [
+        t('一处改名，引用全同步', 'Rename once, update every reference', '改名は一度で、参照もまとめて更新'),
+        t(
+          '变量、标签、场景或角色改名时，先确认所有会改变的引用　一次写入，一步撤销，按 id 指向的蓝图节点自动跟随',
+          'Renaming a variable, label, scene or character previews every reference that will change — Write them in one step, undo in one, and id-based blueprint links follow automatically',
+          '変数、ラベル、シーン、キャラクターの名前を変えると、変更される参照を一覧で確認してから一括で書き込み　取り消しは一度で完了し、ID で参照するブループリントのノードも自動で追従します',
+        ),
+      ],
+      [
+        t('600 多个蓝图节点，玩法连出来', '600+ blueprint nodes, connect your gameplay', '600 種類以上のノードで、遊びを組み立てる'),
+        t(
+          '把界面、变量、计时与输入连成可视化逻辑，不写代码也能把交互做成玩法',
+          'Wire screens, variables, timers and input into visual logic — no code needed to turn an interaction into gameplay',
+          '画面、変数、タイマー、入力をビジュアルな論理でつなぎ、コードを書かずにインタラクションを遊びにできます',
         ),
       ],
     ],

@@ -4,24 +4,16 @@ import lastModified from 'fumadocs-mdx/plugins/last-modified';
 import { z } from 'zod';
 import { gitLastModified } from './src/lib/git-last-modified';
 
+// Preview mode (`NEXT_PREVIEW_DYNAMIC=1`) compiles MDX on demand instead of
+// bundling every document, so local dev stays fast on large docs.
+const previewDynamic = process.env.NEXT_PREVIEW_DYNAMIC === '1';
+
 // You can customize Zod schemas for frontmatter and `meta.json` here
 // see https://fumadocs.dev/docs/mdx/collections
 export const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    schema: pageSchema,
-    postprocess: {
-      includeProcessedMarkdown: true,
-    },
-  },
-  meta: {
-    schema: metaSchema,
-  },
-});
-
-export const project = defineDocs({
-  dir: 'content/project',
-  docs: {
+    dynamic: previewDynamic,
     schema: pageSchema,
     postprocess: {
       includeProcessedMarkdown: true,
@@ -42,6 +34,7 @@ export const project = defineDocs({
 export const blog = defineCollections({
   type: 'doc',
   dir: 'content/blog',
+  dynamic: previewDynamic,
   schema: pageSchema.extend({
     // Required here, unlike docs: the post list and the link preview both show it.
     description: z.string(),

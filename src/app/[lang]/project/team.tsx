@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { localizedPath, type Locale } from '@/lib/i18n';
 import { useImagePreview } from '../_home/media';
+import { pathProductCopy } from './legacy-copy';
 import './team.css';
 
 const copy = {
@@ -14,7 +15,7 @@ const copy = {
     title: 'NarraLeaf Team',
     meta: 'MIT · 自托管服务器',
     statement:
-      '没有官方云端托管，也不绑定第三方账号。在自有内网或容器运行一台团队服务器，把剧本、美术与审校流程握在自己手里。',
+      '没有官方云端托管，也不绑定第三方账号；在自有内网或容器运行一台团队服务器，把剧本、美术与审校流程握在自己手里',
     docs: '部署文档',
     docker: '查看 Docker 镜像',
     enlarge: '放大查看',
@@ -48,12 +49,12 @@ const copy = {
       copy: '复制命令',
       copied: '已复制',
       error: '请手动复制',
-      hint: '将 team.example.com 换成实际主机名。控制台使用 54080，项目数据使用 41337（TCP 与 UDP）。数据保存在',
+      hint: '将 team.example.com 换成实际主机名，控制台使用 54080，项目数据使用 41337（TCP 与 UDP），数据保存在',
       image: '查看 Docker 镜像',
       ops: [
-        ['令牌吊销', '停用账号或撤销令牌，下一个请求即生效。'],
-        ['审计日志', '记录账号、权限与项目操作，方便回溯。'],
-        ['备份机制', '项目数据存放于持久卷，可按需备份恢复。'],
+        ['令牌吊销', '停用账号或撤销令牌，下一个请求即生效'],
+        ['审计日志', '记录账号、权限与项目操作，方便回溯'],
+        ['备份机制', '项目数据存放于持久卷，可按需备份恢复'],
       ],
     },
   },
@@ -110,7 +111,7 @@ const copy = {
     title: 'NarraLeaf Team',
     meta: 'MIT · セルフホストサーバー',
     statement:
-      '公式のクラウドホスティングや外部アカウントへの依存はありません。社内ネットワークやコンテナでチームサーバーを運用し、物語、素材、レビューの流れを自分たちで管理できます。',
+      '公式のクラウドホスティングや外部アカウントへの依存はなく、社内ネットワークやコンテナでチームサーバーを運用し、物語、素材、レビューの流れを自分たちで管理できます',
     docs: '導入ガイド',
     docker: 'Docker イメージを見る',
     enlarge: '拡大表示',
@@ -144,12 +145,12 @@ const copy = {
       copy: 'コマンドをコピー',
       copied: 'コピー済み',
       error: '手動でコピー',
-      hint: 'team.example.com を実際のホスト名に変更します。コンソールは 54080、データ通信用に 41337（TCP と UDP）を開放します。保存先',
+      hint: 'team.example.com を実際のホスト名に変更し、コンソールは 54080、データ通信用に 41337（TCP と UDP）を開放し、保存先は',
       image: 'Docker イメージを見る',
       ops: [
-        ['トークン失効', 'アカウント停止やトークン失効は次のリクエストから反映されます。'],
-        ['監査ログ', 'アカウント、権限、プロジェクト操作を記録して確認できます。'],
-        ['バックアップ', 'プロジェクトデータは永続ボリュームに保存し、必要に応じて復元できます。'],
+        ['トークン失効', 'アカウント停止やトークン失効は次のリクエストから反映されます'],
+        ['監査ログ', 'アカウント、権限、プロジェクト操作を記録して確認できます'],
+        ['バックアップ', 'プロジェクトデータは永続ボリュームに保存し、必要に応じて復元できます'],
       ],
     },
   },
@@ -230,6 +231,7 @@ node dist/nlteam.js up --root "$HOME/nlteam" \\
           {t.hint} <code>{docker ? 'team → /var/lib/nlteam' : '$HOME/nlteam'}</code>
         </p>
         <a
+          className="text-link"
           href="https://github.com/NarraLeaf/NarraLeaf-Team/pkgs/container/team"
           target="_blank"
           rel="noreferrer"
@@ -266,35 +268,30 @@ export default function Team({ lang, version }: { lang: Locale; version: string 
   const currentImageCopy = 'preview' in currentCopy ? currentCopy : null;
 
   return (
-    <section id="team" className="ptm-band" aria-labelledby="team-title">
-      <div className="ptm-shell">
-        <header className="ptm-head">
-          <div className="ptm-heading">
-            <p className="ptm-eyebrow">{t.eyebrow}</p>
-            <h2 id="team-title">{t.title}</h2>
-            <p className="ptm-meta">{version ? `${version} · ${t.meta}` : t.meta}</p>
-            {language === 'ja' && (
-              <p className="ptm-locale-note">スクリーンショットは English 版の画面です。</p>
-            )}
-          </div>
-          <div className="ptm-statement">
-            <p>{t.statement}</p>
-            <div className="ptm-actions">
-              <Link href={docs + '/deploy'}>
-                {t.docs}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-              <a
-                href="https://github.com/NarraLeaf/NarraLeaf-Team/pkgs/container/team"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t.docker}
-                <ArrowUpRight aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </header>
+    <section id="team" className="wrap project-section ptm-band" aria-labelledby="team-title">
+      <header className="project-section-head">
+        <h2 id="team-title">{t.title}</h2>
+        <p>{pathProductCopy.team[language][0]}</p>
+        <p>{pathProductCopy.team[language][1]}</p>
+        {language === 'ja' && (
+          <p className="project-note">スクリーンショットは English 版の画面です</p>
+        )}
+        <div className="hero-links">
+          <Link className="pill" href={docs + '/deploy'}>
+            {t.docs}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+          <a
+            className="pill secondary"
+            href="https://github.com/NarraLeaf/NarraLeaf-Team/pkgs/container/team"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.docker}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        </div>
+      </header>
 
         <p className="sr-only" role="status">
           {currentCopy.title}
@@ -341,7 +338,7 @@ export default function Team({ lang, version }: { lang: Locale; version: string 
               <button
                 key={id}
                 type="button"
-                className="ptm-control"
+                className="project-card ptm-control"
                 aria-pressed={stage === id}
                 aria-controls="team-stage"
                 onClick={() => setStage(id)}
@@ -353,7 +350,6 @@ export default function Team({ lang, version }: { lang: Locale; version: string 
             ))}
           </div>
         </div>
-      </div>
     </section>
   );
 }

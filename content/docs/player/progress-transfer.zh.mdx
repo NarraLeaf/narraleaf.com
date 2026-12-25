@@ -1,11 +1,11 @@
 ---
 title: 进度传递
-description: 把玩家的进度从一部作品的一个版本带到另一个版本
+description: 将玩家进度从一个作品版本传递到另一个版本
 ---
 
-同一作品的两个版本通常有不同的 `gameId`，因此它们的存档互相读不到。这是有意的：体验版与正式版是不同的构建。作者需要携带的内容更小、也更明确：持久化变量、玩家停在哪一场，以及看过哪些场景
+同一作品的两个版本通常使用不同的 `gameId`，因此存档互不共享。不同发行版本属于不同构建，存档不共享。进度文档仅携带必要信息：持久化变量、玩家停止所在的场景，以及已访问场景
 
-进度文档只保存这些事实。Player 与 Studio 的桌面构建读写同一个文件，玩家可以在两者之间继续
+进度文档仅保存上述信息。Player 与 Studio 的桌面构建读写同一文件，用户可在两者之间继续游戏
 
 ## 文件
 
@@ -13,15 +13,15 @@ description: 把玩家的进度从一部作品的一个版本带到另一个版�
 | --- | --- |
 | Windows | `%APPDATA%\NarraLeaf\progress\<progressKey>.json` |
 | macOS | `~/Library/Application Support/NarraLeaf/progress/<progressKey>.json` |
-| Linux | `$XDG_DATA_HOME/NarraLeaf/progress/<progressKey>.json`，未设置时用 `~/.local/share/...` |
+| Linux | `$XDG_DATA_HOME/NarraLeaf/progress/<progressKey>.json`，未设置时使用 `~/.local/share/...`（共享进度文档契约中的路径；当前 Player 正式版不提供 Linux 构建） |
 
-目录放在每个版本 userData 之外，因为两个版本不同的正是 userData。便携模式不改变进度目录：进度文件的意义就是跨版本共享。移除游戏也不会删除它，因为它属于作品，不属于某一次安装
+该目录位于各版本的 userData 之外，因为不同版本使用不同的 userData。便携模式不改变进度目录，进度文件用于跨版本共享。移除游戏不会删除该文件，因为该文件属于作品而非单次安装
 
 ## progressKey
 
-key 来自游戏包里的 `pack.json`。它必须在作品级别稳定，不由 `gameId` 推导，也不接受游戏 JavaScript 传入：宿主按「这个窗口装的是哪个包」判定，否则 `progress.write` 就成了写入其他作品文档的通道
+key 来自游戏包中的 `pack.json`。key 必须在作品级别保持稳定，不由 `gameId` 推导，也不接受游戏 JavaScript 传入：宿主根据当前窗口装载的游戏包判定，否则 `progress.write` 将成为写入其他作品文档的通道
 
-key 要能安全地作为文件名：非空、不超过 200 字符、不以 `.` 开头、不含 `/`、反斜杠或控制字符、不含 Windows 非法字符、不以点或空格结尾。不合规的 key 按缺失处理
+key 必须能安全地作为文件名：非空、不超过 200 个字符、不以 `.` 开头、不含 `/`、反斜杠或控制字符、不含 Windows 非法字符，且不以点或空格结尾。不合规的 key 按缺失处理
 
 ## 文档
 
@@ -38,7 +38,7 @@ key 要能安全地作为文件名：非空、不超过 200 字符、不以 `.` 
 }
 ```
 
-没有进行中的剧情时 `anchor` 为 `null`，持久化变量仍会携带。变量以 `storageKey` 为键，重命名显示名不会丢失取值。文档是明文 JSON，不加密也不签名，因为它的用途就是让读不到对方存档的版本也能读它
+没有进行中的剧情时，`anchor` 为 `null`，持久化变量仍会携带。变量以 `storageKey` 为键，重命名显示名不会导致取值丢失。文档为明文 JSON，不加密也不签名，因为该文档用于让无法读取对方存档的版本仍可读取进度
 
 ## Host API
 
@@ -51,12 +51,12 @@ key 要能安全地作为文件名：非空、不超过 200 字符、不以 `.` 
 
 - `missing` —— 文件不存在，这是从未导出过时的正常状态
 - `found` —— 读到并校验通过
-- `failed` —— 读不了、解析失败、schema 版本更高，或文档属于另一个作品
+- `failed` —— 无法读取、解析失败、schema 版本更高，或文档属于另一个作品
 
-`write` 返回 `written` 或 `failed`。请求只包含游戏知道的事实：`storyId`、变量与锚点；`progressKey`、`schemaVersion` 与 `writtenAt` 由宿主写入
+`write` 返回 `written` 或 `failed`。请求包含 `storyId`、变量、锚点与 `visitedSceneIds`；`progressKey`、`schemaVersion` 与 `writtenAt` 由宿主写入
 
-这两个方法是 Host API v1 的加法扩展。旧宿主返回 `unsupported`，游戏的适配层会转成 `failed`，作者的失败分支照常工作。Android 没有与 Studio 共用的进度目录，因此报告 `unsupported`
+这两个方法属于 Host API v1 的加法扩展。旧宿主返回 `unsupported`，游戏适配层将其转换为 `failed`，作者设置的失败分支仍会执行。Android 没有与 Studio 共用的进度目录，因此返回 `unsupported`
 
 ## 在 Studio 中
 
-两个蓝图节点决定何时导出与导入这份文档。格式与 Studio 的 `gameProgressFile.ts` 相同，所以 Studio 桌面目标打包的作品与 Player 安装的作品在同一台机器上读写同一个文件
+两个蓝图节点决定该文档的导出与导入时机。格式与 Studio 的 `gameProgressFile.ts` 相同，因此 Studio 桌面目标打包的作品与 Player 安装的作品在同一台机器上读写同一文件

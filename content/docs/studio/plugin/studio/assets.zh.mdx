@@ -14,7 +14,7 @@ description: 读取项目资源，并转成对象 URL 用于预览
 | `get` | `<T>(type: AssetType, assetId: string) => Asset<T> \| undefined` | 按类型与 id 取单个资源|
 | `fetch` | `<T>(asset: Asset<T>) => Promise<AssetData<T>>` | 资源的数据与元数据|
 | `createObjectUrl` | `(asset: Asset) => Promise<string>` | 用于预览该资源的对象 URL|
-| `revokeObjectUrl` | `(url: string) => void` | 释放你创建的对象 URL|
+| `revokeObjectUrl` | `(url: string) => void` | 释放作者创建的对象 URL|
 
 `AssetType` 为 `Image`、`Audio`、`Video`、`JSON`、`Font`、`Model` 或 `Other`
 
@@ -28,5 +28,5 @@ app.services.assets.revokeObjectUrl(url);
 ```
 
 <Callout type="info">
-每个你创建的对象 URL 用完后都要释放——否则会泄漏。此服务读取资源；它不新增、重命名或删除资源
+每个作者创建的对象 URL 用完后都要释放——否则会泄漏。此服务读取资源；它不新增、重命名或删除资源
 </Callout>

@@ -1,0 +1,59 @@
+---
+title: Sidekick
+description: Use the built-in Sidekick panel to work on the current project through a model provider
+---
+
+Sidekick is Studio's built-in AI Agent plugin and is enabled by default. It runs in a side panel, uses a model provider connected by the author to read and modify the current project, and records each modification as one undo step.
+
+<Figure
+    src="/static/img/docs/studio/en/sidekick.webp"
+    alt="Sidekick model and provider settings dialog showing the provider list, Add provider, Cancel, and Save controls"
+/>
+
+## Connect a model provider
+
+Add a provider in Sidekick settings and configure:
+
+| Setting | Description |
+| --- | --- |
+| Protocol | Choose **OpenAI compatible** or **Anthropic** |
+| Base URL | Provider API address, such as `https://api.openai.com/v1` or a local Ollama address |
+| API key | Created on the provider website and stored on this device with operating-system encryption |
+| Custom headers | Sent with every request and stored in the project; API keys belong in the credential field |
+| Models | Fetch and select models automatically, or add them manually |
+| Model settings | Display name, image input support, context length, output limit, and supported reasoning levels |
+
+Providers, models, and custom headers are stored in the project and move with it. API keys and conversation history remain on this device. For a plain HTTP address outside this machine, Studio warns before saving that content and credentials will be transmitted in clear text.
+
+## Conversations and project references
+
+Describe the required project changes in the composer. Attach images or text files, or use the reference picker to select a story, scene, story line, page, component, blueprint, character, asset, or text file.
+
+Conversation history is stored locally per project and can be created, switched, or deleted. Context usage and cache hit rate appear near the composer. If the selected model does not support image input, image attachments are ignored when sending.
+
+## Permissions and approval
+
+Sidekick uses Studio Agent tools to read and modify the project. The default **Request approval** mode shows an approval window before modification tools run and lists the full project path and call arguments.
+
+- **Deny**: do not run the call
+- **Correct and continue**: provide additional instruction and continue
+- **Allow**: run the call
+- **Full access**: skip per-change confirmation when the tools and project scope have been verified
+
+Agent pause, project freeze, read-only roles, and untrusted projects still block writes. Sidekick cannot modify a project during version merge, recovery mode, a read-only live session, or when another window owns the project.
+
+## Display settings
+
+The transcript provides three display modes:
+
+| Mode | Presentation |
+| --- | --- |
+| Detailed | Show reasoning and all tool calls expanded |
+| Standard | Show reasoning and tool calls, collapsed by default |
+| Minimal | Show one summary line and expand reasoning and tool calls on click |
+
+Tool calls indicate running, completed, failed, not executed, or awaiting approval. After modifying the project, Sidekick lists the number of edited items and the single-step undo available.
+
+## Disable and data
+
+Sidekick appears in the plugin list as a built-in plugin and can be disabled when not needed. When disabled, its panel does not start and no model requests are made. Model configuration is stored in the project; credentials and conversations remain on this device. Deleting a provider also removes its models, custom headers, and the key stored for that provider on this device.

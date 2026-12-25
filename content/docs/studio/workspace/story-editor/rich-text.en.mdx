@@ -1,0 +1,65 @@
+---
+title: Rich text, inline media, and text effects
+description: Add formatting, pauses, inline values, expression changes, inline images, ruby text, and text effects to story lines
+---
+
+The story editor provides a rich-text toolbar for dialogue and narration. Select text or expand the toolbar to apply formatting, insert inline events and media, and inspect active text effects.
+
+<Figure
+    src="/static/img/docs/studio/en/rich-text.webp"
+    alt="Story-line rich-text toolbar with bold, italic, text color, pause, inline value, expression change, inline image, ruby, and effects controls"
+/>
+
+## Text formatting
+
+| Tool | Effect |
+| --- | --- |
+| Bold | Make selected text bold |
+| Italic | Make selected text italic |
+| Text color | Apply a color from the project palette; clear an existing color |
+| Ruby | Add a reading to selected text; remove it from the ruby panel |
+| Effects | Apply a built-in text effect to selected text |
+
+Formatting applies to the current selection. The toolbar can be collapsed and shows the relevant tools again when text is selected.
+
+## Pauses and inline values
+
+**Insert pause** supports waiting for a click or waiting for a specified number of seconds. The pause takes effect when the typewriter reaches that position.
+
+**Insert inline value** inserts a variable or blueprint value at the caret. The value is computed at runtime; the editor shows the value name and a fallback when it cannot be resolved.
+
+## Inline expression changes
+
+**Insert expression change** changes the speaking character's portrait or variant when the typewriter reaches that position and can attach a sound effect.
+
+- Choose the target portrait or variant and an optional sound effect
+- A transition duration of 0 changes immediately; a value greater than 0 fades in
+- When no duration is set, the change inherits the previous expression change in the scene; **Use previous** restores inheritance
+- Skipping dialogue or revealing the whole line immediately applies every change without transition and leaves the portrait on the final expression
+- Expression changes apply only to the speaking character of the line; the character must already be on stage through `/show`, otherwise the build reports a warning
+
+## Inline images
+
+**Insert image** places an inline image at the caret with these fields:
+
+| Field | Description |
+| --- | --- |
+| Image | Select a project image asset; replace or remove it |
+| Alternative text | Used for speech and shown when the image cannot load |
+| Height | Image height in `em`; width scales proportionally |
+
+Inline images are stored with the story line and included in game resources during build.
+
+## Text effects
+
+Text effects are provided by the built-in **Text Effects** plugin. The plugin is disabled by default and must be enabled in the plugin list before the **Effects** button appears in the dialogue toolbar.
+
+| Effect | Appearance |
+| --- | --- |
+| Shake | Characters jitter rapidly around their positions |
+| Wave | Characters move up and down in a wave |
+| Pulse | Characters scale up and down periodically |
+| Dynamic size | Character size changes periodically |
+| Term tip | A clickable term that shows explanatory content in the game |
+
+Text effects can be combined with ruby and other rich-text formatting. Disabling the plugin keeps existing effect data, but removes the toolbar entry and stops rendering the effects at runtime.

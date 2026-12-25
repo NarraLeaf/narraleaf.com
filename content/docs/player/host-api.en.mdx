@@ -8,7 +8,7 @@ A game runs inside a web view that Player owns. The runtime does not talk to Ele
 ```js
 window.__NL_PLAYER_HOST__ = {
   protocol: 1,
-  capabilities: ["launch.quickStart", "saves.file", "persistence.store", "progress.transfer", "window.fullscreen"],
+  capabilities: ["launch.quickStart", "saves.file", "saves.capture", "persistence.store", "progress.transfer", "window.fullscreen", "window.scale", "screenshot.save", "saves.getWriteStatus", "saves.closeOperation", "saves.listPendingWrites", "saves.acknowledgeWrite"],
   launchOptions: { mode: "start" },
   request(method, params) { /* Promise<Response> */ }
 };
@@ -24,7 +24,7 @@ type Response<T> =
   | { ok: false; error: { code: ErrorCode; message: string; data?: unknown } };
 ```
 
-Parameters and results are JSON values. Binary data such as a save capture is a base64 string in v1, never a `Uint8Array`, so the three platforms serialise it identically. The host validates every parameter because a game is external input. Timeouts belong to the game-side adapter; the host does not implement cancellation.
+Parameters and results are JSON values. Binary data such as a save capture is a base64 string in v1, never a `Uint8Array`, so all platforms serialise it identically. The host validates every parameter because a game is external input. Timeouts belong to the game-side adapter; the host does not implement cancellation.
 
 | Code | Meaning |
 | --- | --- |
@@ -44,12 +44,17 @@ Parameters and results are JSON values. Binary data such as a save capture is a 
 | `launch.options` | none | `LaunchOptions` |
 | `saves.list` | none | `SaveHeader[]`, without save bodies or captures |
 | `saves.read` | `{ id }` | `SaveRecord \| null` |
-| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds? }` | `{ written: true }` |
+| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds?, operationId? }` | `{ written: true }` |
+| `saves.getOperation` | `{ operationId }` | `PlayerSaveOperation \| null` |
+| `saves.getWriteStatus` | `{ operationId }` | `PlayerSaveWriteStatus` |
+| `saves.closeOperation` | `{ operationId }` | `PlayerKnownWriteStatus` |
+| `saves.listPendingWrites` | none | `PlayerPendingWrite[]` |
+| `saves.acknowledgeWrite` | `{ operationId }` | `null` |
 | `saves.delete` | `{ id }` | `{ deleted: boolean }` |
 | `saves.readPreview` | `{ id }` | Capture data URL or `null` |
 | `persistence.getAll` | none | `Record<string, unknown>` |
 | `persistence.getValue` | `{ key }` | The value, or `null` |
-| `persistence.setValue` | `{ key, value }` | `null` |
+| `persistence.setValue` | `{ key, value, operationId? }` | `null` |
 | `persistence.removeValue` | `{ key }` | `null` |
 | `progress.read` | none | `PlayerProgressImportResult` |
 | `progress.write` | `PlayerProgressExportRequest` | `PlayerProgressExportResult` |
@@ -94,18 +99,27 @@ type SaveRecord = {
 
 A `SaveHeader` carries the same metadata without the save body, plus `line` and `speaker`, which Player derives so a tile or list can show the last dialogue. The game remains authoritative through `savedGame.meta`.
 
+## Write recovery and `operationId`
+
+`saves.write` and `persistence.setValue` may carry an `operationId`. An `operationId` is 1–128 characters and uses only `A-Z`, `a-z`, `0-9`, `_`, `.` and `-`. Desktop and Android both support the write recovery methods; a game can use `saves.getOperation`, `saves.getWriteStatus`, `saves.closeOperation`, `saves.listPendingWrites` and `saves.acknowledgeWrite` to inspect or acknowledge unfinished writes.
+
+## Platform capabilities
+
+Desktop reports `saves.file`, `saves.capture`, `persistence.store`, `window.fullscreen`, `window.scale`, `screenshot.save`, `progress.transfer`, and the write-recovery capabilities `saves.getWriteStatus`, `saves.closeOperation`, `saves.listPendingWrites` and `saves.acknowledgeWrite`. Android reports `saves.file`, `saves.capture`, `persistence.store` and the same write-recovery capabilities; it does not report fullscreen, scale, screenshot or progress transfer.
+
 ## Platform differences
 
 | Capability | Desktop | Android |
 | --- | --- | --- |
 | `launch.quickStart` | When the game declares it | When the game declares it |
 | `saves.file`, `saves.capture`, `persistence.store` | Yes | Yes |
+| `saves.getWriteStatus`, `saves.closeOperation`, `saves.listPendingWrites`, `saves.acknowledgeWrite` | Yes | Yes |
 | `window.fullscreen` | Can toggle | Not reported; the game is always fullscreen, `getFullscreen` is `true` and `setFullscreen` changes nothing |
 | `window.scale` | Yes | Not reported; `getScale` returns `1`, `setScale` returns `unsupported` |
 | `screenshot.save` | Yes | Not reported; returns `{ outcome: "unsupported" }` |
 | `progress.transfer` | Yes | Not reported; both methods return `unsupported` |
 
-A method missing from the capability list can still be called; it answers as unsupported, and the adapter takes its fallback branch.
+A method missing from the capability list can still be called; the host returns `unsupported`, and the adapter takes its fallback branch.
 
 ## Security and versioning
 

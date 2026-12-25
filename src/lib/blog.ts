@@ -63,7 +63,7 @@ export function getBlogPosts(locale: Locale): { slug: string; post: BlogPost }[]
       const post = getBlogPost(slug, locale);
       return post ? [{ slug, post }] : [];
     })
-    .sort((a, b) => b.post.data.date.getTime() - a.post.data.date.getTime());
+    .sort((a, b) => new Date(b.post.data.date).getTime() - new Date(a.post.data.date).getTime());
 }
 
 /**
@@ -97,10 +97,10 @@ export function blogPostImage(slug: string, locale: Locale, post: BlogPost): str
   return post.data.image ?? `${blogImageRoute}/${locale}/${slug}/image.png`;
 }
 
-export function formatPostDate(date: Date, locale: Locale): string {
+export function formatPostDate(date: Date | string, locale: Locale): string {
   // Frontmatter dates are calendar days parsed as UTC midnight. Formatting them
   // in the reader's zone would show the day before anywhere west of Greenwich.
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(date);
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
 }
 
 export function formatAuthors(authors: string[], locale: Locale): string {

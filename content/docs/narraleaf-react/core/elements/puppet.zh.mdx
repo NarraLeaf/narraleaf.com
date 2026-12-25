@@ -8,7 +8,7 @@ description: 用于承载外部角色渲染器的 `Puppet` 元素，涵盖后端
     自 `0.20.0` 起可用
 </Callout>
 
-Puppet 是舞台上的一个盒子，盒子内部由你注册的后端绘制。引擎负责盒子的外部：位置、所在图层、变换、不透明度，以及它在存档中的条目。盒子内部由你的后端绘制
+Puppet 是舞台上的一个盒子，盒子内部由宿主注册的后端绘制。引擎负责盒子的外部：位置、所在图层、变换、不透明度，以及它在存档中的条目
 
 ```ts
 import {Puppet} from "narraleaf-react";
@@ -141,6 +141,9 @@ ctx.resolveSibling("https://cdn/x.png");      // -> 原样返回；绝对路径�
 </Callout>
 
 ## 创建 Puppet
+
+`IPuppetUserConfig` 是传给 `new Puppet(...)` 的作者配置，`PuppetConfig` 是归一化后的只读配置，可通过 `puppet.config` 读取
+
 
 `backend` 与 `src` 是必填，其余都有默认值
 

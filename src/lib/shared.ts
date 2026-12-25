@@ -36,7 +36,6 @@ export const blogRoute = '/blog';
 export const tutorialsRoute = '/tutorials';
 export const downloadRoute = '/download';
 export const reactRoute = '/narraleaf-react';
-export const projectImageRoute = '/og/project';
 /**
  * Card images for the pages outside the documentation tree.
  *
@@ -48,7 +47,6 @@ export const projectImageRoute = '/og/project';
 export const siteImageRoute = '/og/site';
 export const docsImageRoute = '/og/docs';
 export const blogImageRoute = '/og/blog';
-export const projectContentRoute = '/llms.mdx/project';
 export const docsContentRoute = '/llms.mdx/docs';
 
 export const gitConfig = {

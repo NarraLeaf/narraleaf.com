@@ -1,4 +1,5 @@
 import { networkInterfaces } from 'node:os';
+import path from 'node:path';
 import { createMDX } from 'fumadocs-mdx/next';
 
 const withMDX = createMDX();
@@ -24,6 +25,9 @@ const withMDX = createMDX();
  */
 const IMAGE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
+// Set only for local preview (`NEXT_PREVIEW_DYNAMIC=1`); production builds leave it unset.
+const previewDynamic = process.env.NEXT_PREVIEW_DYNAMIC === '1';
+
 /**
  * `yarn build` runs `next build --webpack`, not Next 16's default Turbopack,
  * for memory. Vercel builds the site on a machine with 4 cores and 8 GB, and
@@ -40,6 +44,14 @@ const IMAGE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  ...(previewDynamic
+    ? {
+        turbopack: { resolveAlias: { 'collections/server': './.source/dynamic.ts' } },
+        // Keep recently previewed pages compiled in dev instead of dropping them
+        // after Next's default 60s of inactivity (which forces a recompile next visit).
+        onDemandEntries: { maxInactiveAge: 30 * 60 * 1000, pagesBufferLength: 8 },
+      }
+    : {}),
   // With -H 0.0.0.0, browsers still use the machine's actual IP for dev requests.
   allowedDevOrigins: [
     '127.0.0.1',
@@ -61,6 +73,19 @@ const config = {
     // shedding roughly a third of their bytes; 75 stays for everything that has
     // not been looked at individually.
     qualities: [60, 75],
+  },
+  // Preview mode only: resolve the generated server collections from the
+  // on-demand (dynamic) collection entry point. Production builds never set
+  // NEXT_PREVIEW_DYNAMIC, so they keep using the static collections.
+  webpack(config, { webpack }) {
+    if (process.env.NEXT_PREVIEW_DYNAMIC === '1') {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(/^collections\/server$/, (resource) => {
+          resource.request = path.join(process.cwd(), '.source/dynamic.ts');
+        }),
+      );
+    }
+    return config;
   },
   async rewrites() {
     if (process.env.NODE_ENV !== 'development') return [];
@@ -119,22 +144,12 @@ const config = {
       },
       {
         source: '/docs/narraleaf/project',
-        destination: '/project',
+        destination: '/docs/narraleaf-project',
         permanent: false,
       },
       {
         source: '/docs/narraleaf/project/:path*',
-        destination: '/project/:path*',
-        permanent: false,
-      },
-      {
-        source: '/docs/narraleaf-project',
-        destination: '/project',
-        permanent: false,
-      },
-      {
-        source: '/docs/narraleaf-project/:path*',
-        destination: '/project/:path*',
+        destination: '/docs/narraleaf-project/:path*',
         permanent: false,
       },
       {

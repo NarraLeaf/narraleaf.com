@@ -3,7 +3,7 @@ title: 進行状況の引き継ぎ
 description: 同じ作品のあるバージョンから別のバージョンへ、プレイヤーの進行状況を運びます
 ---
 
-同じ作品の 2 つのバージョンは通常、異なる `gameId` を持つため、セーブを互いに読めません。これは意図した動作です。体験版と製品版は別のビルドだからです。作者が引き継ぎたいのはもっと小さく明示的な情報です。永続変数、プレイヤーが止まったシーン、訪れたシーンです。
+同じ作品の 2 つのバージョンは通常、異なる `gameId` を持つため、セーブを互いに読めません。異なるリリースビルドは別の gameId を持ち、セーブを共有しません。進行文書は、永続変数、プレイヤーが停止したシーン、訪問済みシーンという必要な情報だけを保持します。
 
 進行状況ドキュメントはその情報だけを保持します。Player と Studio のデスクトップビルドは同じファイルを読み書きするため、プレイヤーは両者の間で続きを遊べます。
 
@@ -13,13 +13,13 @@ description: 同じ作品のあるバージョンから別のバージョンへ�
 | --- | --- |
 | Windows | `%APPDATA%\NarraLeaf\progress\<progressKey>.json` |
 | macOS | `~/Library/Application Support/NarraLeaf/progress/<progressKey>.json` |
-| Linux | `$XDG_DATA_HOME/NarraLeaf/progress/<progressKey>.json`（未設定時は `~/.local/share/...`） |
+| Linux | `$XDG_DATA_HOME/NarraLeaf/progress/<progressKey>.json`（未設定時は `~/.local/share/...`。共有契約上のパスであり、現在の Player 正式版は Linux 版を提供していません） |
 
 フォルダーは各バージョンの userData の外にあります。2 つのバージョンで異なるのがまさに userData だからです。ポータブルモードでも移動しません。バージョン間で共有することが目的だからです。ゲームを削除しても残ります。作品に属し、1 つのインストールには属さないためです。
 
 ## progressKey
 
-キーはパッケージの `pack.json` にあります。作品レベルで安定している必要があり、`gameId` から導出せず、ゲームの JavaScript から受け取りません。ホストが「このウィンドウで動いているのはどの作品か」を決めるためです。そうでなければ `progress.write` が別作品の文書を書く経路になります。
+キーはパッケージの `pack.json` にあります。作品レベルで安定している必要があり、`gameId` から導出せず、ゲームの JavaScript から受け取りません。ホストが「このウィンドウで動いているのはどの作品か」を決めるためです。そうでなければ `progress.write` が別作品の文書を書き込む経路になります。
 
 キーはファイル名になるため、空でなく、200 文字以下で、`.` で始まらず、`/`、バックスラッシュ、制御文字、Windows で無効な文字を含まず、末尾がドットや空白でない必要があります。無効なキーは欠落として扱います。
 
@@ -53,7 +53,7 @@ description: 同じ作品のあるバージョンから別のバージョンへ�
 - `found` — 読み込みと検証に成功しました。
 - `failed` — 読めない、解析できない、schema バージョンが高い、または別の作品の文書です。
 
-`write` は `written` か `failed` を返します。リクエストにはゲームが知っている事実（`storyId`、変数、アンカー）だけを含め、`progressKey`、`schemaVersion`、`writtenAt` はホストが書きます。
+`write` は `written` か `failed` を返します。リクエストにはゲームが知っている事実（`storyId`、変数、アンカー、`visitedSceneIds`）だけを含め、`progressKey`、`schemaVersion`、`writtenAt` はホストが書きます。
 
 この 2 つは Host API v1 の追加拡張です。古いホストは `unsupported` を返し、ゲーム側のアダプターが `failed` に変えるため、作者の失敗分岐はそのまま動きます。Android は Studio と共有する進行状況フォルダーがないため `unsupported` を返します。
 

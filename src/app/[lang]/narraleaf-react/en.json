@@ -11,24 +11,8 @@
   "copy": "Copy install command",
   "copied": "Copied",
   "preview": "Live runtime stage",
-  "previewStatus": "Local live demo",
-  "codeTabs": [
-    [
-      "story.ts",
-      "Write the story"
-    ],
-    [
-      "App.tsx",
-      "Embed in your app"
-    ],
-    [
-      "CustomDialog.tsx",
-      "Customize the UI"
-    ]
-  ],
-  "codeStory": "import { Character, Dissolve, Menu, Scene, Story } from \"narraleaf-react\";\n\nconst emma = new Character(\"Emma\");\nconst scene = new Scene(\"morning\");\n\nscene.action([\n  scene.background.char(\"/bg_park.png\", new Dissolve({ duration: 500 })),\n  emma.say`Good morning, Alex!`,\n  emma.say`Want to grab breakfast?`,\n  Menu.prompt(\"What should I do?\")\n    .choose(\"Let's get breakfast\", [emma.say`Then let's go!`])\n    .choose(\"It's too early\", [emma.say`Fine, let's sit for a while`]),\n]);\n\nexport const story = new Story(\"Morning walk\").entry(scene);",
-  "codeApp": "\"use client\";\n\nimport { Game, GameProviders, Player } from \"narraleaf-react\";\nimport { story } from \"./story\";\nimport { GameDialog } from \"./CustomDialog\";\n\nconst game = new Game({ dialog: GameDialog });\n\nexport default function App() {\n  return (\n    <GameProviders game={game}>\n      <Player\n        story={story}\n        width=\"100%\"\n        height=\"100%\"\n        onReady={({ liveGame }) => liveGame.newGame()}\n      />\n    </GameProviders>\n  );\n}",
-  "codeDialog": "import { Dialog, Nametag, Texts, useDialog } from \"narraleaf-react\";\n\nexport function GameDialog() {\n  const { isNarrator } = useDialog();\n\n  return (\n    <Dialog className=\"rounded-2xl border border-white/15 bg-black/70 px-6 py-4\">\n      {!isNarrator && <Nametag className=\"font-semibold\" color=\"#82dff4\" />}\n      <Texts defaultColor=\"white\" fontSize={18} />\n    </Dialog>\n  );\n}",
+  "codeLabel": "Write the story",
+  "codeStory": "import { Character, FadeIn, Image, Scene, Story } from \"narraleaf-react\";\nimport room from \"./room.jpg\";\nimport narraSprite from \"./narra.png\";\n\nconst story = new Story(\"NarraLeaf-React Introduction\");\nconst mainScene = new Scene(\"introduction_scene\", { background: \"white\" });\nconst narrator = new Character(\"Narrator\");\nconst narraImage = new Image({\n  src: narraSprite.src,\n  position: { xalign: 0.5, yalign: 0.4 },\n  zoom: 0.6,\n});\n\nmainScene.action([\n  mainScene.background.char(room.src, new FadeIn({ duration: 1000 })),\n  narraImage.show({ duration: 1000 }),\n  narrator\n    .say(\"Welcome to NarraLeaf-React!\")\n    .say(\"A lightweight and powerful visual novel framework for React\"),\n]);",
   "scenarioTitle": "A story is only one part of a larger web product",
   "scenarioIntro": "Bring character dialogue, branching choices and state feedback into the existing frontend experience without leaving the host application",
   "scenarios": [
@@ -46,11 +30,11 @@
     ],
     [
       "AI character interaction and web narrative apps",
-      "Keep dialogue logic and streaming responses in the host backend while NarraLeaf-React provides character staging, history rollback and media elements, with transitions, video and sound marked as beta features in the docs"
+      "Keep dialogue logic and streaming responses in the host backend while NarraLeaf-React provides character staging, history rollback and media elements"
     ]
   ],
   "foundationTitle": "Four runtime mechanisms built for frontend architects",
-  "foundationIntro": "Not generic customization claims, but engineering capabilities that fit directly into an existing React stack",
+  "foundationIntro": "Fits directly into an existing React stack, not a generic “customizable” claim",
   "foundation": [
     [
       "Native React DOM + CSS",
@@ -70,7 +54,7 @@
     ]
   ],
   "compareTitle": "Review the frontend architecture with one table",
-  "compareIntro": "Typical architectural differences, framed to help technical leads choose between an existing React stack and a separate narrative runtime",
+  "compareIntro": "The table compares the typical architectural differences between the two approaches",
   "compareHeaders": [
     "Evaluation area",
     "NarraLeaf-React (native React DOM)",
@@ -109,10 +93,9 @@
       "Playable web demos of an existing standalone game"
     ]
   ],
-  "compareNote": "The table describes typical architecture differences; actual performance depends on the implementation and content scale",
   "aiTitle": "Type-safe narrative APIs for AI-assisted development",
   "aiBody": "Traditional visual novel tools often rely on private scripting languages (DSL), where LLMs can invent non-existent commands; NarraLeaf-React uses TypeScript classes and chainable APIs, with scene parameters, transitions and character actions checked at development time by the compiler and type system, giving Cursor, Claude Code and Codex a concrete API to work with while generated output still needs developer review",
-  "aiResourcesTitle": "Plug in developer context in one step",
+  "aiResourcesTitle": "Developer context access",
   "aiResources": [
     [
       "204 docs pages in each language",
@@ -130,9 +113,9 @@
       "View Context7"
     ],
     [
-      "Agent Skill (reserved)",
-      "A dedicated NarraLeaf-React Agent Skill entry will publish its install command here once available",
-      "Planned"
+      "Agent Skill",
+      "Install with npx skills add NarraLeaf/Skills -g --skill narraleaf-react",
+      "View Skill"
     ]
   ],
   "faqTitle": "Know before you start",
@@ -159,7 +142,5 @@
   "ctaDocs": "Read docs",
   "ctaRepo": "GitHub repository",
   "ctaNpm": "npm package",
-  "ecosystemBadge": "Studio 2.0 official release",
-  "ecosystemTitle": "The same narrative runtime can start from a visual editor",
-  "ecosystemBody": "NarraLeaf-React also serves as the live preview and runtime foundation for NarraLeaf Studio 2.0; if your team includes non-coding writers and artists, or you plan to ship a standalone cross-platform visual novel, start with the Studio 2.0 visual editor"
+  "ecosystemTitle": "Create with the Studio visual workflow"
 }

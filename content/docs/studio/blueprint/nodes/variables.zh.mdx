@@ -12,18 +12,18 @@ description: 声明变量、读取变量、写入变量，以及访问 Persisten
 
 ## 约定
 
-- **`Get Var`和`Set Var`的`value`引脚类型由所选变量投影而来。** 引脚声明成`any`，但在卡片上它会取你在`Variable`里选中的那个变量的类型，编辑器的引脚标签、连线预览和 graph validation 都用这份投影结果
+- **`Get Var`和`Set Var`的`value`引脚类型由所选变量投影而来。** 引脚声明成`any`，但在卡片上它会取作者在`Variable`里选中的那个变量的类型，编辑器的引脚标签、连线预览和 graph validation 都用这份投影结果
 - **Persistent 与 Saved 两对节点的`value`引脚同样按变量声明的类型投影。** **数字**变量的引脚是`float`，可以连到`+`等数字输入
-- **之后改类型不会动你的连线。** 改掉某个`Var`的 Data type 后，已不再匹配的连线原地保留；graph validation 报告类型不匹配，而不是由编辑器悄悄删掉这条连线。重接哪一根由你决定
+- **之后修改类型不会修改作者的连线。** 改掉某个`Var`的 Data type 后，已不再匹配的连线原地保留；graph validation 报告类型不匹配，而不是由编辑器自动删除这条连线。由作者决定重新连接哪一条
 - **Persistent 那一对是 latent（会挂起执行）节点。** `Get Persistent`和`Set Persistent`在读写完成前会挂起整张图。[Blueprint Value](/zh/docs/studio/blueprint) 可以使用`Get Persistent`，取值运行时会等待它，并在变量写入后重新求值；`Set Persistent`仍不能用于 Blueprint Value、内联故事值和分支条件
-- **Blueprint Value 不能声明变量。** `widgetValue`宿主根本没有`Var`节点，但它仍然可以用`Get Var`和`Set Var`读写自己够得到的变量
-- **Scene 这两个节点属于 Story Action 蓝图。** `Get Scene Var`和`Set Scene Var`在别处都不提供。Saved 这一对提供给所有蓝图：在 Story Action 蓝图里它访问运行中的剧情，在其它地方访问运行中的游戏。Blueprint Value 中可以用`Get Saved Var`，不能用`Set Saved Var`；它显示的值随变量的每次写入更新
+- **Blueprint Value 不能声明变量。** `widgetValue`宿主没有`Var`节点，但它仍可使用 `Get Var` 与 `Set Var` 读写可访问的变量
+- **Scene 这两个节点属于 Story Action 蓝图。** `Get Scene Var`和`Set Scene Var`在其他位置都不提供。Saved 这一对提供给所有蓝图：在 Story Action 蓝图里它访问运行中的剧情，在其它地方访问运行中的游戏。Blueprint Value 中可以用`Get Saved Var`，不能用`Set Saved Var`；它显示的值随变量的每次写入更新
 
 ## Var
 
 `blueprint.local.declareVar` · Pure
 
-Var（变量）是一次声明，不是执行链上的一步——也是这一页唯一没有引脚的节点。把它放在画布任意位置即可：运行时会在开始执行前收齐当前蓝图里的每一个`Var`，各个`Variable`下拉里列出的就是这些声明
+Var（变量）是一次声明，不是执行链上的一步——也是这一页唯一没有引脚的节点。可将其置于画布任意位置：运行时会在开始执行前收集当前蓝图中的全部 `Var`，各个`Variable`下拉里列出的就是这些声明
 
 **卡上字段**
 
@@ -31,7 +31,7 @@ Var（变量）是一次声明，不是执行链上的一步——也是这一�
 | --- | --- |
 | `name` | 变量名，也就是各个`Variable`下拉里显示的名字|
 | `valueType` | 数据类型：字符串（`string`）、整数（`integer`）、数字（`float`）、布尔值（`boolean`）、JSON（`json`）、列表（`array`）、计时器（`Timer`）、动画（`AnimationToken`）、任意值（`any`）|
-| `defaultValue` | 初始值。它会被深拷贝进变量 store，所以运行时改变量永远不会改到你写下的默认值|
+| `defaultValue` | 初始值。它会被深拷贝进变量 store，所以运行时改变量始终不会改到作者写下的默认值|
 
 <Callout type="info">
 选择**任意值**（`any`）会把 Default 锁成一个禁用的`null`。任意值变量总是以`null`起步——没有类型可以据以给出一个像样的默认值。读它之前，先用`Set Var`赋一个值
@@ -75,7 +75,7 @@ Set Var（设置变量）写入当前蓝图够得到的变量，然后从`next`�
 
 `blueprint.persistent.get` · Latent
 
-Get Persistent（获取持久变量）从宿主管理的存储中读取项目级 Persistent 变量。它是 latent 节点，因为那份存储是异步的；也正因如此它是执行节点而不是纯读取——它站在链上，读到结果后把值发到`value`上。该变量还没有存过值时，你拿到的是它在定义中写下的默认值，而不是空值
+Get Persistent（获取持久变量）从宿主管理的存储中读取项目级 Persistent 变量。它是 latent 节点，因为那份存储是异步的；因此它是执行节点而非纯读取节点：它位于执行链上，读取结果后将值发送至 `value`。该变量尚未存储值时，作者获取的是定义中设置的默认值，而非空值
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |

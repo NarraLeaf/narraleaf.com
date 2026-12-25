@@ -1,145 +1,6 @@
-@keyframes ptm-reveal {
-  from {
-    opacity: 0;
-  }
-}
-
-.hub > .ptm-band {
-  width: 100%;
-  max-width: 100%;
-}
-
-.ptm-band {
-  box-sizing: border-box;
-  overflow-x: clip;
-  padding: var(--project-section) clamp(16px, 3vw, 24px);
-  background: transparent;
-  color: #edf7fa;
-  color-scheme: dark;
-  scroll-margin-top: 90px;
-  text-align: left;
-}
-
-.ptm-band *,
-.ptm-band *::before,
-.ptm-band *::after {
-  box-sizing: border-box;
-}
-
-.ptm-band button {
-  font: inherit;
-}
-
-.ptm-band :is(h2, h3, p) {
-  white-space: normal;
-}
-
-.ptm-shell {
-  width: min(var(--content-width, 1152px), 100%);
-  min-width: 0;
-  margin-inline: auto;
-}
-
-.ptm-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(36px, 6vw, 84px);
-  padding-bottom: clamp(34px, 4.2vw, 52px);
-}
-
-.ptm-heading {
-  min-width: 0;
-}
-
-.ptm-eyebrow {
-  margin: 0;
-  color: var(--project-accent, #82dff4);
-  font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.leaf-home .ptm-band .ptm-heading h2 {
-  margin: 12px 0 8px;
-  color: var(--project-paper);
-  font-size: clamp(30px, 3.1vw, 42px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  text-align: left;
-}
-
-.leaf-home .ptm-band .ptm-meta {
-  margin: 0;
-  color: var(--project-muted-2);
-  font-family: var(--project-mono, LeafJetBrainsMono, ui-monospace, monospace);
-  font-size: 12px;
-  line-height: 1.6;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-}
-
-.leaf-home .ptm-locale-note {
-  margin: 8px 0 0;
-  color: var(--project-muted-2);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.ptm-statement {
-  min-width: 0;
-}
-
-.ptm-statement > p {
-  max-width: 35em;
-  margin: 0;
-  color: var(--project-copy-strong);
-  font-size: 16px;
-  line-height: 1.82;
-  text-wrap: pretty;
-}
-
-.ptm-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 26px;
-  margin-top: 22px;
-}
-
-.leaf-home .ptm-band .ptm-actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  color: var(--project-accent, #82dff4);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-  text-decoration: none;
-  transition:
-    color 180ms var(--project-ease, cubic-bezier(0.22, 0.65, 0.24, 1)),
-    text-decoration-color 180ms var(--project-ease, cubic-bezier(0.22, 0.65, 0.24, 1));
-}
-
-.leaf-home .ptm-band .ptm-actions a:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: #fff;
-  text-underline-offset: 5px;
-}
-
-.leaf-home .ptm-band .ptm-actions svg {
-  width: 15px;
-  height: 15px;
-}
-
 .ptm-stage-wrap {
   min-width: 0;
+  margin-top: 48px;
 }
 
 .ptm-stage {
@@ -151,60 +12,15 @@
 
 .ptm-shot,
 .ptm-commands {
-  animation: ptm-reveal 180ms var(--project-ease, cubic-bezier(0.22, 0.65, 0.24, 1));
+  width: 100%;
+  height: 100%;
 }
 
 .ptm-shot {
   position: relative;
   display: block;
-  width: 100%;
-  height: 100%;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--project-border-strong);
-  border-radius: 16px;
-  background: #0b1219;
-  box-shadow: 0 16px 40px #0006;
   cursor: zoom-in;
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.3s ease;
-}
-
-.ptm-shot:hover {
-  border-color: #4d788c;
-  box-shadow: 0 18px 46px #0007;
-  transform: translateY(-2px);
-}
-
-.ptm-zoom {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #080e16df;
-  color: #edfaff;
-  box-shadow: 0 4px 16px #0007;
-  pointer-events: none;
-  transition:
-    background-color 180ms var(--project-ease),
-    color 180ms var(--project-ease);
-}
-
-.ptm-zoom svg {
-  width: 18px;
-  height: 18px;
-}
-
-.ptm-shot:hover .ptm-zoom,
-.ptm-shot:focus-visible .ptm-zoom {
-  background: var(--project-accent, #82dff4);
-  color: #07171d;
 }
 
 .ptm-shot img {
@@ -218,81 +34,47 @@
   margin-top: 14px;
 }
 
-.ptm-control {
-  position: relative;
+.leaf-home .ptm-control {
   display: flex;
   min-width: 0;
+  min-height: 124px;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 16px 16px 18px;
-  border: 1px solid #526c7d;
-  border-radius: var(--project-card-radius, 16px);
-  background: #111a22;
-  color: #a4bac7;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.25s ease;
+  padding: 16px;
+  color: var(--muted);
 }
 
-.ptm-control:hover {
-  border-color: #6a8a9d;
-  background: #14222d;
-  color: #eaf7fb;
-}
-
-.ptm-control[aria-pressed='true'] {
-  border-color: #5bbcd3;
-  background: linear-gradient(145deg, #193341, #101a22);
-  box-shadow: 0 0 24px #65d9ff1a;
-  color: #f4fbfd;
-}
-
-.ptm-control::before {
-  display: none;
+.leaf-home .ptm-control[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #1b3442;
+  color: #f8fbfc;
 }
 
 .ptm-control-index {
-  color: var(--project-accent, #82dff4);
-  font-family: var(--project-mono, LeafJetBrainsMono, ui-monospace, monospace);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.06em;
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 11px;
 }
 
 .ptm-control-title {
-  color: inherit;
+  color: #f8fbfc;
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.45;
-  letter-spacing: -0.01em;
+  line-height: 1.4;
 }
 
 .ptm-control-detail {
-  max-width: 23em;
-  color: #9fb6c4;
-  font-size: 13px;
-  line-height: 1.65;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
 .ptm-commands {
   display: flex;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
   flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--project-border-strong);
-  border-radius: 16px;
-  background: #10171f;
-  box-shadow: 0 16px 40px #0006;
-  color: #e7f2f7;
+  color: #f8fbfc;
 }
 
 .ptm-terminal-bar {
@@ -301,47 +83,40 @@
   align-items: center;
   gap: 8px 14px;
   padding: 11px 14px;
-  border-bottom: 1px solid var(--project-line);
-  background: #0d151c;
+  border-bottom: 1px solid #243540;
+  background: #151d28;
 }
 
 .ptm-terminal-label {
-  color: var(--project-accent, #82dff4);
-  font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
-  font-size: 12px;
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.08em;
 }
 
 .ptm-terminal-bar button {
-  min-height: 44px;
+  min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid #536b7a;
+  border: 1px solid #40535e;
   border-radius: 8px;
   background: transparent;
-  color: #b8cbd6;
-  font-family: var(--project-mono, LeafJetBrainsMono, ui-monospace, monospace);
-  font-size: 12px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 11px;
   line-height: 1.4;
-  cursor: pointer;
-  transition:
-    color 180ms var(--project-ease, cubic-bezier(0.22, 0.65, 0.24, 1)),
-    border-color 180ms var(--project-ease, cubic-bezier(0.22, 0.65, 0.24, 1)),
-    background-color 180ms var(--project-ease, cubic-bezier(0.22, 0.65, 0.24, 1));
 }
 
 .ptm-terminal-bar button:hover {
-  border-color: #79cde2;
-  background: #ffffff0d;
-  color: #eef8fb;
+  border-color: var(--accent);
+  color: #f8fbfc;
 }
 
 .ptm-terminal-bar button[aria-pressed='true'] {
-  border-color: #4d849a;
-  background: #1d3442;
-  box-shadow: inset 0 0 0 1px #ffffff0d;
-  color: #f2f9fc;
+  border-color: var(--accent);
+  background: #1b3442;
+  color: #9eeaff;
 }
 
 .ptm-modes {
@@ -362,7 +137,7 @@
   padding: 20px 24px;
   overflow: auto;
   color: #c8e6f0;
-  font-family: var(--project-mono, LeafJetBrainsMono, ui-monospace, monospace);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
   font-size: 12px;
   line-height: 1.8;
   white-space: pre;
@@ -380,8 +155,8 @@
   justify-content: space-between;
   gap: 8px 20px;
   padding: 11px 14px;
-  border-top: 1px solid var(--project-line);
-  color: var(--project-muted-2);
+  border-top: 1px solid #243540;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.65;
 }
@@ -392,32 +167,15 @@
 }
 
 .ptm-terminal-meta code {
-  color: var(--project-link);
-  font-family: var(--project-mono, LeafJetBrainsMono, ui-monospace, monospace);
+  color: #9eeaff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
   font-size: 0.95em;
 }
 
-.leaf-home .ptm-band .ptm-terminal-meta a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.ptm-terminal-meta .text-link {
   flex: none;
   min-height: 44px;
-  color: var(--project-link-bright);
   font-size: 12px;
-  text-decoration: none;
-}
-
-.leaf-home .ptm-band .ptm-terminal-meta a svg {
-  width: 14px;
-  height: 14px;
-}
-
-.leaf-home .ptm-band .ptm-terminal-meta a:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: #fff;
-  text-underline-offset: 4px;
 }
 
 .ptm-ops {
@@ -425,7 +183,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--project-line);
+  border-top: 1px solid #243540;
   list-style: none;
 }
 
@@ -434,7 +192,7 @@
   min-width: 0;
   gap: 4px;
   padding: 12px 14px;
-  border-left: 1px solid var(--project-line);
+  border-left: 1px solid #243540;
 }
 
 .ptm-ops li:first-child {
@@ -442,44 +200,20 @@
 }
 
 .ptm-ops strong {
-  color: #e8f5f9;
-  font-family: LeafGoogle, LeafOPPO, 'PingFang SC', sans-serif;
+  color: #f8fbfc;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 .ptm-ops span {
-  color: var(--project-muted-2);
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
 }
 
-.leaf-home .ptm-band :is(button, a):focus-visible {
-  outline: 2px solid var(--project-focus);
-  outline-offset: 4px;
-}
-
-.leaf-home .ptm-band .ptm-shot:focus-visible {
-  outline-offset: 4px;
-}
-
-@media (min-width: 901px) {
-  .ptm-commands pre {
-    padding: 28px 32px;
-    font-size: 14px;
-    line-height: 1.9;
-  }
-}
-
 @media (max-width: 900px) {
-  .ptm-head {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-  }
-
-  .ptm-statement > p {
-    max-width: 42em;
+  .ptm-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -487,6 +221,7 @@
   .ptm-stage-wrap {
     display: flex;
     flex-direction: column;
+    margin-top: 28px;
   }
 
   .ptm-stage {
@@ -510,23 +245,9 @@
 
   .ptm-controls {
     order: -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin-top: 0;
     margin-bottom: 14px;
-  }
-
-  .ptm-control {
-    padding: 12px 14px 14px;
-  }
-
-  .ptm-control-detail {
-    font-size: 12px;
-    line-height: 1.5;
-  }
-
-  .leaf-home .ptm-band .ptm-terminal-meta a {
-    min-height: 44px;
   }
 
   .ptm-ops {
@@ -535,7 +256,7 @@
 
   .ptm-ops li,
   .ptm-ops li:first-child {
-    border-top: 1px solid var(--project-line);
+    border-top: 1px solid #243540;
     border-left: 0;
   }
 
@@ -563,19 +284,5 @@
 
   .ptm-commands pre {
     padding: 16px;
-    font-size: 12px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ptm-shot,
-  .ptm-commands {
-    animation: none;
-  }
-
-  .ptm-shot,
-  .ptm-control,
-  .ptm-actions a {
-    transition: none;
   }
 }

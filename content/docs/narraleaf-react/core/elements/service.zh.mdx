@@ -1,10 +1,10 @@
-﻿---
+---
 title: "服务"
 description: 用于构建跨场景共享自定义逻辑的 `Service` 抽象类，涵盖动作、序列化与异步处理
 ---
-Service 是一个抽象类，用于创建自定义操作与行为，或在多个场景之间共享自定义逻辑。
+Service 是一个抽象类，用于创建自定义操作与行为，或在多个场景之间共享自定义逻辑
 
-使用时需要继承它，在构造函数里为它的每个操作注册处理函数，并实现 `serialize` 和 `deserialize`，让它的数据随游戏一起保存。
+使用时需要继承它，在构造函数里为它的每个操作注册处理函数，并实现 `serialize` 和 `deserialize`，让它的数据随游戏一起保存
 
 ```typescript
 import {Service} from "narraleaf-react";
@@ -106,13 +106,13 @@ class MyCustomService extends Service<MyCustomActions, MyCustomData> {
 }
 ```
 
-- 每次保存游戏时都会调用 `serialize`；每次把一句对话或一个菜单记入历史记录时也会调用，以便玩家之后能回到那里。请返回服务状态的副本，而不是状态本身：引擎会保留 `serialize` 返回的内容，直接返回的引用会跟着服务一起继续变化。
-- 读取存档时会调用 `deserialize`，传入 `serialize` 当时返回的数据。如果存档里没有这个服务的数据（它当时返回了 `null`，或者存档是在注册它之前保存的），就不会调用它，服务保持现有状态。
-- 没有数据要保存的服务，`serialize` 返回 `null`，`deserialize` 留空即可。
+- 每次保存游戏时都会调用 `serialize`；每次把一句对话或一个菜单记入历史记录时也会调用，以便玩家之后能回到那里。请返回服务状态的副本，而不是状态本身：引擎会保留 `serialize` 返回的内容，直接返回的引用会跟着服务一起继续变化
+- 读取存档时会调用 `deserialize`，传入 `serialize` 当时返回的数据。如果存档里没有这个服务的数据（它当时返回了 `null`，或者存档是在注册它之前保存的），就不会调用它，服务保持现有状态
+- 没有数据要保存的服务，`serialize` 返回 `null`，`deserialize` 留空即可
 
 ### 注册操作
 
-要注册操作，请在构造函数中使用 `on` 方法。每次操作运行时（包括读取存档之后），都会按名称查找处理函数，所以它必须在故事开始前注册好。找不到处理函数的操作会记录一条警告，然后什么都不做。
+要注册操作，请在构造函数中使用 `on` 方法。每次操作运行时（包括读取存档之后），都会按名称查找处理函数，所以它必须在故事开始前注册好。找不到处理函数的操作会记录一条警告，然后什么都不做
 
 ```typescript
 class MyCustomService extends Service<MyCustomActions, MyCustomData> {
@@ -131,11 +131,11 @@ class MyCustomService extends Service<MyCustomActions, MyCustomData> {
 
 关于 `ctx` 的详细说明见 [ServiceHandlerCtx](/zh/docs/narraleaf-react/core/types/ServiceHandlerCtx)
 
-处理函数和触发调用的类型检查都依据操作表。不带操作表声明的服务（`extends Service`）接受任意操作名和任意参数。
+处理函数和触发调用的类型检查都依据操作表。不带操作表声明的服务（`extends Service`）接受任意操作名和任意参数
 
 ### 异步操作 [#async-actions]
 
-处理函数返回 promise 时，故事会停在这里等它结算，就像等一句对话那样；返回其他值时，故事立即继续。
+处理函数返回 promise 时，故事会停在这里等它结算，就像等一句对话那样；返回其他值时，故事立即继续
 
 ```typescript
 this.on("load", async (ctx, url: string) => {
@@ -147,23 +147,23 @@ this.on("load", async (ctx, url: string) => {
 });
 ```
 
-如果 promise 被拒绝，故事会停在这个操作上，并报告错误。
+如果 promise 被拒绝，故事会停在这个操作上，并报告错误
 
 <Callout type="info">
-    自 `1.3.0` 起，只要处理函数返回 promise 就会被等待。此前只有声明为 `async` 的函数才会被等待：直接返回 promise 的普通函数（如 `(ctx) => fetch(url)`）运行后故事不会等它；promise 被拒绝时故事会永远停在那里，而且不报告任何错误。
+    自 `1.3.0` 起，只要处理函数返回 promise 就会被等待。此前只有声明为 `async` 的函数才会被等待：直接返回 promise 的普通函数（如 `(ctx) => fetch(url)`）运行后故事不会等它；promise 被拒绝时故事会永远停在那里，而且不报告任何错误
 </Callout>
 
-在故事等待它的这段时间里，处理函数会通过两种方式得知玩家的操作：游戏离开它时，它会被**取消**；玩家跳过时，它会被**催促**。
+在故事等待它的这段时间里，处理函数会通过两种方式得知玩家的操作：游戏离开它时，它会被**取消**；玩家跳过时，它会被**催促**
 
 #### 取消 [#cancellation]
 
-以下情况会取消一次运行：玩家回退到它之前、故事跳转离开它、它所在的 `Control.any` 被其他分支抢先完成，或者读取了存档。此时 `ctx.signal` 会被中止。它是标准的 `AbortSignal`，可以直接交给 `fetch` 等接受它的 API。
+以下情况会取消一次运行：玩家回退到它之前、故事跳转离开它、它所在的 `Control.any` 被其他分支抢先完成，或者读取了存档。此时 `ctx.signal` 会被中止。它是标准的 `AbortSignal`，可以直接交给 `fetch` 等接受它的 API
 
-取消不能拒绝，也不会等待处理函数：信号触发时，游戏已经继续往下走了。**脚本有义务**停止仍在进行的工作（网络请求、定时器、动画等），并撤回已经产生的副作用，以确保回退后再次执行同一操作时得到完全相同的结果。每次 `await` 之后，先检查 `ctx.signal.aborted` 再去动游戏。被取消的运行最后抛出的拒绝（例如 `fetch` 的 `AbortError`）不会被报告。
+取消不能拒绝，也不会等待处理函数：信号触发时，游戏已经继续往下走了。**脚本有义务**停止仍在进行的工作（网络请求、定时器、动画等），并撤回已经产生的副作用，以确保回退后再次执行同一操作时得到完全相同的结果。每次 `await` 之后，先检查 `ctx.signal.aborted` 再去动游戏。被取消的运行最后抛出的拒绝（例如 `fetch` 的 `AbortError`）不会被报告
 
 #### 跳过 [#skipping]
 
-玩家跳过时（单按或长按跳过键，或宿主调用了 [skipDialog](/zh/docs/narraleaf-react/core/game/live-game#skipdialog) 或 [fastForward](/zh/docs/narraleaf-react/core/game/live-game#fastforward)），正在让故事等待的处理函数会通过 `ctx.skip` 收到催促。被催促并不会结束它：被跳过意味着什么，由处理函数自己决定。
+玩家跳过时（单按或长按跳过键，或宿主调用了 [skipDialog](/zh/docs/narraleaf-react/core/game/live-game#skipdialog) 或 [fastForward](/zh/docs/narraleaf-react/core/game/live-game#fastforward)），正在让故事等待的处理函数会通过 `ctx.skip` 收到催促。被催促并不会结束它：被跳过意味着什么，由处理函数自己决定
 
 | 回应 | 做法 | 长按跳过键 | `fastForward` |
 | --- | --- | --- | --- |
@@ -209,16 +209,16 @@ class Minigames extends Service<MinigameActions, null> {
 }
 ```
 
-- `onRequest` 在玩家第一次跳过时调用一次，在第一次以跳过模式跳过（`request.forced`）时再调用一次。这与对话的区分一致：单按跳过键会把一句话显示到下一个停顿处，长按则连停顿一起跳过。跳过模式下的每次重复都不会再调用它。
-- `refuse` 返回一个用于撤回拒绝的函数。拒绝可以叠加：全部撤回后，这个操作才能再被跳过。消息是给人看的，会写进日志，并由 `fastForward` 返回；引擎不会根据它做任何判断。
-- `ctx.skip.fastForwarding` 表示游戏当前是否正在快进，处理函数可以在开始时检查它，直接进入最终状态。
-- 催促是广播，和舞台上其他东西收到的一样：在 `Control.all` 分支或异步分支里运行的处理函数，也会在玩家每次跳过时收到。点击舞台不算催促。
-- 只有返回 promise 的处理函数才会收到催促。同步处理函数在玩家能催促之前就已经执行完了。
+- `onRequest` 在玩家第一次跳过时调用一次，在第一次以跳过模式跳过（`request.forced`）时再调用一次。这与对话的区分一致：单按跳过键会把一句话显示到下一个停顿处，长按则连停顿一起跳过。跳过模式下的每次重复都不会再调用它
+- `refuse` 返回一个用于撤回拒绝的函数。拒绝可以叠加：全部撤回后，这个操作才能再被跳过。消息是给人看的，会写进日志，并由 `fastForward` 返回；引擎不会根据它做任何判断
+- `ctx.skip.fastForwarding` 表示游戏当前是否正在快进，处理函数可以在开始时检查它，直接进入最终状态
+- 催促是广播，和舞台上其他东西收到的一样：在 `Control.all` 分支或异步分支里运行的处理函数，也会在玩家每次跳过时收到。点击舞台不算催促
+- 只有返回 promise 的处理函数才会收到催促。同步处理函数在玩家能催促之前就已经执行完了
 
-全部成员参见 [ServiceHandlerCtx](/zh/docs/narraleaf-react/core/types/ServiceHandlerCtx)。
+全部成员参见 [ServiceHandlerCtx](/zh/docs/narraleaf-react/core/types/ServiceHandlerCtx)
 
 <Callout type="info">
-    `ctx.signal` 和 `ctx.skip` 自 `1.3.0` 起可用。与 `ctx.signal` 在相同时机触发的 `ctx.onAbort` 已弃用。
+    `ctx.signal` 和 `ctx.skip` 自 `1.3.0` 起可用。与 `ctx.signal` 在相同时机触发的 `ctx.onAbort` 已弃用
 </Callout>
 
 ### 触发操作
@@ -255,7 +255,7 @@ scene.action([
 
 ### 访问服务
 
-创建服务后，要用一个名称把它注册到故事中。注册之后，服务的数据才会进入存档，界面也才能按名称找到它。
+创建服务后，要用一个名称把它注册到故事中。注册之后，服务的数据才会进入存档，界面也才能按名称找到它
 
 ```typescript
 const story = new Story(/* ... */);
@@ -279,7 +279,7 @@ function GalleryPage() {
 }
 ```
 
-如果该名称下没有注册服务，`getService` 会抛出错误。
+如果该名称下没有注册服务，`getService` 会抛出错误
 
 ## 公共方法
 

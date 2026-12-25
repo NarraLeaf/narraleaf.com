@@ -1,174 +1,28 @@
-.hub > .ppl-band {
-  width: 100%;
-  max-width: 100%;
-  justify-self: center;
-}
-
-.ppl-band {
-  --ppl-mono: var(
-    --project-mono,
-    LeafJetBrainsMono,
-    ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Monaco,
-    Consolas,
-    monospace
-  );
-
-  box-sizing: border-box;
-  overflow-x: clip;
-  padding: var(--project-section) clamp(16px, 3vw, 24px);
-  background: transparent;
-  color: #f3f9fb;
-  scroll-margin-top: 90px;
-  text-align: left;
-}
-
-.ppl-band *,
-.ppl-band *::before,
-.ppl-band *::after {
-  box-sizing: border-box;
-}
-
-.ppl-band button {
-  font: inherit;
-}
-
-.ppl-band :is(h2, p) {
-  white-space: normal;
-}
-
 .ppl-inner {
-  width: min(var(--content-width, 1152px), 100%);
   min-width: 0;
-  margin-inline: auto;
-}
-
-.ppl-head {
-  min-width: 0;
-}
-
-.ppl-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 24px;
-  margin-bottom: 22px;
-  font-family: var(--ppl-mono);
-  font-size: 12px;
-  line-height: 1.45;
-  letter-spacing: 0.085em;
-  text-transform: uppercase;
-}
-
-.ppl-eyebrow {
-  color: var(--project-accent, #82dff4);
-  font-weight: 600;
-}
-
-.ppl-version {
-  color: #839aa9;
-  font-weight: 400;
-}
-
-.leaf-home .ppl-band .ppl-head h2 {
-  max-width: 900px;
-  margin: 0;
-  color: var(--project-paper);
-  font-size: clamp(30px, 3.1vw, 42px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  text-align: left;
-  text-wrap: balance;
 }
 
 .ppl-title-keep {
   white-space: nowrap;
 }
 
-.leaf-home .ppl-locale-note {
-  margin: 8px 0 0;
-  color: var(--project-muted-2);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.ppl-head h2:lang(zh) {
-  font-family: LeafShuHeiTi, LeafOPPO, sans-serif;
-  font-synthesis: none;
-}
-
-.ppl-band .ppl-lede {
-  max-width: 710px;
-  margin: 20px 0 0;
-  color: var(--project-copy-strong);
-  font-size: clamp(15px, 1.35vw, 18px);
-  line-height: 1.65;
-  text-wrap: balance;
-}
-
-.ppl-band :is(.ppl-lede, .ppl-detail) code {
-  color: var(--project-link);
-  font-family: var(--ppl-mono);
+.leaf-home .ppl-band .ppl-lede code,
+.leaf-home .ppl-band .ppl-detail code {
+  color: #9eeaff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
   font-size: 0.92em;
-  letter-spacing: 0;
 }
 
-.ppl-toggle {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, auto));
-  justify-content: center;
-  gap: 8px;
-  width: max-content;
-  max-width: 100%;
-  margin: clamp(28px, 3vw, 40px) auto 18px;
-}
-
-.ppl-toggle button {
-  min-width: 0;
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 1px solid #587181;
-  border-radius: 999px;
-  background: #101a23;
-  color: #b8cbd6;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.35;
-  text-align: center;
-  text-wrap: balance;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.25s ease;
-}
-
-.ppl-toggle button:hover {
-  border-color: #79cde2;
-  color: #eaf8fc;
-}
-
-.ppl-toggle button[aria-pressed='true'] {
-  border-color: #dff8ff;
-  background: #edfbff;
-  box-shadow: 0 0 18px #91daed38;
-  color: #070d10;
+.ppl-head-links {
+  flex-wrap: wrap;
+  margin-top: 24px;
 }
 
 .ppl-stage-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 1800 / 1190;
-  overflow: hidden;
-  border: 1px solid var(--project-border-strong);
-  border-top-color: #4b7387;
-  border-radius: 16px;
-  background: #08151b;
-  box-shadow: 0 16px 40px #0006;
+  margin-top: 48px;
 }
 
 .ppl-stage-slide {
@@ -185,7 +39,7 @@
   opacity: 0;
   pointer-events: none;
   cursor: zoom-in;
-  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+  transition: opacity 180ms ease;
 }
 
 .ppl-stage-slide[data-active='true'] {
@@ -193,173 +47,79 @@
   pointer-events: auto;
 }
 
-.ppl-zoom {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #080e16df;
-  color: #edfaff;
-  box-shadow: 0 4px 16px #0007;
-  pointer-events: none;
-  transition:
-    background-color 180ms cubic-bezier(0.22, 0.65, 0.24, 1),
-    color 180ms cubic-bezier(0.22, 0.65, 0.24, 1);
-}
-
-.ppl-zoom svg {
-  width: 18px;
-  height: 18px;
-}
-
-.ppl-stage-slide:hover .ppl-zoom,
-.ppl-stage-slide:focus-visible .ppl-zoom {
-  background: var(--project-accent, #82dff4);
-  color: #07171d;
-}
-
 .ppl-stage-slide img {
   object-fit: cover;
 }
 
-.ppl-details {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  margin-top: clamp(36px, 4.2vw, 52px);
-  border-top: 1px solid var(--project-line);
+.leaf-home .ppl-detail {
+  display: flex;
+  min-height: 124px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
 }
 
-.ppl-detail {
-  min-width: 0;
-  padding-top: 24px;
-}
-
-.ppl-detail:first-child {
-  padding-right: clamp(24px, 4vw, 52px);
-}
-
-.ppl-detail + .ppl-detail {
-  padding-left: clamp(24px, 4vw, 52px);
-  border-left: 1px solid var(--project-line);
-}
-
-.ppl-band .ppl-detail h3 {
-  margin: 0 0 12px;
-  color: var(--project-accent, #82dff4);
-  font-family: var(--ppl-mono);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.55;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-}
-
-.ppl-band .ppl-detail p {
-  max-width: 56ch;
+.leaf-home .ppl-detail h3 {
   margin: 0;
-  color: var(--project-copy);
-  font-size: 15px;
-  line-height: 1.72;
+  color: #f8fbfc;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.leaf-home .ppl-detail p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
-.ppl-links {
+.leaf-home .ppl-mode-card {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px 28px;
-  margin-top: 22px;
+  min-width: 0;
+  min-height: 124px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 16px;
+  color: var(--muted);
 }
 
-.leaf-home .ppl-band .ppl-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: var(--project-accent, #82dff4);
+.leaf-home .ppl-mode-card[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #1b3442;
+  color: #f8fbfc;
+}
+
+.ppl-mode-index {
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 11px;
+}
+
+.ppl-mode-card strong {
+  color: #f8fbfc;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-  text-decoration: none;
-  transition:
-    color 180ms cubic-bezier(0.22, 0.65, 0.24, 1),
-    text-decoration-color 180ms cubic-bezier(0.22, 0.65, 0.24, 1);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-.leaf-home .ppl-band .ppl-links a:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: #fff;
-  text-underline-offset: 0.24em;
+.ppl-mode-card > span:last-child {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-.leaf-home .ppl-band .ppl-links svg {
-  width: 15px;
-  height: 15px;
-}
-
-.leaf-home .ppl-band :is(button, a):focus-visible {
-  outline: 2px solid var(--project-focus);
-  outline-offset: 4px;
-}
-
-.leaf-home .ppl-band .ppl-stage-slide:focus-visible {
-  outline: 0;
-  box-shadow:
-    inset 0 0 0 3px #061016,
-    inset 0 0 0 5px var(--project-focus);
-}
-
-@media (max-width: 760px) {
-  .ppl-meta {
-    gap: 8px 16px;
-  }
-
-  .ppl-toggle {
-    margin-top: 36px;
-  }
-
-  .ppl-details {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ppl-detail,
-  .ppl-detail:first-child {
-    padding: 22px 0 0;
-  }
-
-  .ppl-detail + .ppl-detail {
-    margin-top: 22px;
-    padding-left: 0;
-    border-top: 1px solid var(--project-line);
-    border-left: 0;
-  }
-
-  .ppl-links {
-    justify-content: flex-start;
-    gap: 10px 18px;
+@media (max-width: 720px) {
+  .ppl-stage-frame {
+    margin-top: 28px;
   }
 }
 
 @media (max-width: 520px) {
-  .ppl-meta {
-    font-size: 12px;
-  }
-
   .ppl-title-keep {
     white-space: normal;
-  }
-
-  .ppl-toggle {
-    grid-template-columns: minmax(0, 1fr);
-    width: min(100%, 340px);
-  }
-
-  .ppl-toggle button {
-    width: 100%;
   }
 }

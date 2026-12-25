@@ -31,7 +31,7 @@ import { LandingLayout, reactRepository } from '../_home/landing-layout';
 import en from './en.json';
 import ja from './ja.json';
 import zh from './zh.json';
-import { ReactCodeTabs } from './code-tabs';
+import { ReactCodeCard } from './code-card';
 import { ReactInstallBox } from './install-box';
 import { ReactDemoPlayer } from './player';
 import '../_home/home.css';
@@ -46,6 +46,7 @@ const foundationIcons = [CodeXml, Database, Component, Sparkles];
 const resourceIcons = [BookOpen, FileText, Braces, Table2];
 const npmRepository = 'https://www.npmjs.com/package/narraleaf-react';
 const context7Repository = 'https://context7.com/narraleaf/narraleaf.com';
+const agentSkillRepository = 'https://github.com/NarraLeaf/Skills/tree/master/narraleaf-react';
 
 async function content({ params }: Props) {
   const { lang } = await params;
@@ -68,26 +69,10 @@ export default async function ReactPage(props: Props) {
   const seo = landingPageSeo('react', lang);
   const pageUrl = absoluteUrl(done(reactRoute));
 
-  const [storyCode, appCode, dialogCode] = await Promise.all([
-    highlight(t.codeStory, {
-      lang: 'ts',
-      theme: 'github-dark',
-    }),
-    highlight(t.codeApp, {
-      lang: 'tsx',
-      theme: 'github-dark',
-    }),
-    highlight(t.codeDialog, {
-      lang: 'tsx',
-      theme: 'github-dark',
-    }),
-  ]);
-
-  const tabs = [
-    { id: 'story', label: t.codeTabs[0][0], hint: t.codeTabs[0][1], content: storyCode },
-    { id: 'app', label: t.codeTabs[1][0], hint: t.codeTabs[1][1], content: appCode },
-    { id: 'dialog', label: t.codeTabs[2][0], hint: t.codeTabs[2][1], content: dialogCode },
-  ];
+  const storyCode = await highlight(t.codeStory, {
+    lang: 'ts',
+    theme: 'github-dark',
+  });
 
   const appJsonLd = {
     '@context': 'https://schema.org',
@@ -126,7 +111,7 @@ export default async function ReactPage(props: Props) {
     })),
   };
 
-  const resourceHrefs = [docs, '/llms.txt', context7Repository, null];
+  const resourceHrefs = [docs, '/llms.txt', context7Repository, agentSkillRepository];
 
   return (
     <LandingLayout lang={lang} reactPage>
@@ -173,18 +158,12 @@ export default async function ReactPage(props: Props) {
           </div>
 
           <div className="react-hero-preview">
-            <div className="react-preview-bar">
-              <span className="react-live-dot" aria-hidden="true" />
-              <span>{t.preview}</span>
-              <small>{t.previewStatus}</small>
-            </div>
             <ReactDemoPlayer
               title={`${t.preview} · NarraLeaf-React`}
               src={`/${lang}/nlr-demo-frame?demo=introduction`}
             />
+            <ReactCodeCard content={storyCode} label={t.codeLabel} />
           </div>
-
-          <ReactCodeTabs tabs={tabs} />
         </section>
 
         <section className="wrap react-section" id="scenarios">
@@ -196,12 +175,11 @@ export default async function ReactPage(props: Props) {
             {t.scenarios.map(([title, body], index) => {
               const Icon = scenarioIcons[index];
               return (
-                <article className="react-card react-scenario-card" key={title}>
-                  <div className="react-card-top">
-                    <span className="react-card-index">0{index + 1}</span>
+                <article className="react-foundation-item" key={title}>
+                  <h3>
                     <Icon aria-hidden="true" />
-                  </div>
-                  <h3>{title}</h3>
+                    {title}
+                  </h3>
                   <p>{body}</p>
                 </article>
               );
@@ -219,7 +197,6 @@ export default async function ReactPage(props: Props) {
               const Icon = foundationIcons[index];
               return (
                 <article className="react-foundation-item" key={title}>
-                  <span className="react-card-index">0{index + 1}</span>
                   <h3>
                     <Icon aria-hidden="true" />
                     {title}
@@ -269,7 +246,6 @@ export default async function ReactPage(props: Props) {
               </tbody>
             </table>
           </div>
-          <p className="react-table-note">{t.compareNote}</p>
         </section>
 
         <section className="wrap react-section react-ai" id="ai">
@@ -396,7 +372,6 @@ export default async function ReactPage(props: Props) {
                   <BadgeCheck aria-hidden="true" />
                   {t.ecosystemTitle}
                 </h3>
-                <p>{t.ecosystemBadge} · {t.ecosystemBody}</p>
               </div>
               <ArrowRight aria-hidden="true" />
             </Link>

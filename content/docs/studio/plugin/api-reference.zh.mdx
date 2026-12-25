@@ -8,16 +8,16 @@ description: studio 与 runtime 两个插件接口的逐方法说明，附带示
 - `narraleaf-studio/plugin`——编辑器接口，由 `studio` 入口使用
 - `narraleaf-studio/runtime`——游戏接口，由 `runtime` 入口使用
 
-第三方插件的 `studio` 入口运行在自己的帧中，只能通过这份 API 访问 Studio；内建插件仍在工作区页面中运行。下面的方法相同，帧内不同的地方会单独注明。见 [Studio 入口如何运行](/zh/docs/studio/plugin/studio#how-a-studio-entry-runs)
+第三方插件的 `studio` 入口运行在独立帧中，只能通过这份 API 访问 Studio；内建插件仍在工作区页面中运行。下面的方法相同，帧内不同的地方会单独注明。见 [Studio 入口如何运行](/zh/docs/studio/plugin/studio#how-a-studio-entry-runs)
 
 ## 约定
 
 以下约定适用于整个 studio 接口：
 
-- **注册会返回一个清理函数。** 每个 `register` / `registerMany` 返回一个 `PluginCleanup`，它只移除自己注册的内容。宿主也会追踪每次注册，所以即使你从不调用清理函数，卸载插件也会回收所有内容。清理函数是幂等的
-- **id 带命名空间。** 你注册的任何 id 或类型都必须以你的插件 id 为前缀（`yourname.plugin.thing`）。注册未加前缀的 id 会抛出错误
+- **注册会返回一个清理函数。** 每个 `register` / `registerMany` 返回一个 `PluginCleanup`，它仅移除自身注册的内容。宿主也会追踪每次注册，所以即使作者从不调用清理函数，卸载插件也会回收所有内容。清理函数是幂等的
+- **id 带命名空间。** 作者注册的任何 id 或类型都必须以插件 id 为前缀（`yourname.plugin.thing`）。注册未加前缀的 id 会抛出错误
 - **命令式调用返回其自身的值。** `editors.open`、`notifications.*`、`i18n.format*` 和 `blueprintNodes.notifyDynamicSelectOptionsChanged` 是操作，而非注册——它们不返回清理函数
-- **一个例外：** `blueprintNodes.register` / `registerMany` 返回 `void`。节点定义在整个会话期间持续存在——移除某个定义会让已打开文档中的节点变成孤儿——所以没有需要清理的东西
+- **一个例外：** `blueprintNodes.register` / `registerMany` 返回 `void`。节点定义在整个会话期间持续存在——移除某个定义会让已打开文档中的节点变成孤儿——所以没有需要清理的内容
 
 runtime 接口完全没有清理生命周期：游戏进程只加载一次插件，且永不卸载，所以它的 `register` 调用返回 `void`
 
@@ -38,7 +38,7 @@ export default definePlugin({
 });
 ```
 
-`setup(app)` 在工作区把插件加载进其执行环境时运行——第三方插件在自己的帧中，内建插件在工作区页面中。它可以是异步的。返回一个在卸载时运行的清理函数；不返回也没问题，因为宿主本来就会追踪每次注册
+`setup(app)` 在工作区把插件加载进其执行环境时运行——第三方插件在自身的帧中，内建插件在工作区页面中。它可以是异步的。返回一个在卸载时运行的清理函数；也可以不返回，因为宿主会追踪每次注册
 
 `app` 携带：
 
@@ -51,11 +51,11 @@ export default definePlugin({
 
 ### services.i18n
 
-对编辑器语言的只读访问，用于本地化你自己的字符串
+对编辑器语言的只读访问，用于本地化插件自身的字符串
 
 ```ts
 const i18n = app.services.i18n.createTranslator({
-    messages: { en: { hi: "Hi" }, zh: { hi: "你好" } },
+    messages: { en: { hi: "Hi" }, zh: { hi: "欢迎" } },
     fallbackLocale: "en",
 });
 i18n.t("hi"); // follows the editor locale
@@ -69,10 +69,10 @@ const stop = app.services.i18n.onLocaleChange(locale => {
 | --- | --- |
 | `locale` | 当前生效的编辑器语言代码|
 | `onLocaleChange(fn)` | 语言切换时以新的 locale 触发。返回一个清理函数|
-| `createTranslator(bundle)` | 基于*你自己的* `{ locale: { key: string } }` 表构建的翻译器。`t(key, params?)` 按当前 → 回退 → key 的顺序解析，并填充 `{placeholders}`|
+| `createTranslator(bundle)` | 基于*插件自身的* `{ locale: { key: string } }` 表构建的翻译器。`t(key, params?)` 按当前 → 回退 → key 的顺序解析，并填充 `{placeholders}`|
 | `formatNumber` / `formatDate` / `formatList` | 绑定到编辑器语言的 `Intl` 格式化器|
 
-这是**编辑器**的 UI 语言。它不是游戏面向玩家的语言：玩家读到的文字通过 [`services.localization`](#serviceslocalization) 在项目的翻译表中翻译，在游戏中通过 [`game.locale`](#the-players-language) 读回
+这是**编辑器**的 UI 语言。它不是游戏面向玩家的语言：玩家读到的文字通过 [`services.localization`](#serviceslocalization) 在项目的翻译表中翻译，在游戏中通过 [`game.locale`](#the-players-language) 读取
 
 ### services.storage
 
@@ -95,11 +95,11 @@ const url = await app.services.assets.createObjectUrl(images[0]);
 app.services.assets.revokeObjectUrl(url);
 ```
 
-`getMap()`、`list(type)`、`get(type, id)`、`fetch(asset)`、`createObjectUrl(asset)`、`revokeObjectUrl(url)`。及时释放你创建的对象 URL，避免内存泄漏
+`getMap()`、`list(type)`、`get(type, id)`、`fetch(asset)`、`createObjectUrl(asset)`、`revokeObjectUrl(url)`。及时释放作者创建的对象 URL，避免内存泄漏
 
 ### services.localization
 
-项目的翻译键（只读），以及提交插件自己的文字以供翻译的入口
+项目的翻译键（只读），以及提交插件自身的文字以供翻译的入口
 
 ```ts
 const keys = app.services.localization.listKeys(); // [{ name, sourceText }]
@@ -127,7 +127,7 @@ const off = app.services.localization.registerWords({
 | `text` | 文字，使用项目的源语言|
 | `context` | 可选。玩家在哪里看到这段文字，供译者参考，例如 `File › Save`。缺省为插件名|
 
-每个含字母的条目在翻译表的**界面文本**中按插件名占一行，翻译单元是 `plugin:<pluginId>/<id>`。runtime 入口用 [`app.game.locale.words(id, text)`](#the-players-language) 读回玩家语言中的文字。[`ui.WordsField`](/zh/docs/studio/plugin/studio/ui-kit) 为作者提供与 Studio 自己的文字相同的**直接输入**或**翻译键**选择
+每个含字母的条目在翻译表的**界面文本**中按插件名占一行，翻译单元是 `plugin:<pluginId>/<id>`。runtime 入口用 [`app.game.locale.words(id, text)`](#the-players-language) 读取玩家语言中的文字。[`ui.WordsField`](/zh/docs/studio/plugin/studio/ui-kit) 为作者提供与 Studio 自身的文字相同的**直接输入**或**翻译键**选择
 
 ### services.ui.panels
 
@@ -158,7 +158,7 @@ app.services.ui.actions.register({
 app.services.ui.actions.registerGroup({ id: `${PLUGIN_ID}.menu`, label: "My Menu", actions: [/* ... */] });
 ```
 
-`register`、`registerMany` 和 `registerGroup` 返回清理函数。插件的操作组只能局限在自己的菜单中——它无法并入 Studio 的原生 Edit 菜单，也无法占用标准命令角色。`when` 接受字符串表达式；在第三方帧中传函数会在注册时抛错。`onClick(workspace)` 收到一个不可用的桩对象，其 `getContext()` 会抛错——请改用 `app.services.*` 或 `app.privileged.*`，不要依赖 workspace
+`register`、`registerMany` 和 `registerGroup` 返回清理函数。插件的操作组只能局限在自身的菜单中——它无法并入 Studio 的原生 Edit 菜单，也无法占用标准命令角色。`when` 接受字符串表达式；在第三方帧中传函数会在注册时抛出错误。`onClick(workspace)` 收到一个不可用的占位对象，其 `getContext()` 会抛出错误——应改用 `app.services.*` 或 `app.privileged.*`，不得依赖 workspace
 
 ### services.ui.context
 
@@ -187,11 +187,11 @@ const off = app.services.ui.keybindings.register({
 });
 ```
 
-`register` 和 `registerMany` 返回清理函数。`mod` 在 macOS 上是 ⌘，在其他平台上是 Ctrl。帧中的快捷键 `when` 也必须是字符串表达式；内建插件仍可传函数。在第三方帧中，`handler(context)` 拿不到真实焦点上下文，所以应把焦点门控写进 `when`
+`register` 和 `registerMany` 返回清理函数。`mod` 在 macOS 上是 ⌘，在其他平台上是 Ctrl。帧中的快捷键 `when` 也必须是字符串表达式；内建插件仍可传函数。在第三方帧中，`handler(context)` 无法获取真实焦点上下文，所以应把焦点门控写入 `when`
 
 ### services.ui.notifications
 
-即发即忘的 toast 提示。`info`、`success`、`warning`、`error`
+无需等待结果的 toast 提示。`info`、`success`、`warning`、`error`
 
 ```ts
 app.services.ui.notifications.success("Saved");
@@ -199,7 +199,7 @@ app.services.ui.notifications.success("Saved");
 
 ### services.widgets
 
-读取 UI 编辑器的控件类型；只有内建插件可以注册控件模块。第三方帧中的 `studio` 入口不能注册编辑器控件：`register` / `registerMany` 调用即抛错，而 `get` / `list` / `has` 仍可用。runtime 侧的 `app.game.widgets` 不变
+读取 UI 编辑器的控件类型；只有内建插件可以注册控件模块。第三方帧中的 `studio` 入口不能注册编辑器控件：`register` / `registerMany` 调用即抛出错误，而 `get` / `list` / `has` 仍可用。runtime 侧的 `app.game.widgets` 不变
 
 ```ts
 // 仅限内建插件；在第三方帧的 studio 入口中调用即抛错。
@@ -213,7 +213,7 @@ app.services.widgets.has(type);
 
 ### services.story.actions
 
-场景编辑器选板中用于插入故事块的操作。块可以是标准的故事块，插件不在之后文档照样保留它；也可以是插件自己的行（`action: "plugin"`），由 runtime 入口经 [`game.storyActions`](#gamestoryactions) 运行
+场景编辑器选板中用于插入故事块的操作。块可以是标准的故事块，插件卸载后文档仍保留该块；也可以是插件自身的行（`action: "plugin"`），由 runtime 入口经 [`game.storyActions`](#gamestoryactions) 运行
 
 ```ts
 app.services.story.actions.register({
@@ -248,11 +248,11 @@ app.services.blueprintNodes.notifyDynamicSelectOptionsChanged();
 import { ui } from "narraleaf-studio/plugin";
 ```
 
-Studio 自己的组件，让面板与编辑器主题保持一致：`ui.Button`、`ui.IconButton`、`ui.Input`、`ui.TextArea`、`ui.Select`、`ui.Switch`、`ui.Card`（及其子组件）、`ui.Modal`（及其子组件）、`ui.AssetSelector`、`ui.WordsField`，以及 `ui.Panel.*` 布局原语（`Root`、`Header`、`Toolbar`、`Section`、`Row`、`EmptyState`）
+Studio 自身的组件，让面板与编辑器主题保持一致：`ui.Button`、`ui.IconButton`、`ui.Input`、`ui.TextArea`、`ui.Select`、`ui.Switch`、`ui.Card`（及其子组件）、`ui.Modal`（及其子组件）、`ui.AssetSelector`、`ui.WordsField`，以及 `ui.Panel.*` 布局原语（`Root`、`Header`、`Toolbar`、`Section`、`Row`、`EmptyState`）
 
-`ui.WordsField` 是玩家读到的文字的字段，提供与 Studio 自己的文本和按钮文字相同的选择、键列表与就地编辑键。它是受控组件：`value` 是 `{ text, key }`，选择**直接输入**时 `key` 为 null，`onChange` 收到下一个值。直接输入的文字由插件用 `registerWords` 提交后翻译；取自键的文字按键翻译
+`ui.WordsField` 是玩家读到的文字的字段，提供与 Studio 自身的文本和按钮文字相同的选择、键列表与就地编辑键。它是受控组件：`value` 是 `{ text, key }`，选择**直接输入**时 `key` 为 null，`onChange` 收到下一个值。直接输入的文字由插件用 `registerWords` 提交后翻译；取自键的文字按键翻译
 
-在帧中的第三方入口里，`Select` / `Combobox` 的列表、`ContextMenu`、`Modal` 系列、`AssetSelector`、`WordsField` 与带 `data-tip` 的 tooltip 由 Studio 代画；跨帧传入的配置 props 必须是可序列化数据（`icon` 例外），结果通过回调返回。`Modal` 的 `closeOnEscape` 与 `showCloseButton` 恒为开，标题带插件名，`onClose` 是 Studio 撤掉对话框后的通知，不能把对话框留住。只有 `Modal` 系列与 `AssetSelector` 能渲染在视图之外。`WordsField` 由宿主管理，只回传 `{ text, key }`。`AssetSelector` 忽略 `virtualGroups` 与 `resolveAssetPreviewUrl`，`useFreezeGuard(scope)` 忽略 `scope`
+在帧中的第三方入口里，`Select` / `Combobox` 的列表、`ContextMenu`、`Modal` 系列、`AssetSelector`、`WordsField` 与带 `data-tip` 的 tooltip 由 Studio 绘制；跨帧传入的配置 props 必须是可序列化数据（`icon` 例外），结果通过回调返回。`Modal` 的 `closeOnEscape` 与 `showCloseButton` 恒为开，标题带插件名，`onClose` 是 Studio 撤掉对话框后的通知，无法保留对话框。只有 `Modal` 系列与 `AssetSelector` 能渲染在视图之外。`WordsField` 由宿主管理，只回传 `{ text, key }`。`AssetSelector` 忽略 `virtualGroups` 与 `resolveAssetPreviewUrl`，`useFreezeGuard(scope)` 忽略 `scope`
 
 ---
 
@@ -274,7 +274,7 @@ export default defineRuntimePlugin({
 
 `app` 携带 `app.plugin`、`app.manifest` 和 `app.game`
 
-`app.game` 有七个始终存在的成员（`blueprintNodes`、`widgets`、`storyActions`、`inlineTextEffects`、`data`、`config`、`log`），以及一组受能力控制的命名空间，它们只在 `contributes.runtimeCapabilities` 声明过之后才存在。未声明的命名空间是 `undefined`，而不是一个会抛错的方法。完整模型见 [Runtime API](/zh/docs/studio/plugin/runtime)
+`app.game` 有七个始终存在的成员（`blueprintNodes`、`widgets`、`storyActions`、`inlineTextEffects`、`data`、`config`、`log`），以及一组受能力控制的命名空间，它们只在 `contributes.runtimeCapabilities` 声明过之后才存在。未声明的命名空间是 `undefined`，而不是一个会抛出错误的方法。完整模型见 [Runtime API](/zh/docs/studio/plugin/runtime)
 
 ### game.blueprintNodes
 
@@ -283,7 +283,7 @@ app.game.blueprintNodes.register({ type, execute });
 app.game.blueprintNodes.registerMany(defs);
 ```
 
-为每个节点类型注册游戏侧的 `execute`。传入你在 studio 侧注册的同一份 `PluginBlueprintNodeDef[]`（一个共享模块）；只会用到 `type`、`displayName` 和 `execute`。每个类型都必须在 `contributes.blueprintNodes` 中声明。返回 `void`
+为每个节点类型注册游戏侧的 `execute`。传入作者在 studio 侧注册的同一份 `PluginBlueprintNodeDef[]`（一个共享模块）；只会用到 `type`、`displayName` 和 `execute`。每个类型都必须在 `contributes.blueprintNodes` 中声明。返回 `void`
 
 #### 节点上下文
 
@@ -310,10 +310,10 @@ execute: async ctx => {
 }
 ```
 
-`execute` 返回 `{ nextPort?, nextPorts?, outputValues? }`，或者什么都不返回；见 [返回值](/zh/docs/studio/plugin/studio/blueprint-nodes#return-value)
+`execute` 返回 `{ nextPort?, nextPorts?, outputValues? }`，或者不返回任何内容；见 [返回值](/zh/docs/studio/plugin/studio/blueprint-nodes#return-value)
 
 <Callout type="warn">
-没有 `ctx.hostAdapter` 这个东西。早期版本通过 `ctx.hostAdapter.blueprintRuntime.hostApi` 把宿主完整的内部 API 泄漏了出去——存档、本地化、退出应用——清单里什么都没声明，安装时也什么都没展示给作者。那条路径已经没有了。节点触及的任何东西，都要经由 `ctx.game`，而它恰好就是 `contributes` 声明的那组能力
+不存在 `ctx.hostAdapter` 这一接口。早期版本通过 `ctx.hostAdapter.blueprintRuntime.hostApi` 泄漏了宿主完整的内部 API——存档、本地化、退出应用——清单中没有声明任何内容，安装时也没有向作者展示任何内容。该路径已不存在。节点触及的任何内容，都要经由 `ctx.game`，而它恰好就是 `contributes` 声明的那组能力
 </Callout>
 
 ### game.inlineTextEffects
@@ -322,7 +322,7 @@ execute: async ctx => {
 app.game.inlineTextEffects.register({ id, render, interactive? });
 ```
 
-为带行内文字效果的对白片段注册游戏侧渲染器。`id` 必须出现在 `contributes.inlineTextEffects` 中，并由 studio 入口注册。`interactive` 默认 `false`：带效果的文字让点击继续推进对白。需要点击打开术语解释或处理自己的点击时，设为 `true`
+为带行内文字效果的对白片段注册游戏侧渲染器。`id` 必须出现在 `contributes.inlineTextEffects` 中，并由 studio 入口注册。`interactive` 默认 `false`：带效果的文字让点击继续推进对白。需要点击打开术语解释或处理自身的点击时，设为 `true`
 
 `render` 收到 `RuntimeInlineTextEffectRenderProps`：已排版的 `children`、已显示文字与完整文字、显示状态、是否含注音、作者设置的数值 `params`，以及对白样式。渲染 `children` 才能保留注音、竖排与纵中横
 
@@ -362,10 +362,10 @@ app.game.storyActions.register({
 
 - **故事等待。** `run` 返回后，或者它返回的 promise 结束后，下一行才开始。点击、推进键、自动模式和跳过都不会越过这一行
 - **`run` 进行中存的档**，读取时会重新执行这一行。`run` 必须能从头开始
-- **`signal` 中止时**，撤下 `run` 放到屏幕上的东西并停止。之后它做的任何事都不会回到故事里
-- **抛出的错误**会写进游戏日志，故事继续
-- id 必须以插件 id 开头。不需要任何能力：只有作者放下的行才会运行它，而且只是这个插件自己的行
-- 在编辑器里 `app.game.storyActions` 会抛错，因为编辑器不运行故事
+- **`signal` 中止时**，撤下 `run` 放到屏幕上的内容并停止。此后执行的操作都不会回到故事中
+- **抛出的错误**会写入游戏日志，故事继续
+- id 必须以插件 id 开头。不需要任何能力：只有作者放下的行才会运行它，而且只是这个插件自身的行
+- 在编辑器里 `app.game.storyActions` 会抛出错误，因为编辑器不运行故事
 
 完整的例子见[示例：石头剪刀布](/zh/docs/studio/plugin/rock-paper-scissors)
 
@@ -384,7 +384,7 @@ app.game.widgets.registerMany(defs);
 const catalog = app.game.data.readJson<Catalog>("yourname.plugin.catalog");
 ```
 
-对随游戏一并发布的插件存储的只读访问，范围是 `contributes.runtimeData` 中声明的那些命名空间。**同步**——数据随包一起分发，没有什么需要 await。当命名空间未被声明、项目从未写入过，或游戏早于该数据被发布时，返回 `null`
+对随游戏一并发布的插件存储的只读访问，范围是 `contributes.runtimeData` 中声明的那些命名空间。**同步**——数据随包一起分发，无需 await。当命名空间未被声明、项目从未写入过，或游戏早于该数据被发布时，返回 `null`
 
 ### game.log
 
@@ -428,7 +428,7 @@ const name = app.game.locale?.words("entry.cg01.name", "Sunset"); // 用 registe
 | `current` | `readonly string` | 游戏当前使用的语言|
 | `onChange` | `(listener: (locale: string) => void) => RuntimePluginCleanup` | 切换语言时触发|
 | `text` | `(key: string) => string \| null` | 项目的某个翻译键在该语言中的文字。项目没有声明该键时为 `null`|
-| `words` | `(id: string, text: string) => string` | 本插件在 studio 入口用 `registerWords` 提交的文字：`id` 所指单元沿语言回退链找到的译文，否则为 `text`。游戏只带译文不带源文，所以由插件传入原文。插件只能读到自己的文字|
+| `words` | `(id: string, text: string) => string` | 本插件在 studio 入口用 `registerWords` 提交的文字：`id` 所指单元沿语言回退链找到的译文，否则为 `text`。游戏只带译文不带源文，所以由插件传入原文。插件仅可读取自身文字|
 
 见 [assets & locale](/zh/docs/studio/plugin/runtime/assets-locale#locale)
 
@@ -436,10 +436,10 @@ const name = app.game.locale?.words("entry.cg01.name", "Sunset"); // 用 registe
 
 ## 注意事项
 
-- **把宿主模块标记为 external。** `narraleaf-studio/plugin`、`narraleaf-studio/runtime` 和 React 相关包都由宿主提供。打包进你自己的副本会破坏加载。模板的 esbuild 配置已经列出了它们
+- **把宿主模块标记为 external。** `narraleaf-studio/plugin`、`narraleaf-studio/runtime` 和 React 相关包都由宿主提供。打包进插件自身的副本会破坏加载。模板的 esbuild 配置已列出这些模块
 - **蓝图节点需要两个入口**才能在发布游戏中工作——studio 用于选板，runtime 用于执行。只在 studio 注册的话，它在编辑器预览中运行，而在 Dev Mode 和游戏里，图会在这个节点处报错停止
-- **检查命名空间是否存在，不要去 catch。** 未声明或不可用的能力在 `app.game` 上是缺失的，所以 `app.game.store?.set(...)` 就是全部的防护。没有什么可以 `try`
-- **编辑器无法支撑任何能力。** 同一个 `execute` 也会在编辑器画布上运行，那里每一个受控命名空间都不存在。假定有游戏在跑的节点在那里什么都不会做——请把它写成这件事无所谓的样子
-- **节点定义在整个会话中是永久的。** `blueprintNodes.register` 按设计返回 `void`；你无法注销某个节点类型
-- **绝不要手写派生权限。** `runtime`、`sidecar` 和 `buildDependency` 权限都来自 `contributes`；把其中任何一个写进 `permissions[]` 都会让清单校验失败
+- **检查命名空间是否存在，不应依赖 catch。** 未声明或不可用的能力在 `app.game` 上是缺失的，所以 `app.game.store?.set(...)` 就是全部的防护。不存在可通过 `try/catch` 捕获的异常
+- **编辑器无法支撑任何能力。** 同一个 `execute` 也会在编辑器画布上运行，那里每一个受控命名空间都不存在。假定有游戏在跑的节点在那里不会执行任何操作——应按无游戏环境可安全降级的方式实现
+- **节点定义在整个会话中是永久的。** `blueprintNodes.register` 按设计返回 `void`；作者无法注销某个节点类型
+- **不得手写派生权限。** `runtime`、`sidecar` 和 `buildDependency` 权限都来自 `contributes`；把其中任何一个写入 `permissions[]` 都会让清单校验失败
 - **帧隔离不是权限沙箱。** 第三方 `studio` 入口与工作区页面隔开，但安装时的信任、`app.privileged` 与不隔离的 `runtime` 入口仍然是信任边界

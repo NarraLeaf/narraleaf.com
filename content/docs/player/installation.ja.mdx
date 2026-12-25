@@ -6,8 +6,24 @@ description: Windows、macOS、Android に NarraLeaf Player をインストー�
 NarraLeaf Player はデスクトップのインストーラー版、ポータブル版、Android APK として配布されます。ビルドは [releases ページ](https://github.com/NarraLeaf/narraleaf-player/releases)に公開されます。
 
 <Callout type="info">
-NarraLeaf Player は開発中で、ビルドは releases ページに順次公開されます。
+現在の正式版は NarraLeaf Player 1.0.0 で、Windows、macOS、Android 向けのビルドを提供します
 </Callout>
+
+## 正式版のダウンロードと検証
+
+1.0.0 の正式版は [GitHub Releases](https://github.com/NarraLeaf/NarraLeaf-Player/releases) で公開しています。
+
+- Windows x64：NSIS インストーラーまたはポータブル実行ファイル
+- macOS Apple Silicon：DMG または ZIP
+- Android 8.0（API 26）以降：ユニバーサル APK。AAB はストア配布用
+
+`SHA256SUMS` は公開されたすべてのバイナリを一覧します。ダウンロード後は `sha256sum --check SHA256SUMS` で検証します。macOS では `shasum -a 256 -c SHA256SUMS` を使用します
+
+## 署名とシステムの確認
+
+- Windows 1.0.0 のインストーラーとポータブル実行ファイルは Authenticode 署名されていません。SmartScreen が不明な発行元として警告する場合があります。「詳細情報 → 実行」を選択して続行します
+- macOS 1.0.0 は NarraLeaf の自己署名証明書で署名され、Apple の公証を受けていません。初回起動時はアプリを右クリックして「開く」を選ぶか、「システム設定 → プライバシーとセキュリティ」で許可します
+- Android の APK と AAB は NarraLeaf のリリースキーで署名されています
 
 ## 動作環境
 
@@ -15,9 +31,9 @@ NarraLeaf Player は開発中で、ビルドは releases ページに順次公�
 | --- | --- | --- |
 | Windows | Windows 10 | x64 |
 | macOS | macOS 11 | Apple Silicon |
-| Android | Android 8.0（API 26） | arm64 |
+| Android | Android 8.0（API 26） | ユニバーサル APK（arm64-v8a、armeabi-v7a、x86、x86_64） |
 
-Linux 版は配布していません。
+1.0.0 では Linux、iOS、Windows ARM64、macOS Intel 版を提供していません。
 
 ## Windows
 
@@ -52,10 +68,10 @@ APK をインストールします。提供元不明のアプリのインスト�
 | --- | --- |
 | `--portable` | ポータブル版と同じく、データを実行ファイルの隣に置く |
 | `--data-dir <path>` | 指定したディレクトリにすべてのデータを置く |
-| `--profile <name>` | ユーザーデータディレクトリの下に独立したテスト用プロファイルを作る |
+| `--profile <name>` | `<userDataDir>/profiles/<name>/` に独立した設定プロファイルを作る |
 | `--clean` | 起動前に `--profile` または `--data-dir` のディレクトリを空にする |
 
-`--clean` は後ろ 2 つのどちらかと組み合わせる必要があります。データを削除するため、テスト用にのみ使ってください。
+`--data-dir` と `--profile` は同時に使用できません。`--clean` は `--profile` または `--data-dir` と組み合わせる必要があり、選択したデータディレクトリを空にします。この操作は元に戻せません。`--clean` はルートディレクトリ、ユーザーホームディレクトリ、Player のデータディレクトリではない場所を拒否します
 
 ## データフォルダー
 

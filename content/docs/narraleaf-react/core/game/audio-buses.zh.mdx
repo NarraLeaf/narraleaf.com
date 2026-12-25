@@ -294,3 +294,12 @@ token.cancel();
 `1`，含义是「我不再额外衰减」
 
 三条内置总线通过偏好设置驱动，宿主自行声明的总线用 `game.audioBuses`
+
+## 公开常量与辅助函数
+
+- `DefaultAudioBusIds`：三条内置总线的 id，分别为 `bgm`、`sound`、`voice`
+- `MaxAudioBusDepth`：声明总线树允许的最大深度，值为 `8`
+- `AudioBusAlias`：由外部存储实现的总线音量接口，包含 `get()`、`set()` 与 `subscribe()`
+- `SeededBusPreferenceKeys`：三条内置总线与 `GamePreference` 音量键的映射
+- `getActiveAudioBusTree()`：返回最近一次由混音器解析出的总线树
+- `acceptsAudioBus(busId, ancestorIds)`：判断指定总线是否位于给定祖先总线之下

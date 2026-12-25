@@ -26,7 +26,7 @@ export type SerializedNamespaceData = {
 命名空间的键带有种类前缀：`persistent:` 表示通过 `story.registerPersistent` 注册的命名空间，`local:` 表示某个场景的 `scene.local`
 
 <Callout type="warning">
-    请通过 [Namespace](/zh/docs/narraleaf-react/core/game/storable/namespace) 读写，而不要直接手动操作。存档中的值并非值本身，而是它的带标签形式，因此存入的 `false` 是一个对象，直接与 `false` 比较不会得到你预期的结果
+    请通过 [Namespace](/zh/docs/narraleaf-react/core/game/storable/namespace) 读写，不要直接操作原始数据。存档中的值并非值本身，而是其带标签形式，因此存入的 `false` 是一个对象，直接与 `false` 比较不会得到预期结果
 </Callout>
 
 ## 兼容性

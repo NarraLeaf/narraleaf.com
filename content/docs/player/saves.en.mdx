@@ -37,6 +37,18 @@ If the new folder already contains a save for the same game, Player asks once wh
 
 On Android, saves stay in app-private storage and the folder cannot be moved. Export and import go through the system file picker instead, so a save can still move between the phone and a desktop Player.
 
+## Save recovery and write checks
+
+When Player detects that the current save is damaged, it keeps the original file and offers recovery. An empty save file is treated as unavailable; importing over a damaged current save enters the recovery flow. An automatic backup is shown as pending verification until it is checked.
+
+Export and write operations use a temporary file and replacement flow, with rollback on failure. When a write result is unknown, the interface asks the user to verify the current save before retrying. If a recovery operation was left unfinished at startup, Player shows a recovery notice. Saves cannot be imported, deleted or moved while a game is running.
+
+Android exports use the system file picker. Some document providers cannot confirm durable writes; the interface shows a limited-durability warning, and the exported file should be checked before deleting the source data.
+
+## Save location review
+
+When a custom save directory is unavailable, a disk is disconnected or the default location is restored, Player shows a review prompt. If the default location already contains a save for the same game, Player asks which copy to keep; the unused copy is renamed into `backups/`.
+
 <Cards>
     <Card title="Settings" description="Launch mode, appearance and data locations." href="/docs/player/settings" />
     <Card title="Progress transfer" description="Carry progress between two versions of a work." href="/docs/player/progress-transfer" />

@@ -94,8 +94,9 @@ The container reader requires `manifest.json` and the entry file. Before an inst
 - `pack.json`, the compiled project the game runtime reads
 - `renderer.js` and `renderer.css`
 - `player.js`, the Host API adapter
-- `plugin-api/` when the game ships plugins
-- `assets/` and `plugins/` as they are
+- the entry file named by `manifest.entry`
+
+`plugin-api/`, `assets/` and `plugins/` are carried according to the project and are not required runtime files.
 
 Player never runs an install script from a package, never extracts a symlink and never follows a path outside the package.
 
@@ -130,7 +131,7 @@ The publisher fingerprint is the first 16 bytes of the SHA-256 of the raw public
 3F2A 9C01 7B44 E0D2 1A9F 33C8 0B6E 52D7
 ```
 
-Player pins the key a game was installed with. Updating with another key, or replacing a signed package with an unsigned one, warns and defaults to cancelling. A new publisher segment whose existing games use another key warns before the first install. Confirming the replacement moves the pin to the new key; removing the game forgets it.
+Player records the signing public key for each installed game. When the signing key is continued, a change of title or author is treated as an update or reinstall. A changed signing key, a removed signature, or a changed title or author without the same signing key warns and defaults to cancelling. A new publisher segment whose existing games use another key also warns before the first install. Confirming a replacement updates the pinned key to the new version; removing the game clears it.
 
 ## The nlgame command
 
@@ -147,10 +148,10 @@ nlgame verify game.nlgame
 ## Install and update
 
 1. Read the magic and the trailing index, and validate the index, paths and total length.
-2. Unpack into `<gameDir>/versions/<version>-<suffix>/tmp`, checking each file's `sha256`.
-3. Rename the completed folder into place.
-4. Point `current.json` at it and refresh the launcher.
-5. A package with the same `gameId` updates the game; the previous version directory stays until the next start, and saves are untouched.
+2. Unpack into `<gameDir>/versions/.staging-<uuid>` and verify each file's `sha256`.
+3. After all checks pass, rename the directory to `<version>-<timestamp>-<random suffix>`.
+4. Write the `current.json` pointer and refresh the launcher.
+5. A package with the same `gameId` updates the game. Desktop keeps up to five recorded versions per game, removes unrecorded old directories at startup, and leaves saves unchanged. Android does not provide version rollback.
 6. A failed install deletes the temporary folder and leaves the current version and saves alone.
 
 ## Compatibility

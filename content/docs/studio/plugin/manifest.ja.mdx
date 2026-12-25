@@ -29,7 +29,7 @@ description: manifest.json のすべてのフィールド――エントリー�
 | `manifestVersion` | はい | 常に `2`。バージョン 1 は拒否されます。 |
 | `id` | はい | 名前空間付き:`publisher.plugin-name`、すべて小文字、少なくとも 1 つのドット。 |
 | `name` | はい | 表示名。 |
-| `version` | はい | セマンティックバージョン(`1.0.0`)。プレリリースやビルドの接尾辞を付けてもかまいません。 |
+| `version` | はい | セマンティックバージョン(`1.0.0`)。追加の識別子やビルドの接尾辞を付けてもかまいません。 |
 | `publisher` | いいえ | プラグイン一覧に表示されます。 |
 | `localized` | いいえ | `name` と `description` の翻訳で、Studio のロケールコードをキーにします。素のフィールドはプラグインの身元のままです——プロジェクトファイル、コマンドライン、ビルドされたゲームはそれらでプラグインを名指します。 |
 | `icon` | いいえ | ランチャーの一覧でプラグイン名の隣に表示されるサムネイルへの、パッケージ相対の画像パスです。正方形で、最小 64×64、長辺は最大 512 ピクセル、最大 512 KB、`png`、`webp`、`jpg`、`jpeg` のいずれかです。ない場合は名前のモノグラムが描かれます。 |
@@ -211,7 +211,7 @@ Studio の言語パックです――プラグインが追加するロケール�
 {
   "permissions": [
     { "kind": "filesystem", "path": "/absolute/path", "mode": "readwrite", "recursive": true },
-    { "kind": "api", "capability": "bash.execute" }
+    { "kind": "api", "capability": "storage.use" }
   ]
 }
 ```
@@ -219,7 +219,15 @@ Studio の言語パックです――プラグインが追加するロケール�
 | 種類 | 形 |
 | --- | --- |
 | `filesystem` | `{ path, mode: "read" \| "write" \| "readwrite", recursive }`――実際のパス文字列。 |
-| `api` | `{ capability }`――現時点でプラグインが使用できるのは `bash.execute` のみです。 |
+| `api` | `{ capability }`――`bash.execute`、`network.request`、`secrets.use`、`agentTools.call`、`storage.use` のいずれかです。 |
+
+`api` capability の内容は次のとおりです。
+
+- `bash.execute`：認可チェックは接続済みですが、現在のメインプロセスのハンドラーはまだこの能力を実装していません。
+- `network.request`：メインプロセスが作者に許可されたアドレスへリクエストを送信します。認証情報はメインプロセスで封存され、リクエストヘッダーとして注入されます。
+- `secrets.use`：認証情報をメインプロセスで封存します。プラグインは保存済みかどうかを照会できるだけで、値は読み取れません。
+- `agentTools.call`：Studio の Agent ツールを呼び出します。プロジェクトを変更する呼び出しは、Studio のウィンドウで 1 件ずつ作者に確認されます。
+- `storage.use`：プラグインの JSON 文書を現在のマシンのローカルストレージに保存します。プロジェクトやバージョン管理には含まれず、現在のプロジェクトとプラグインごとに分離されます。
 
 これらは **studio** エントリーにのみ影響します。付与は `pluginId@version` ごとに記録されます。付与済みの集合を広げる更新は作者に再度確認しますが、何も広げない更新は既存の付与を引き継ぎます。
 

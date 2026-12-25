@@ -1,4 +1,4 @@
-﻿---
+---
 title: "LiveGame"
 description: LiveGame methods for starting, saving, loading, undo and redo, history, screenshots, full screen, and fast-forwarding playback.
 ---
@@ -760,7 +760,7 @@ useEffect(() => {
 </Steps>
 
 <Callout type="warning">
-    **Experimental, read-only.** This surface exists for tooling that watches a game run. Do not drive story logic from it, and do not persist what it reports — [serialize](#serialize) is the save format.
+    **Read-only monitoring API.** This surface is intended for tooling that observes a running game. It must not drive story logic. Use [serialize](#serialize) when state must be persisted.
 </Callout>
 
 ### getCurrentActionId
@@ -815,5 +815,5 @@ root.frames[0]?.branches?.[0]?.loop?.counter;
 </Steps>
 
 <Callout type="warning">
-    **Experimental, read-only.** The shape is a convenience projection, not a stability contract, and it may change without a major version. Never serialize a snapshot — use [serialize](#serialize) for saves.
+    **Read-only snapshot.** This structure is intended for call-stack and debug panels and is not a save format. Use [serialize](#serialize) when state must be persisted.
 </Callout>

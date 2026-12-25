@@ -49,3 +49,15 @@ The setting applies to desktop builds only. Web builds are always shipped withou
 </Callout>
 
 The scope of the setting: it keeps the files from being opened with ordinary tools, which is what prevents casual extraction. It is not a guarantee against a determined attacker, because the running game must be able to read its own content.
+
+## Runtime permissions
+
+Dev Mode preview windows and built game windows use the same browser-permission allowlist. Only these permissions are granted:
+
+- fullscreen
+- sanitized clipboard writes, used by crash-page copy actions
+- pointer lock
+
+Every other permission is refused, including camera, microphone, geolocation, notifications, MIDI, USB, HID, serial, Bluetooth, screen capture and reading the clipboard; permissions added by later Chromium versions are also refused by default. USB, HID and serial device permission requests are refused by the device-permission handler, and Bluetooth device selection returns an empty result.
+
+Plugin frames inherit no game permissions and receive no browser permissions. A plugin requests the capabilities it needs through `app.privileged`, and the author grants them during installation or update.

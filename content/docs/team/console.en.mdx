@@ -1,17 +1,17 @@
 ---
 title: The web console
-description: Team's browser interface for projects, files, versions, reviews, to-dos and administration.
+description: Team's browser interface for projects, files, versions, reviews, to-dos and administration
 ---
 
 `https://<server>:54080/console/` is Team's own interface. It uses the same account and certificate as Studio and is available in English, Chinese and Japanese on a desktop or a phone.
 
-The console is a beta. It reads project content and records the work around it; it is not a second editor for scenes, pages or Blueprints.
+The console reads project content and records the work around it. It does not act as a second editor for scenes, pages or Blueprints.
 
 ## Sign-in and setup
 
 A new server is set up at `/console/setup` with the code printed by `nlteam up`. After setup, the console uses the account password and an `HttpOnly` session cookie for up to thirty days, seven days unused.
 
-Each account can list its signed-in Studio devices and end any one of them. An operator can end every device of an account. Two-step sign-in, SSO, API tokens and password-reset links are managed here.
+Each account can list its signed-in Studio devices and end any one of them. An operator can end every device of an account. Two-step sign-in, SSO, account policies, and signing keys and audit log are opened from More settings on the server page; API tokens are under personal security.
 
 ## What the console shows
 
@@ -19,11 +19,11 @@ Each account can list its signed-in Studio devices and end any one of them. An o
 | --- | --- |
 | Projects | Every project the account has a role in, its members, files and versions |
 | Workbench | Files and versions as the server holds them, with comments beside lines |
-| Comments and reviews | Threads, suggested edits, review verdicts and approvals |
+| Comments and reviews | Unified comments, suggested edits, scene and asset reviews, version reviews, verdicts and approvals |
 | To-dos | Project to-dos, priorities, labels and the version that finished them |
 | Notifications | Mentions, reviews, watches, reactions and build results |
-| Production | Builds, share links, statistics, localization, glossary, voice, roadmap, templates and webhooks |
-| Administration | Accounts, policies, signing keys, storage, backups, archive and audit filters |
+| Production | Builds, share links, statistics, localization, glossary, voice, roadmap and webhooks; templates keep an address entry and are not listed in the main navigation |
+| Administration | Accounts, access requests, projects, storage, webhooks, brand, settings, backups and server; more settings, account policies, signing keys and audit log, and team projects open from the server page |
 
 <Figure
     src="/static/img/docs/team/en/console-overview.webp"
@@ -37,10 +37,16 @@ Each account can list its signed-in Studio devices and end any one of them. An o
 
 ## Project settings
 
-A project owner changes members and roles, editor areas, access requests, share links, webhooks, save and restore permissions, archive and removal from the console.
+A project owner changes members and permission templates, editor areas, existing access requests, share links, webhooks, who may save and restore versions, and archives the project; permanent deletion follows `project.delete_by`.
 
-An operator sees the same project settings across the server and manages accounts, storage quotas, backups and the audit record.
+Archiving makes a project read-only and hides it from the project list; it can be restored at any time. Permanent deletion removes project content, version history, comments and to-dos and frees the project name. This cannot be undone and can only be recovered from a server backup. When `project.delete_by` is `admins`, only operators may delete a project permanently.
+
+An operator can view project settings across the server and manage accounts, storage quotas, backups and the audit record.
+
+## Importing a project
+
+The console provides **Import a project** for uploading a Studio-exported `.nlspkg` package and creating a team project. See [Import a project](/docs/team/project-import).
 
 ## What it does not do
 
-The console does not edit project content, run Studio, or apply document operations. Content changes in Studio through the Team document kernel. This is deliberate: one writer for project content keeps version history and conflict handling trustworthy.
+The console does not edit project content, run Studio or apply document operations. Content changes in Studio through the Team document kernel. This keeps a single writer for project content so version history and conflict handling remain trustworthy.

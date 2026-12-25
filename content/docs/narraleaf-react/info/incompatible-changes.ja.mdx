@@ -75,7 +75,7 @@ description: NarraLeaf-React の各バージョン間における破壊的変更
 
 ## 0.19.1
 
-- `StackFrameSnapshot.branches` は「フレーム配列の配列」ではなく `StackSnapshot[]` になりました。これにより、分岐はフレームだけに削減されるのではなく、`loop` や `tag` を伴った完全な形で渡されます。`branches[i][0]` は `branches[i].frames[0]` になります。この型は実験的かつ読み取り専用であるため、並行するフィールドを新設するのではなく、そのまま修正されました
+- `StackFrameSnapshot.branches` は「フレーム配列の配列」ではなく `StackSnapshot[]` になりました。これにより、分岐はフレームだけに削減されるのではなく、`loop` や `tag` を伴った完全な形で渡されます。`branches[i][0]` は `branches[i].frames[0]` になります。この型は読み取り専用のスナップショット型であるため、並行フィールドを新設せず、構造を直接修正しました
 
 ## 0.17.1
 

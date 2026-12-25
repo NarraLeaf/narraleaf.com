@@ -26,7 +26,7 @@ description: NarraLeaf-React 各版本间的破坏性变更与不兼容改动，
 ## 0.36.0
 
 - [`ThroughColor`](/zh/docs/narraleaf-react/core/animation/transition/through-color) 和 [`Exposure`](/zh/docs/narraleaf-react/core/animation/transition/exposure) 的 `hold` 已弃用，改用 `holdMs`，单位是毫秒而不是占总时长的比例。没有 `holdMs` 时 `hold` 仍然被读取，所以不会编译不过
-- **同一个 `hold` 值现在会比以前保持得久。** 那个比例从来就不是它自称的比例：在默认缓动下，标称 30% 的保持实际只占墙上时间的 **17.8%**，所以全默认的 `ThroughColor` 跑在 300ms 上时纯色只保持了 53 毫秒。按旧行为调过节奏的转场会明显变慢；改用 `holdMs` 直接写你想要的长度
+- **同一个 `hold` 值现在会比以前保持得久。** 那个比例从来就不是它自称的比例：在默认缓动下，标称 30% 的保持实际只占墙上时间的 **17.8%**，所以全默认的 `ThroughColor` 跑在 300ms 上时纯色只保持了 53 毫秒。按旧行为调整过节奏的转场会明显变慢；可使用 `holdMs` 直接指定所需时长
 
 ## 0.35.0
 
@@ -75,7 +75,7 @@ description: NarraLeaf-React 各版本间的破坏性变更与不兼容改动，
 
 ## 0.19.1
 
-- `StackFrameSnapshot.branches` 现在是 `StackSnapshot[]`，不再是「帧数组的数组」，因此一个分支会完整地到达——连同它的 `loop` 和 `tag`——而不是被削减成它的帧。`branches[i][0]` 变成 `branches[i].frames[0]`。这个类型是实验性且只读的，所以选择直接纠正它，而不是另开一个平行字段
+- `StackFrameSnapshot.branches` 现在是 `StackSnapshot[]`，不再是「帧数组的数组」，因此一个分支会完整地到达——连同它的 `loop` 和 `tag`——而不是被削减成它的帧。`branches[i][0]` 变成 `branches[i].frames[0]`。该类型为只读快照类型，因此直接修正其结构，未新增并行字段
 
 ## 0.17.1
 
@@ -85,8 +85,8 @@ description: NarraLeaf-React 各版本间的破坏性变更与不兼容改动，
 ## 0.17.0
 
 - `onPreloadComplete`、`oncePreloadComplete`、`whenPreloadComplete()` 与 `event:preloaded.complete` 现在都在**进入游戏之前**触发——此时菜单可能还在屏幕上——而不是在 `newGame()` 挂载出场景之后。入口场景在故事被加载时就已被注册为预加载场景，这正是本次发布的目的。这不会导致任何编译失败；只是回调运行的时刻变了
-  - 如果你用它来为**加载步骤**把关，它现在只会把这件事做得更好，无需改动
-  - 如果你用它来表示**「游戏内容已经上屏」**，请改用 `onFirstSceneReady` / `whenFirstSceneReady()`。这两者没有变化，仍然要求存在一个真正挂载的场景
+  - 用于**加载步骤**把关时，现有用法无需改动
+  - 用于表示**「游戏内容已经上屏」**时，请改用 `onFirstSceneReady` / `whenFirstSceneReady()`。这两者仍要求存在一个真正挂载的场景
   - 详见[预加载](/zh/docs/narraleaf-react/core/game/preload#该等哪个信号)
 
 ## 0.16.0
@@ -112,7 +112,7 @@ description: NarraLeaf-React 各版本间的破坏性变更与不兼容改动，
 
 ## 0.13.0
 
-- `SavedGame` 的 `store` 现声明为 [SerializedNamespaceData](/zh/docs/narraleaf-react/core/types/SerializedNamespaceData)，不再是 [StorableData](/zh/docs/narraleaf-react/core/types/StorableData)。它携带的一直是带标签的形式，错的只是声明。存档格式本身没有变化，已有存档仍可正常读取 —— 但如果你的代码直接读取 `savedGame.game.store` 并依赖旧的声明，现在会看到它一直以来实际拿到的带标签形状
+- `SavedGame` 的 `store` 现声明为 [SerializedNamespaceData](/zh/docs/narraleaf-react/core/types/SerializedNamespaceData)，不再是 [StorableData](/zh/docs/narraleaf-react/core/types/StorableData)。它携带的一直是带标签的形式，错的只是声明。存档格式本身没有变化，已有存档仍可正常读取 —— 但直接读取 `savedGame.game.store` 并依赖旧声明的代码，现在会看到它一直以来实际采用的带标签结构
 - 0.12.x 及更早版本写出的存档重新可以正确读取，但有一个例外：在受影响的版本上**读档后再存档**产生的存档，其中的值在磁盘上被打了两层标签，而这无法与游戏真正存入的值区分开。此类存档不会被修复
 - `image.darken(darkness, duration)` 现在会在 `duration` 内播放动画，而不再立即生效。此前只有同时传入缓动函数时动画才会运行，否则 `duration` 会被静默丢弃。若需要旧的瞬间生效行为，请传入 `0` 作为 `duration`
 

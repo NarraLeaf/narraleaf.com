@@ -1,0 +1,32 @@
+---
+title: Import a project
+description: Upload a Studio project to Team or import an .nlspkg package from the web console
+---
+
+Team supports two import paths: upload a local project from a signed-in Studio, or import a Studio-exported `.nlspkg` package from the web console.
+
+## Upload from Studio
+
+1. Sign in to the target Team server in Studio.
+2. Find the local project in the launcher's project list.
+3. Open the project action menu and choose **Upload to this server…**.
+4. Confirm the upload. The project's content and version history are written to the server, and the local folder remains the working copy.
+5. Add project members from the web console.
+
+The upload is offered only for local projects that are not yet connected to a server. A team project that already belongs to a server does not show this action.
+
+## Import from a package
+
+1. In Studio, choose **File → Export Project** to create an `.nlspkg` package.
+2. Open **Import a project** in the web console.
+3. Choose or drop the `.nlspkg` file.
+4. Enter the display name, project name and description.
+5. Submit to create the corresponding team project.
+
+Project names are 1 to 64 characters of letters, digits, dots, hyphens and underscores, and must start with a letter or digit. The display name is set separately and can be changed after import; the project name cannot be changed after creation. Packages are limited to 8 GB; empty projects cannot be imported.
+
+## Name conflicts and failure handling
+
+If a project name is still held by a project removed from the list, restore the old project or have an operator permanently delete it to free the name.
+
+When an import fails, the server handles temporary upload content according to the cleanup status. If the interface reports an unknown result, check the project list and the history of a project with the same name before retrying.

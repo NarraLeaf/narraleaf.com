@@ -8,7 +8,7 @@ export default async function Layout({ children, params }: LayoutProps<'/[lang]/
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <LandingLayout lang={lang} active="project" path="/project" className="project-hub">
+    <LandingLayout lang={lang} active="project" path="/project">
       {children}
     </LandingLayout>
   );

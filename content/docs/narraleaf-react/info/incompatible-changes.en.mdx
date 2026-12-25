@@ -75,7 +75,7 @@ For complete changes, see the [CHANGELOG](https://github.com/NarraLeaf/narraleaf
 
 ## 0.19.1
 
-- `StackFrameSnapshot.branches` is now `StackSnapshot[]` rather than an array of frame arrays, so a branch arrives whole — with its `loop` and `tag` — instead of being reduced to its frames. `branches[i][0]` becomes `branches[i].frames[0]`. The type is experimental and read-only, which is why it was corrected rather than duplicated into a parallel field
+- `StackFrameSnapshot.branches` is now `StackSnapshot[]` rather than an array of frame arrays, so a branch arrives whole — with its `loop` and `tag` — instead of being reduced to its frames. `branches[i][0]` becomes `branches[i].frames[0]`. The type is a read-only snapshot type, so its shape was corrected directly rather than duplicated in a parallel field
 
 ## 0.17.1
 

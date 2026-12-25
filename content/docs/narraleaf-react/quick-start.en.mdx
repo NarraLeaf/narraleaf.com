@@ -1,38 +1,36 @@
-﻿---
-title: "Quick Start"
-description: Creating a first Visual Novel with the nlr-skeleton template, running it locally, and where to go next.
 ---
-NarraLeaf-React is easy to understand and use. This guide will help you create your first Visual Novel with NarraLeaf-React.
+title: "Quick Start"
+description: Create and run a first NarraLeaf-React 1.5.1 project with the bundled template, then continue with the core documentation.
+---
+This guide explains how to create and run a first NarraLeaf-React 1.5.1 project with the bundled template
 
-## Create Your First Visual Novel
-
-Now it's time to create your first Visual Novel with NarraLeaf-React.
+## Create a Project
 
 <Steps>
 <Step>
 
-### Create a new React app
+### Install the Skill and template
 
-First, create a new app from the `nlr-skeleton` template.
-
-Navigate to the directory where you want to create your app and run the following command:
+The NarraLeaf-React 1.5.1 template is included in the `narraleaf-react` Skill in the `NarraLeaf/Skills` repository and targets React 19 and Motion 11
 
 ```bash
-npx nlr-skeleton@latest my-project
+npx skills add NarraLeaf/Skills -g --skill narraleaf-react
 ```
 
-Then move into the folder and install the current engine. The template pins an older release:
+The Skill installation command requires Node.js 22.20 or later
+
+Replace `<skill-dir>` with the installed Skill directory, then create the project:
 
 ```bash
+node "<skill-dir>/scripts/scaffold.mjs" --dir ./my-project --name "My Project"
 cd my-project
-npm install narraleaf-react@latest
+npm install
 ```
+
 </Step>
 <Step>
 
-### Run the app
-
-To preview the app, run the app using the following command:
+### Run the development server
 
 <Tabs items={['npm', 'yarn', 'pnpm']}><Tab value="npm">
         ```bash
@@ -50,60 +48,34 @@ To preview the app, run the app using the following command:
         ```
 </Tab></Tabs>
 
-You can visit `http://localhost:3000` to see your first Visual Novel.
+The development server runs at `http://localhost:5173` by default
+
 </Step>
 </Steps>
 
-Congratulations! You've created your first Visual Novel with NarraLeaf-React.
-
-You can edit the `src/lib/story.ts` file to create your own story!
+Edit `src/story.ts` to author scenes, characters, dialogue and choices
 
 ## Next Steps
-
-Now you've learned the basic concepts of NarraLeaf-React. 
-
-### Basic Tutorial
-
-You can start learning some basic functionalities of NarraLeaf-React.
 
 <Cards>
     <Card
         title="Basic"
-        description="Learn more about the basics of NarraLeaf-React."
+        description="Learn the core functionality of NarraLeaf-React"
         href="/docs/narraleaf-react/basic"
     />
-</Cards>
-
-### Solutions
-
-If you are looking for some solutions to common problems, you can start learning some solutions.
-
-<Cards>
     <Card
         title="Solutions"
-        description="Learn more about the solutions of NarraLeaf-React."
+        description="Implementation patterns for common requirements"
         href="/docs/narraleaf-react/solutions"
     />
-</Cards>
-
-### API Reference
-
-If you are advanced developer or you are looking for API reference, you can start learning constructing the story using abstract classes.
-
-<Cards>
     <Card
-        title="Core"
-        description="Learn more about the core concepts of NarraLeaf-React."
+        title="Core API"
+        description="Build stories with abstract classes"
         href="/docs/narraleaf-react/core"
     />
-</Cards>
-
-Or start displaying the story using the player component.
-
-<Cards>
     <Card
         title="Player"
-        description="Learn more about the Player component."
+        description="Render a story with the player component"
         href="/docs/narraleaf-react/player"
     />
 </Cards>

@@ -1,16 +1,16 @@
-﻿---
+---
 title: "NarraLeaf-React 核心"
 description: NarraLeaf-React 的元素、动画与 Game 类，及场景与动作如何组成故事
 ---
 核心是 NarraLeaf-React 的主体，提供了用 React 创作视觉小说的基本构建块
 
-如果你还没读过[快速开始](/zh/docs/narraleaf-react/quick-start)，建议先读一遍，它会帮你理解 NarraLeaf-React 的基本概念
+尚未阅读[快速开始](/zh/docs/narraleaf-react/quick-start)时，建议先了解 NarraLeaf-React 的基本概念
 
-如果你要找的是 `Player`、`GameProviders` 或 `Stage` 这类组件，它们在[播放器](/zh/docs/narraleaf-react/player)部分
+如需查找 `Player`、`GameProviders` 或 `Stage` 这类组件，请参阅[播放器](/zh/docs/narraleaf-react/player)部分
 
 ## 核心
 
-核心是 NarraLeaf-React 的主要功能，你可以用它的抽象类来编写剧本，它由三部分组成：
+核心提供 NarraLeaf-React 的主要功能，可通过抽象类编写剧本，由三部分组成：
 
 [元素](/zh/docs/narraleaf-react/core/elements)是 NarraLeaf-React 的基本构建块，用于在故事中产生动作
 [动画](/zh/docs/narraleaf-react/core/animation)用于为元素制作复杂动画
@@ -18,7 +18,7 @@ description: NarraLeaf-React 的元素、动画与 Game 类，及场景与动作
 
 ## 核心概念
 
-动手之前，先了解 NarraLeaf-React 的几个核心概念
+开始编写前，先了解 NarraLeaf-React 的几个核心概念
 
 NarraLeaf 基于**场景**、**元素**和**动作**三个概念
 
@@ -98,13 +98,13 @@ scene1.action([
     </Folder>
 </Files>
 
-如你所见，这些就是 NarraLeaf-React 的基本元素，下一节我们会用它们写一段剧本
+上述内容构成 NarraLeaf-React 的基本元素，下一节将使用这些元素编写一段剧本
 
 ### 动作
 
 动作是 NarraLeaf-React 中最重要的概念
 
-你在元素上调用的每个方法都会产生一个**动作**。动作负责执行显示台词、播放声音、更换背景等操作。NarraLeaf-React 只会执行这些**动作**
+在元素上调用的每个方法都会产生一个**动作**。动作负责执行显示台词、播放声音、更换背景等操作。NarraLeaf-React 只执行这些**动作**
 
 例如，用 `character.say` 显示台词：
 
@@ -149,13 +149,13 @@ story.entry(scene1);
 export default story;
 ```
 
-把 `Player` 组件放进 React 应用时，导入故事并传给 `Player` 即可，我们稍后会讲到这一步
+将 `Player` 组件放入 React 应用时，导入故事并传给 `Player` 即可，后文将说明具体步骤
 
 ## 创建故事
 
 ### 构建故事
 
-故事是 NarraLeaf-React 中最重要的概念。你可以在一个 TypeScript 文件里定义故事并导出
+故事是 NarraLeaf-React 的核心概念，可在 TypeScript 文件中定义并导出
 
 ```ts
 import {Story,Scene} from "narraleaf-react";
@@ -194,7 +194,7 @@ export default function App() {
 
 ### 添加动作
 
-要在屏幕上显示内容，你需要向故事添加动作
+要在屏幕上显示内容，需向故事添加动作
 
 最基本的动作容器是 `场景`，可以这样创建：
 
@@ -232,9 +232,7 @@ scene1.action([
 
         // 创建一个故事
         const story = new Story("My Story");
-        const scene1 = new Scene("Scene 1", {
-            background: "https://via.placeholder.com/1920x1080",
-        });
+        const scene1 = new Scene("Scene 1");
 
         // 定义你的角色
         const character1 = new Character("Character 1");
@@ -286,7 +284,7 @@ scene1.action([
 
 ## 下一步
 
-用 NarraLeaf-React 创作复杂的故事吧。阅读[元素](/zh/docs/narraleaf-react/core/elements)部分，学习如何构建更复杂的动作
+使用 NarraLeaf-React 构建更复杂的故事。阅读[元素](/zh/docs/narraleaf-react/core/elements)部分，学习如何组织更复杂的动作
 
 <Cards>
     <Card

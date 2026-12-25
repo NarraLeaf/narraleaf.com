@@ -2,7 +2,7 @@
   & .hero.react-hero {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
-    align-items: start;
+    align-items: center;
     gap: clamp(28px, 4vw, 64px);
     width: min(92%, 1400px);
     margin-inline: auto;
@@ -38,10 +38,6 @@
     & h1 span {
       color: var(--accent);
     }
-    & > .react-code-panel {
-      grid-column: 1 / -1;
-      margin-top: 8px;
-    }
   }
   & .react-lead {
     max-width: 610px;
@@ -60,88 +56,42 @@
     }
   }
   & .react-code-panel {
-    display: flex;
-    flex-direction: column;
+    position: absolute;
+    z-index: 1;
+    top: var(--code-top);
+    right: 0;
+    bottom: 0;
+    left: var(--stack-offset);
     min-width: 0;
     border: 1px solid #263743;
-    border-radius: 16px;
-    background: #10171f;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #101b24f2, #0a1117f2);
+    box-shadow:
+      0 18px 48px #0006,
+      inset 0 1px #ffffff08;
+    color: #c9d1d9;
     text-align: left;
+    opacity: 0.88;
+    filter: saturate(0.78) brightness(0.84);
     overflow: hidden;
-  }
-  & .react-code-tabs {
-    display: flex;
-    align-items: stretch;
-    gap: 2px;
-    padding: 6px;
-    border-bottom: 1px solid #24333f;
-    overflow-x: auto;
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-  & .react-code-tab {
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    padding: 8px 11px;
-    border: 0;
-    border-radius: 10px;
-    color: #9eb0be;
-    background: transparent;
-    text-align: left;
-    line-height: 1.2;
-    & span {
-      color: inherit;
-      font-family:
-        ui-monospace,
-        SFMono-Regular,
-        Menlo,
-        Monaco,
-        Consolas,
-        'Liberation Mono',
-        monospace;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    & small {
-      color: #738897;
-      font-size: 10px;
-      font-weight: 500;
-    }
-    &:hover {
-      background: #ffffff08;
-      color: #e5f1f6;
-    }
-    &[aria-selected='true'] {
-      background: #1d2e3a;
-      color: #f2f9fc;
-      box-shadow: inset 0 0 0 1px #ffffff0d;
-      & small {
-        color: #a8c3d2;
-      }
-    }
-    &:focus-visible {
-      outline-offset: -2px;
-    }
-  }
-  & .react-code-panels {
-    flex: 1;
-    min-height: 0;
-  }
-  & .react-code-panel-body {
-    max-height: 390px;
-    overflow: auto;
     scrollbar-color: #3d5868 transparent;
-    &[hidden] {
-      display: none;
+    transition:
+      opacity 0.25s ease,
+      filter 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+    &:hover,
+    &:focus-within {
+      z-index: 3;
+      border-color: #36586a;
+      opacity: 1;
+      filter: none;
+      box-shadow: 0 24px 64px #000a;
+      overflow: auto;
     }
-    &:focus-visible {
+    &:focus-within {
       outline: 2px solid #69daf8;
-      outline-offset: -3px;
+      outline-offset: 3px;
     }
     & pre {
       margin: 0;
@@ -151,6 +101,7 @@
       line-height: 1.62;
       text-align: left;
       white-space: pre;
+      outline: none;
     }
     & code {
       display: block;
@@ -173,44 +124,28 @@
     }
   }
   & .react-hero-preview {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 12px;
+    --stack-offset: clamp(16px, 2.1vw, 26px);
+    --stack-peek: clamp(56px, 5.6vw, 70px);
+    --code-top: clamp(44px, 4vw, 56px);
+    position: relative;
+    isolation: isolate;
     min-width: 0;
-  }
-  & .react-preview-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 4px;
-    color: #dbeef4;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    & small {
-      margin-left: auto;
-      color: #7f97a6;
-      font-size: 11px;
-      font-weight: 500;
+    padding-bottom: var(--stack-peek);
+    &:has(.react-code-panel:hover, .react-code-panel:focus-within) .react-player {
+      filter: saturate(0.82) brightness(0.78);
     }
-  }
-  & .react-live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #73e6b0;
-    box-shadow: 0 0 12px #73e6b0;
   }
   & .react-player {
     position: relative;
-    width: 100%;
+    z-index: 2;
+    width: calc(100% - var(--stack-offset));
     min-width: 0;
     aspect-ratio: 16 / 9;
     border-radius: 16px;
     background: #08151b;
     box-shadow: 0 18px 48px #0006;
     overflow: hidden;
+    transition: filter 0.25s ease;
     &::before {
       content: '';
       position: absolute;
@@ -394,81 +329,11 @@
     margin-top: 48px;
     text-align: left;
   }
-  & .react-card {
-    position: relative;
-    padding: clamp(26px, 3vw, 38px);
-    border: 1px solid #283945;
-    border-radius: 22px;
-    background: linear-gradient(145deg, #18222d, #11171f);
-    overflow: hidden;
-    transition:
-      transform 0.3s ease,
-      border-color 0.3s ease;
-    &::after {
-      content: '';
-      position: absolute;
-      inset: -35% -20% auto auto;
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #82dff414, transparent 68%);
-      pointer-events: none;
-    }
-    &:hover {
-      transform: translateY(-3px);
-      border-color: #3a596b;
-    }
-  }
-  & .react-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 28px;
-    & svg {
-      width: 28px;
-      height: 28px;
-      color: var(--accent);
-    }
-  }
-  & .react-card-index {
-    color: #6e8797;
-    font-family:
-      ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Monaco,
-      Consolas,
-      'Liberation Mono',
-      monospace;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-  }
-  & .react-card h3,
-  & .react-foundation-item h3 {
-    font-size: clamp(20px, 1.8vw, 26px);
-    font-weight: 600;
-    line-height: 1.32;
-  }
-  & .react-card p {
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.7;
-    text-wrap: pretty;
-  }
   & .react-foundation-panel {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 18px;
     margin-top: 48px;
-    padding: clamp(14px, 2vw, 22px);
-    border: 1px solid #273a46;
-    border-radius: 28px;
-    background:
-      radial-gradient(ellipse at 50% 0%, #17303b99, transparent 65%),
-      #0d141b;
-    box-shadow: 0 24px 70px #0006;
   }
   & .react-foundation-item {
     padding: clamp(22px, 2.4vw, 30px);
@@ -480,8 +345,9 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      margin-top: 16px;
       font-size: clamp(19px, 1.55vw, 23px);
+      font-weight: 600;
+      line-height: 1.32;
       & svg {
         width: 22px;
         height: 22px;
@@ -555,24 +421,11 @@
       border-bottom: 0;
     }
   }
-  & .react-table-note {
-    margin-top: 14px;
-    color: #8499a8;
-    font-size: 13px;
-    line-height: 1.6;
-    text-align: center;
-  }
   & .react-ai {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: clamp(32px, 5vw, 72px);
-    padding: clamp(34px, 5vw, 68px);
-    border: 1px solid #293d4a;
-    border-radius: 30px;
-    background:
-      radial-gradient(ellipse at 5% 0%, #193a46aa, transparent 55%),
-      #0e161d;
     text-align: left;
     & h2 {
       margin-top: 0;
@@ -815,7 +668,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     & .react-player iframe,
-    & .react-card,
+    & .react-player,
+    & .react-code-panel,
     & .react-resource,
     & .react-faq summary svg {
       transition: none;
@@ -827,6 +681,7 @@
     }
   }
   @media (max-width: 960px) {
+    & .react-scenario-grid,
     & .react-foundation-panel,
     & .react-ai {
       grid-template-columns: 100%;
@@ -860,7 +715,6 @@
       width: 100%;
       margin-inline: auto;
     }
-    & .react-scenario-grid,
     & .react-resource-list {
       grid-template-columns: 100%;
     }
@@ -893,11 +747,9 @@
       }
     }
     & .react-code-panel {
-      border-radius: 18px;
-    }
-    & .react-code-panel-body {
-      max-height: 320px;
+      border-radius: 16px;
       & pre {
+        padding: 14px 0;
         font-size: 11.5px;
       }
     }
@@ -905,18 +757,9 @@
       gap: 14px;
       margin-top: 32px;
     }
-    & .react-card {
-      padding: 24px;
-      border-radius: 18px;
-    }
-    & .react-card-top {
-      margin-bottom: 20px;
-    }
     & .react-foundation-panel {
-      gap: 10px;
+      gap: 14px;
       margin-top: 32px;
-      padding: 10px;
-      border-radius: 22px;
     }
     & .react-foundation-item {
       padding: 22px;
@@ -927,8 +770,6 @@
     }
     & .react-ai {
       margin-top: 72px;
-      padding: 30px 22px;
-      border-radius: 22px;
     }
     & .react-resource {
       min-height: 0;
@@ -991,18 +832,6 @@
           height: 14px;
         }
       }
-    }
-    & .react-code-tab {
-      padding: 7px 9px;
-      & span {
-        font-size: 11px;
-      }
-      & small {
-        font-size: 9.5px;
-      }
-    }
-    & .react-preview-bar small {
-      display: none;
     }
   }
   @media (max-width: 380px) {

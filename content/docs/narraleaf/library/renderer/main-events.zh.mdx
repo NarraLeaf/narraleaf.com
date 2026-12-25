@@ -29,7 +29,7 @@ app.onReady(async () => {
 
 ## requestMain
 
-当你愿意在调用点提供泛型 request/response 类型时，可以使用 `requestMain` 做简单调用
+在调用点提供泛型 request/response 类型时，可以使用 `requestMain` 执行简单调用
 
 ```ts
 import { requestMain } from "narraleaf/renderer";
@@ -50,4 +50,4 @@ const result = await requestMain<{ id: string }, { ok: boolean }>(
 
 ## 更底层的 IPC
 
-NarraLeaf 内部通过 preload bridge 实现这些调用。那些内置 IPC 契约属于框架管线；除非你正在扩展 NarraLeaf 本身，否则请使用上面的用户事件 API
+NarraLeaf 内部通过 preload bridge 实现这些调用。那些内置 IPC 契约属于框架管线；除非正在扩展 NarraLeaf 本身，否则使用上面的用户事件 API

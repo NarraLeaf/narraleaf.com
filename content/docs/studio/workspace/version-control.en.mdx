@@ -1,0 +1,52 @@
+---
+title: Version control
+description: Manage project versions with checkpoints, commits, history, server synchronization, and conflict resolution
+---
+
+Version control records a project at a point in time and supports restore, comparison, and exchange with a server. History is stored in the project folder, and version control is optional for each project.
+
+<Figure
+    src="/static/img/docs/studio/en/version-control.webp"
+    alt="Version control panel showing the current version, history list, commit button, and server synchronization state"
+/>
+
+## Checkpoints and commits
+
+Studio records **checkpoints** automatically at the configured interval, every 15 minutes by default and only when changes exist. Checkpoints are also recorded before closing the workspace, building, restoring, and starting a live session.
+
+**Commit version** creates an explicitly labelled version. Commits only append to history and never replace or delete existing versions. Before committing, review current changes in the version panel and inspect differences by file, scene, line, character, and asset.
+
+| Action | Effect |
+| --- | --- |
+| Commit version | Create a version of the current project state with author information |
+| Check changes | Compute differences between current content and the previous version |
+| Show checkpoints | Show or hide automatic checkpoints in history |
+| Restore to this version | Replace project files with the selected version after recording the current state |
+
+## History and restore
+
+The version rail, project switcher menu, and status bar expose the current version and history. While viewing a historical version, the project is read-only; editing resumes after leaving history view.
+
+Before restoring, Studio records the current state as a checkpoint, replaces version-controlled files with the target version, and commits the result as a new version. Restore never deletes existing versions and reports clearly whether files were already replaced if a later step fails.
+
+## Branches, synchronization, and merge
+
+A version-control server exchanges versions through manual actions:
+
+- **Push to server** uploads committed local versions
+- **Fetch from server** downloads server versions and merges them locally
+- When both sides have new versions, fetch first and then push
+- When automatic merging completes, commit one version to finish the merge
+- When the same part of a file changed on both sides, the merge pauses for per-item choices
+
+## Conflict resolution
+
+When conflicts exist, the version panel lists the files that require decisions and keeps the project frozen until every conflict is resolved. Both sides appear side by side, with whole-file choices and per-change choices for document formats that support structured merging.
+
+Selections are stored in a merge draft and are not written to the project on every click. **Complete merge** flushes pending writes, applies the choices, settles the merge, and commits the result. If the window closes first, the project remains in its pre-merge state and the draft can be resumed later.
+
+## Differences from Team projects
+
+For Team projects, the Team server stores current documents and history, and edits synchronize in real time without local push, fetch, and merge controls. Offline edits queue locally and are sent after reconnection; edits the server cannot apply appear in the conflict list.
+
+Personal projects can connect to a version-control server and synchronize manually. For Team connections, members, and server management, see [NarraLeaf Team](/docs/team).

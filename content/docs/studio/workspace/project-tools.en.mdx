@@ -1,0 +1,55 @@
+---
+title: Project tools
+description: Maintain a project with global search and replace, page overview, dashboard, and project cleanup
+---
+
+Studio provides project-wide search, page overview, dashboard, and cleanup tools. They appear in different panels but all operate on the whole project rather than only the active editor.
+
+## Search and replace
+
+The **Search** panel searches the whole project across scenes, characters, story text, UI text, assets, and blueprints. The title-bar search entry and command-palette search mode use the same index.
+
+- Supports **Case sensitive**, **Whole word**, and **Regular expression**, with immediate feedback for invalid expressions
+- Results are grouped by content type and can be filtered or expanded
+- **Replace** expands the replacement row; **Replace all** first computes a complete plan and shows the occurrence count
+- Replacement is applied as one plan and is rejected with a re-search prompt if project content changed after searching
+- After replacing all, press `Ctrl+Z` in the search panel to undo replacements across scenes; scenes modified again after replacement are not reverted
+- Single-line replacements can be performed directly from a search result
+
+## Page overview
+
+Open **Page overview** from the page-list card, page context menu, blueprint overview, or command palette. It shows pages and their widgets side by side, with connections to destination pages, stories, end actions, or dynamic targets.
+
+| Control | Effect |
+| --- | --- |
+| Jump connections | Show relationships from pages and widgets to other pages or stories |
+| Ownership connections | Show widget ownership by pages or containers |
+| All elements | Include non-interactive widgets |
+| Collapse all | Collapse all logic groups |
+| Arrange | Return all nodes to the automatic layout |
+
+The canvas supports pan, zoom, and node dragging. Dragging a widget preview moves the widget on the page; widgets arranged by stack containers, scroll areas, or lists must be adjusted on the canvas. A logic group with a single jump can change its target directly in **Jump to**; other logic is edited in the blueprint. Changes enter the page undo history.
+
+## Project dashboard
+
+The **Dashboard** is first in the activity rail and opens as a tab. It summarizes project scale, character dialogue, the last 30 days of writing activity, build records, structure, and localization progress.
+
+- Scale covers scenes, dialogue lines, words, characters, assets, blueprint nodes, UI surfaces, and variables
+- Writing activity covers words written, active time, edit count, and writing streak
+- Build records show the latest build and history and can open a build report
+- Dashboard statistics stay on this machine; word counts include story text only
+- The footer can show the dashboard whenever the workspace opens and can clear this project's writing and build statistics
+
+## Project cleanup
+
+**Run > Clean up project** scans the whole project and shows the amount each task would touch. Unchecked tasks and tasks with nothing to do are not run.
+
+| Task | Description |
+| --- | --- |
+| Clear project cache | Checked by default; removes rebuildable build, preview, and resource caches |
+| Delete unused assets | Lists unreferenced assets; assets that may be selected at runtime must be checked manually |
+| Delete unconnected blueprint nodes | Removes nodes not connected to an event or unable to execute |
+| Delete orphan comments | Removes comment threads whose story line no longer exists |
+| Delete orphan translations | Removes translations without source text; this action cannot be undone |
+
+If a story cannot be read, comment and translation cleanup are disabled and the story is shown. If a build or preview is using the project cache, cache cleanup is disabled. The result reports each task's count and the total outcome.

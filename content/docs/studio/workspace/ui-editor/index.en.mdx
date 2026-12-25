@@ -37,6 +37,22 @@ An interface opens as a tab: the UI Outline on the left, the canvas in the cente
 
 The canvas never crops: the runtime always fits the whole stage inside the window, so what falls outside the safe area stays visible on some devices.
 
+### Layers
+
+The UI Outline lists every layer in the current interface. Drag a layer to change its draw order; double-click it or press `F2` / `Enter` to rename it. The context menu also offers Rename. The lock button beside a layer locks it: a locked layer and its children cannot be picked on the canvas or moved, resized, or rotated there, but can still be selected from the outline and edited in Properties. The eye button hides a layer on the canvas only and does not change its visibility in the game.
+
+### Align, distribute, and transform
+
+The canvas toolbar, context menu, and layer outline provide align and distribute commands. Alignment uses the selection's bounding box as its reference; distribution supports horizontal and vertical spacing.
+
+Drag a widget to move it, and drag its handles to resize it. Drag outside a corner or edge midpoint of the selection frame to rotate; hold `Shift` to rotate in 15° steps. When a widget is selected, its width and height appear below the selection frame. Alignment guides during a drag extend only to the widgets taking part in the alignment and show the gap to the nearest widget. Hold `Alt` (`Option` on macOS) and hover over another layer to measure the distance from the selected element to that layer; over empty space, the distance is measured to the parent container.
+
+### Auto layout
+
+A container can turn on **Auto layout** in Properties. **Flow** supports free, vertical stack, horizontal stack, and scroll. Stack modes support wrapping, main- and cross-axis alignment, gap, and padding; scroll mode sets the scroll axis. **Clip content** controls whether content beyond the container bounds is clipped.
+
+With multiple widgets selected on the canvas or in the outline, choose **Add auto layout** from the context menu to wrap them in a stack container. A selected free container can also be converted directly to auto layout.
+
 ## Words
 
 A Text's content, a Button's label and a Text Input's placeholder each take their words from one source, chosen in Properties: **Direct**, **Translation key**, or, for a Text and a Button, **Blueprint Value**.

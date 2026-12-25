@@ -3,7 +3,9 @@ import { type Locale } from '@/lib/i18n';
 
 export function PostMeta(props: { post: BlogPost; locale: Locale }) {
   const { post, locale } = props;
-  const { date, authors, draft } = post.data;
+  const { authors, draft } = post.data;
+  // Preview mode serialises frontmatter dates to strings; normalise both shapes.
+  const date = new Date(post.data.date);
 
   return (
     <p className="blog-meta">

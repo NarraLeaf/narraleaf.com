@@ -3,38 +3,38 @@ title: List
 description: 列表控件的运行时内容、选中项、滚动位置和条目上下文
 ---
 
-List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、选中项和滚动位置。当行是在游戏运行时才决定的——存档槽、对话记录、设置菜单——而不是在检视器里一次性写好时，就用它们。把数组和对象整理成最终形状的工作仍然留在 [Data](/zh/docs/studio/blueprint/nodes/data)
+List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、选中项与滚动位置。当行内容需要在游戏运行时确定（例如存档槽、对话记录或设置菜单），而不是在检视器中一次编写时，应使用这些节点。将数组与对象整理为最终结构的工作仍由 [Data](/zh/docs/studio/blueprint/nodes/data) 负责
 
 <Figure
     src="/static/img/docs/studio/zh/node-list.webp"
-    alt="列表自己的蓝图中，创建浮窗里的列表分类"
+    alt="列表自身的蓝图中，创建浮窗里的列表分类"
 />
 
 ## 约定
 
-- **List 渲染的是运行时条目数组。** `Set List Content`（设置列表内容）写入的是实例级的运行时数组；`Append`、`Insert`、`Remove`、`Clear` 和 `Refresh` 更新的是同一份存储。条目按 JSON-safe 形式保存，因此撑不过一次 JSON 往返的东西在写入时就会丢掉
-- **`itemsBinding` 只是 fallback。** 没有写入过运行时条目时才读取元素的 items binding；连 binding 也没有时，由检视器里**列表内容**写好的行顶上；那里也没有行时，按**占位行数**生成字段取默认值的行。对运行时存储的第一次写入就终结了这条 fallback
-- **改写节点会把 fallback 固化下来。** 除 `Set List Content` 和 `Clear List` 之外的每个改写节点都会先读当前条目、再把整个数组写回去。在一个从未被写入过的 List 上，这次读取取自 fallback，而这次写回把该快照变成了运行时条目——从此 binding 不再生效
-- **卸载会清空实例。** List 实例完全卸载时，运行时条目、选中项和待处理的滚动指令都会被丢弃。系统不会替你持久化；把内容写进变量或状态，并在 List 回来时显式恢复
+- **List 渲染的是运行时条目数组。** `Set List Content`（设置列表内容）写入的是实例级的运行时数组；`Append`、`Insert`、`Remove`、`Clear` 和 `Refresh` 更新的是同一份存储。条目按 JSON-safe 形式保存，因此无法通过一次 JSON 往返的值会在写入时被丢弃
+- **`itemsBinding` 仅作为 fallback。** 仅当尚未写入运行时条目时，才读取元素的 items binding；若 binding 也不存在，则使用检视器中**列表内容**编写的行；若仍无行，则按**占位行数**生成使用字段默认值的行。首次写入运行时存储后，该 fallback 不再生效
+- **改写节点会将 fallback 固化为运行时内容。** 除 `Set List Content` 与 `Clear List` 外，每个改写节点都会先读取当前条目，再写回整个数组。在从未写入过的 List 上，该读取来自 fallback，而写回会将该快照转为运行时条目，此后 binding 不再生效
+- **卸载会清空实例。** List 实例完全卸载时，运行时条目、选中项与待处理滚动指令都会被丢弃。系统不会替作者持久化；应将内容写入变量或状态，并在 List 重新挂载时显式恢复
 - **读取是纯节点，改写是 latent。** 每个改写节点都会挂起执行，直到改写完成
 - **内容与选中项的写入会排队触发 flush，滚动节点不会。** 滚动节点只是记录一个供渲染器消费的意图，因此不会重新跑那些由 flush 驱动的工作
-- **这些都是 Self 节点。** 它们作用于拥有当前图的 list-like 控件——`nl.list`、`nl.notification.list`、`nl.choice.list`、`nl.nvl.list`——并且没有目标引脚。要操作另一个 List，请使用 [Element](/zh/docs/studio/blueprint/nodes/element) 分类下的 `blueprint.element.list.*` 对应节点，它们带有 `list` 输入，且只在当前图中已存在绑定到 `nl.list` 的节点时才出现
-- **条目上下文需要某一行处于作用域内。** 三个 `Get List Item …` 节点与 `Get List Item Props` 只出现在可能有某一行处于作用域的地方：List item template 内部元素所拥有的蓝图，读取的是该元素当前渲染所处的那个条目作用域；List 自己的蓝图，其中 `Item Click`、`Item Hover`、`Item Render` 与 `Selection Changed` 各自针对一行运行；以及组件定义上的蓝图，因为组件的某次摆放可能位于某一行中。通过 `Call Fn` 从某一行调用的 fn 会带上这一行，所以 fn 体内的这些节点读到的也是这一行
+- **这些都是 Self 节点。** 它们作用于拥有当前图的 list-like 控件——`nl.list`、`nl.notification.list`、`nl.choice.list`、`nl.nvl.list`——并且没有目标引脚。若要操作另一个 List，应使用 [Element](/zh/docs/studio/blueprint/nodes/element) 分类下的 `blueprint.element.list.*` 对应节点，它们带有 `list` 输入，且只在当前图中已存在绑定到 `nl.list` 的节点时才出现
+- **条目上下文要求某一行处于作用域内。** 三个 `Get List Item …` 节点与 `Get List Item Props` 仅出现在可能有某一行处于作用域的位置：List item template 内部元素所拥有的蓝图，读取该元素当前渲染所在的条目作用域；List 自身的蓝图，其中 `Item Click`、`Item Hover`、`Item Render` 与 `Selection Changed` 各自针对一行运行；以及组件定义上的蓝图，因为组件某次放置可能位于某一行中。通过 `Call Fn` 从某一行调用的 fn 会携带该行，因此 fn 体内的这些节点也读取同一行
 - **读取行中的一个字段用 [`Get Field`](/zh/docs/studio/blueprint/nodes/data#get-field)（获取字段）。** 它属于 Data 分类，所有蓝图中都提供。在上述位置不连接**对象**时，读取当前行。该节点原名 `Get Item Field`，归在 List 分类下
-- **字段类节点指的是已声明的字段，不是 JSON 路径。** `Get Field`、`Set Item Field At`、`Find Item By Field` 与 `Sort List By Field` 从 List 为其条目声明的那些字段里挑，卡片存的是字段的稳定 id 而不是属性名——所以改属性名、调字段顺序，对图都毫无代价。深层路径仍然归 `Get JSON Field`。两个写入节点在没选字段时拒绝运行；两个读取节点则只是什么也答不出来
+- **字段类节点引用已声明的字段，而不是 JSON 路径。** `Get Field`、`Set Item Field At`、`Find Item By Field` 与 `Sort List By Field` 从 List 为条目声明的字段中选择，卡片保存字段的稳定 id 而不是属性名，因此修改属性名或调整字段顺序不会影响蓝图。深层路径仍由 `Get JSON Field` 处理。两个写入节点在未选择字段时拒绝运行；两个读取节点则不会返回结果
 - **行带有 List 的结构。** 结构在 List 的**编辑内容**中设置（见[列表](/zh/docs/studio/workspace/ui-editor#lists)）。`Get List Content`、`Get Item At`、`Find Item By Field`、`Get Selected Item` 与条目事件头的 `item` 给出该结构的行，因此在结局列表上，从 `Item Click` 的 `item` 拖出连线时会列出结局的字段。带 `list` 引脚的 Element 版本采用连入的 List 的结构
-- **缺少 List 字段的行会被报告。** `Set List Content`、`Append List Item`、`Insert List Item`、`Remove List Item` 与 `Set Selected Item` 接收该 List 结构的行。行中缺少 List 声明的字段，或字段类型不同时，画布上显示警告，项目检查报告**列表字段不一致**（`blueprint/list-shape-mismatch`），List 中这些字段显示为空。字段比 List 声明的多的行可以接受。只检查两边结构都已知的节点
-- **可见与启用节点各合为一组。** 浏览创建浮窗时，`Get Visible` 与 `Get Enabled` 合为一行**获取可见性或启用状态**，`Set Visible` 与 `Set Enabled` 合为一行**设置可见性或启用状态**。搜索时每个节点按自己的名称列出；已放置的卡片可用标题旁的 ▾ 在两者之间切换。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
+- **缺少 List 字段的行会被报告。** `Set List Content`、`Append List Item`、`Insert List Item`、`Remove List Item` 与 `Set Selected Item` 接收该 List 结构的行。行中缺少 List 声明的字段，或字段类型不同时，画布上显示警告，项目检查报告**列表字段不一致**（`blueprint/list-shape-mismatch`），List 中这些字段显示为空。字段多于 List 声明的行可以接受。仅检查两边结构均已知的节点
+- **可见与启用节点各合为一组。** 浏览创建浮窗时，`Get Visible` 与 `Get Enabled` 合为一行**获取可见性或启用状态**，`Set Visible` 与 `Set Enabled` 合为一行**设置可见性或启用状态**。搜索时每个节点按自身的名称列出；已放置的卡片可用标题旁的 ▾ 在两者之间切换。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
 
 <Callout type="warn">
-`Clear List` 写入的是一个空的运行时数组，而空数组同样算作已写入的内容——`itemsBinding` 不会回来，List 会一直空着，直到你再次写入条目。唯一能恢复 fallback 的是卸载 List 实例，而它会连同选中项和滚动状态一起丢弃
+`Clear List` 写入的是一个空的运行时数组，而空数组同样算作已写入的内容——`itemsBinding` 不会恢复，List 会始终保持为空，直到作者再次写入条目。唯一能恢复 fallback 的是卸载 List 实例，而它会连同选中项和滚动状态一起丢弃
 </Callout>
 
 ## Set List Content
 
 `blueprint.list.setItems` · Latent
 
-`Set List Content` 整体替换运行时条目数组。不是数组的值会被当成空数组写入，而不是被拒绝，因此一条接错的 `items` 连线会悄无声息地把 List 清空
+`Set List Content` 整体替换运行时条目数组。非数组值会按空数组写入，而不是被拒绝，因此错误连接的 `items` 连线会静默清空 List
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.appendItem` · Latent
 
-`Append List Item`（追加列表条目）读取当前条目，在末尾加一项，再把整个数组写回去
+`Append List Item`（追加列表条目）读取当前条目，在末尾添加一项，再写回整个数组
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.insertItem` · Latent
 
-`Insert List Item`（插入列表条目）在指定下标之前插入。下标会夹到 `0…length`，不是数字的下标则回退为末尾，因此越界位置不会抛错
+`Insert List Item`（插入列表条目）在指定下标之前插入。下标会夹到 `0…length`，不是数字的下标则回退为末尾，因此越界位置不会抛出错误
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.removeItem` · Latent
 
-`Remove List Item`（移除列表条目）移除第一个与 `item` JSON 等价的项——比较的是序列化后的值而不是引用，所以用相同字段重新构造出来的对象照样能匹配上。没有任何匹配时数组保持不变，执行继续从 `next` 走
+`Remove List Item`（移除列表条目）移除第一个与 `item` JSON 等价的项。比较依据序列化后的值而不是引用，因此使用相同字段重新构造的对象仍可匹配。无匹配时数组保持不变，执行继续从 `next` 继续
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.clear` · Latent
 
-`Clear List`（清空列表）写入一个空的运行时数组。除执行引脚对之外它没有别的引脚
+`Clear List`（清空列表）写入空运行时数组。除执行引脚对外没有其他引脚
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -106,7 +106,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.refreshItems` · Latent
 
-`Refresh List Items`（刷新列表条目）把当前条目原样写回去，从而重新渲染每一行，并刷新其后代读取的条目上下文。当变的是条目内部的内容——被就地改动的对象、行从状态里读到的值——而数组本身没变时，用它
+`Refresh List Items`（刷新列表条目）将当前条目原样写回，从而重新渲染每一行并刷新后代读取的条目上下文。当条目内部内容发生变化（例如对象被就地修改或行读取的状态值变化）而数组本身未变时，应使用该节点
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -117,7 +117,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.setSelectedIndex` · Latent
 
-`Set Selected Index`（设置选中下标）按传入值保存选中下标。它会截断为整数但不会夹取范围：落在当前条目之外的下标照样保留，`Get Selected Item` 对它输出 `null`。不是数字的下标解析为 `-1`
+`Set Selected Index`（设置选中下标）按传入值保存选中下标。该值会截断为整数但不会限制范围：超出当前条目范围的下标仍会保留，`Get Selected Item` 对其返回 `null`。非数字下标解析为 `-1`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -129,7 +129,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.setSelectedItem` · Latent
 
-`Set Selected Item`（设置选中项）找到第一个与 `item` JSON 等价的项并选中它的下标。没有任何匹配时，当前选中项保持不动——这是一次静默的 no-op，不是错误
+`Set Selected Item`（设置选中项）找到第一个与 `item` JSON 等价的项并选中其下标。无匹配时当前选中项保持不变；这是一次静默 no-op，而不是错误
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -164,7 +164,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.scrollToBottom` · Latent
 
-`Scroll To Bottom`（滚动到底部）为 List 的末尾排入一个滚动请求。和 `Append List Item` 搭配使用，可以让日志始终贴着最新一行
+`Scroll To Bottom`（滚动到底部）为 List 末尾排入滚动请求。与 `Append List Item` 配合使用，可让日志始终跟随最新一行
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -175,7 +175,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.setVisible` · Latent
 
-`Set Visible`（设置可见）设置控件的运行时可见性。这是 authored 的 `visible` 属性，不是 Displayable 的渲染开关——想让元素保持挂载、只用 `display: none` 藏起来时，看 [Displayable](/zh/docs/studio/blueprint/nodes/displayable) 里的 `Set Display`
+`Set Visible`（设置可见）设置控件的运行时可见性。这是 authored 的 `visible` 属性，不是 Displayable 的渲染开关；若需保持元素挂载并仅通过 `display: none` 隐藏，应使用 [Displayable](/zh/docs/studio/blueprint/nodes/displayable) 中的 `Set Display`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -199,7 +199,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.setItemFieldAt` · Latent
 
-写一行里的一个字段，这一行的其余部分和列表的其余部分都不动。它是把整行重写一遍而不是原地改：列表的内容是以副本形式交出去的，改你读到的那份不会让任何人渲染的东西发生变化
+写入行的单个字段，该行的其余部分与列表的其余部分保持不变。该节点会重写整行而不是原地修改：列表内容以副本形式返回，修改作者读取的副本不会改变渲染结果
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -214,13 +214,13 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 | --- | --- |
 | `Field` | 要写 List 条目的哪个字段。必填 |
 
-行不存在时是安静的空操作而不是错误：一张图往它刚拿到的那一行里写，是最普通的情形，而列表在它脚下缩短了不该把整条链停掉
+行不存在时不会执行操作，也不会报错：蓝图向刚获取的行写入属于常见情况，列表缩短不应中断整个执行链
 
 ## Sort List By Field
 
 `blueprint.list.sortByField` · Latent
 
-按条目的某个字段重排运行时条目并写回。排序是一次写入，所以它和其它改写节点一样会把 fallback 固化下来
+按条目的某个字段重排运行时条目并写回。排序属于一次写入，因此与其他改写节点一样会将 fallback 固化
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -231,7 +231,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 | 字段 | 说明 |
 | --- | --- |
-| `Field` | 按哪个条目字段排。必填 |
+| `Field` | 用于排序的条目字段。必填 |
 | `Direction` | `Ascending` 或 `Descending` |
 
 ## Get List Content
@@ -268,7 +268,7 @@ List 节点用于驱动当前私有蓝图所属列表控件的运行时内容、
 
 `blueprint.list.getLength` · Pure
 
-List 当前有多少行
+返回 List 当前行数
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -278,7 +278,7 @@ List 当前有多少行
 
 `blueprint.list.getItemAt` · Pure
 
-按下标取一行，不必用 `Get List Content` 把整个数组拽过来
+按索引读取一行，无需通过 `Get List Content` 获取整个数组
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -289,11 +289,11 @@ List 当前有多少行
 
 `blueprint.list.findItemByField` · Pure
 
-按条目的某个字段找一行——`id` 是 `"auto"` 的那个存档槽、`code` 与当前语言相符的那一行语言
+按条目字段查找行，例如 `id` 为 `"auto"` 的存档槽，或 `code` 与当前语言相符的语言行
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
-| `value` | in · data | `any` | 该字段应当等于什么 |
+| `value` | in · data | `any` | 该字段应等于的值 |
 | `index` | out · data | `integer` | 没有命中时为 `-1` |
 | `item` | out · data | `json` | 没有命中时为 `null`。该 List 结构的一行 |
 | `found` | out · data | `boolean` | |
@@ -308,9 +308,9 @@ List 当前有多少行
 
 `blueprint.list.getScrollProgress` · Pure
 
-List 滚到了哪里，取值 `0`–`1`
+List 的滚动位置，取值范围为 `0`–`1`
 
-`Scroll` 事件 Head 告诉一张图列表**动了**；这四个节点告诉一张图它**停在哪**。这个区别对那些由列表之外的东西触发的逻辑很要紧——包在它外面那一页上的滚轮处理器没人会通知它，只能自己问——而把 Head 的答案镜像进一个变量，正是那种会悄悄过期的写法
+`Scroll` 事件 Head 通知蓝图列表**发生了滚动**；这四个节点表示列表**当前滚动位置**。该区别对于由列表外部内容触发的逻辑很重要：包裹列表的页面上的滚轮处理器不会收到通知，只能主动查询；将 Head 的结果镜像到变量中是一种会失效的写法
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -320,12 +320,12 @@ List 滚到了哪里，取值 `0`–`1`
 
 `blueprint.list.getScrollOffset` · Pure
 
-同一个位置，按像素给出，并附上总共还有多长可走
+以像素返回同一位置，并给出剩余可滚动距离
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `offset` | out · data | `float` | |
-| `maxOffset` | out · data | `float` | 内容装得下、没什么可滚时为 `0` |
+| `maxOffset` | out · data | `float` | 内容可容纳且无需滚动时为 `0` |
 
 ## Is Scrolled To Start
 
@@ -333,7 +333,7 @@ List 滚到了哪里，取值 `0`–`1`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
-| `atStart` | out · data | `boolean` | 距近端一个像素以内。内容装得下时为 `true` |
+| `atStart` | out · data | `boolean` | 距近端一个像素以内。内容完全容纳时为 `true` |
 
 ## Is Scrolled To End
 
@@ -341,9 +341,9 @@ List 滚到了哪里，取值 `0`–`1`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
-| `atEnd` | out · data | `boolean` | 距远端一个像素以内。内容装得下时为 `true` |
+| `atEnd` | out · data | `boolean` | 距远端一个像素以内。内容完全容纳时为 `true` |
 
-两端都由“这条轴到头了”的同一个定义判定，所以它们和 `Get Scroll Progress` 不可能各说各话——这正是一个“跳到最新”按钮能在对话记录已经到底时恰好把自己藏起来的原因
+两端均使用“该轴已到边界”的同一判定，因此不会与 `Get Scroll Progress` 产生不一致；这也是“跳到最新”按钮能在对话记录到达底部时隐藏自身的原因
 
 ## Get Visible
 
@@ -365,14 +365,14 @@ List 滚到了哪里，取值 `0`–`1`
 
 `blueprint.list.getItemProps` · Pure
 
-`Get List Item Props`（获取条目 props）输出当前行正在渲染的条目：条目本身是 object 时就是它，否则是 `{ value: item }`，因此哪怕是一个纯字符串的 List，也照样有一个字段可读。没有条目上下文时输出 `{ value: null }`
+`Get List Item Props`（获取条目 props）输出当前行正在渲染的条目：条目本身是 object 时返回该对象，否则返回 `{ value: item }`，因此即使 List 只包含字符串，也存在可读取的字段。没有条目上下文时输出 `{ value: null }`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `props` | out · data | `json` | |
 
 <Callout type="info">
-四个条目上下文节点，以及在行中未连接**对象**的 `Get Field`，读取正在渲染那一行的条目作用域。它们除事件图之外也能用于 Blueprint Value 图，因此模板里的一个文本元素可以逐行显示不同的字符串。重复渲染出来的行彼此隔离，因此每份副本都保有自己的事件 locals 和自己解析出的 Blueprint Value，尽管所有副本都来自同一个源 element id
+四个条目上下文节点，以及在行中未连接**对象**的 `Get Field`，读取正在渲染那一行的条目作用域。它们除事件图之外也能用于 Blueprint Value 图，因此模板里的一个文本元素可以逐行显示不同的字符串。重复渲染的行彼此隔离，因此每份副本均保留独立的事件 locals 与解析后的 Blueprint Value，尽管所有副本都来自同一个源 element id
 </Callout>
 
 ## Get List Item Index

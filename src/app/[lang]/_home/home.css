@@ -582,6 +582,8 @@
     min-height: 100svh;
     padding: calc(68px + 2svh) 0;
     overflow: clip;
+    /* Contain the full-bleed blueprint so it leaves with this stage. */
+    contain: paint;
   }
   & .tour-links {
     position: sticky;
@@ -631,13 +633,14 @@
         opacity 0.18s ease-out,
         transform 0.32s ease-out;
     }
-    &.beyond[aria-hidden='true'] {
+    &.beyond[aria-hidden='true']:not([data-state='next']) {
       transform: translateY(5svh) scale(0.98);
     }
-    &.beyond[aria-hidden='false'] > p {
+    &.beyond[aria-hidden='false'] .beyond-copy > p {
       animation: leaf-rise 0.44s var(--rise-ease) 0.08s backwards;
     }
-    & > p {
+    & > p,
+    & > .beyond-copy > p {
       margin-top: clamp(14px, 2.5svh, 30px);
     }
   }
@@ -700,31 +703,81 @@
       pointer-events: auto;
     }
   }
+  & .beyond {
+    isolation: isolate;
+    & > .beyond-copy {
+      position: relative;
+      z-index: 2;
+      translate: 0 0;
+      transition: translate 0.72s var(--rise-ease);
+    }
+    &[data-state='focus'] > .beyond-copy {
+      translate: 0 var(--beyond-shift, 0px);
+    }
+    /* Keep the resting slot untransformed so it can be measured before expanding. */
+    &[data-state='next'] {
+      transform: none;
+      transition: opacity 0.18s ease-out;
+    }
+    &[aria-hidden='false'] {
+      transform: none;
+      transition: opacity 0.32s ease 0.06s;
+    }
+  }
   & .blueprint {
     --graph-height: min(53svh, 48vw, 530px);
+    position: relative;
+    z-index: 1;
     display: grid;
     align-items: center;
     min-height: var(--graph-height);
-    & .graph {
+    & .graph-slot {
       position: absolute;
-      inset: 0;
-      display: grid;
-      align-items: center;
+      top: 50%;
+      left: 50%;
+      width: min(1400px, 110vw);
+      aspect-ratio: 1180/528;
+      translate: -50% -50%;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    & .graph {
+      position: fixed;
+      top: var(--graph-slot-top, 50vh);
+      left: var(--graph-slot-left, 0px);
+      width: var(--graph-slot-width, 100vw);
+      height: var(--graph-slot-height, auto);
+      display: block;
+      z-index: 0;
       transition:
-        filter 0.46s,
-        opacity 0.4s,
-        transform 0.46s;
+        top 0.72s var(--rise-ease),
+        left 0.72s var(--rise-ease),
+        width 0.72s var(--rise-ease),
+        height 0.72s var(--rise-ease),
+        border-radius 0.42s,
+        filter 0.42s ease 0.16s,
+        opacity 0.34s ease 0.16s;
+      & > .clip,
+      & .clip-view {
+        width: 100%;
+        height: 100%;
+      }
       & .clip-view {
         background: none;
+        border-radius: 14px;
       }
       & video {
-        max-height: var(--graph-height);
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: cover;
       }
     }
     & .scenario {
+      position: relative;
+      z-index: 2;
       width: 100%;
       margin: 0 auto;
-      position: relative;
       opacity: 0;
       transform: scale(0.97) translateY(var(--rise-distance));
       transition:
@@ -735,11 +788,20 @@
       }
     }
   }
-  & .beyond[data-open='true'] {
+  & .beyond[data-state='focus'] .graph {
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100svh;
+    filter: drop-shadow(0 0 72px #66cdea1c);
+    & .clip-view {
+      border-radius: 0;
+    }
+  }
+  & .beyond[data-state='examples'] {
     & .graph {
-      filter: blur(5px);
-      opacity: 0.43;
-      transform: scale(1.04);
+      filter: blur(4px);
+      opacity: 0.34;
     }
     & .graph .clip-tools {
       visibility: hidden;
@@ -747,7 +809,7 @@
     & .scenario {
       opacity: 1;
       transform: none;
-      transition-delay: 0.06s;
+      transition-delay: 0.48s;
     }
   }
   & .clip-blueprint video {
@@ -855,6 +917,11 @@
       width: 17px;
       height: 17px;
       color: #e2f2f7;
+    }
+    & img {
+      width: 17px;
+      height: 17px;
+      object-fit: contain;
     }
   }
   & :is(.options span, .tools p, .masonry p, .more p) {
@@ -1169,16 +1236,10 @@
     & .text-link {
       margin-top: auto;
     }
-    & span {
-      display: flex;
-      font-size: 38px;
-      font-weight: 700;
-      line-height: 40px;
-      align-items: end;
-    }
-    & span svg {
-      margin-left: -8px;
-      width: 18px;
+    & > article > :is(img, svg) {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
     }
   }
   & .more {
@@ -1190,17 +1251,38 @@
   & .masonry {
     --gutter: 20px;
     margin-top: 54px;
-    columns: 2;
-    column-gap: var(--gutter);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+    & .masonry-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter);
+    }
     & article {
       border-radius: 16px;
       background: #151d28;
       padding: 26px 30px;
-      break-inside: avoid;
-      margin-bottom: var(--gutter);
     }
-    & .clip {
+    /* Let the shorter column's last card fill so both columns end flush. */
+    & .masonry-col > article:last-child {
+      flex-grow: 1;
+    }
+    & .clip,
+    & .shot {
       margin-top: 22px;
+    }
+    & .shot {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      object-position: center top;
+      border: 1px solid #ffffff16;
+      border-radius: 12px;
+      background: #0c1118;
+      box-shadow: 0 12px 36px #0005;
     }
   }
   & .own .text-link {
@@ -1266,6 +1348,12 @@
       width: 22px;
       height: 22px;
       color: var(--accent);
+    }
+    & h3 img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      filter: grayscale(1) brightness(2);
     }
     & a > svg {
       width: 20px;
@@ -1615,32 +1703,33 @@ html:has(.leaf-home .preview[open]) {
     }
     & .masonry {
       --gutter: 16px;
-      columns: 1;
+      grid-template-columns: 1fr;
       margin-top: 32px;
     }
     & .masonry article,
     & .more a {
       padding: 20px;
     }
-    & .masonry .clip {
+    & .masonry .clip,
+    & .masonry .shot {
       margin-top: 18px;
     }
     & .final-cta {
       grid-template-columns: 1fr;
-      gap: 24px;
+      gap: 20px;
       text-align: center;
-      padding: 30px 0 0;
+      padding: 30px 16px 16px;
       &::before {
-        inset: 0 0 12%;
+        inset: 0;
         border-radius: 22px;
       }
       & > div {
-        padding: 0 12px;
+        padding: 0 4px;
       }
       & .studio-shot {
-        width: 94%;
-        margin-inline: auto;
-        border-radius: 10px;
+        width: 100%;
+        margin-inline: 0;
+        border-radius: 14px;
       }
     }
     & .final-cta .pill {
@@ -1824,34 +1913,6 @@ html:has(.leaf-home .preview[open]) {
     }
     & .blueprint {
       --graph-height: min(42svh, 370px);
-      & .graph {
-        bottom: 46px;
-      }
-      min-height: calc(var(--graph-height) + 46px);
-    }
-  }
-}
-@media (max-width: 760px) and (orientation: portrait) {
-  .leaf-home {
-    & .graph .clip-view {
-      overflow-x: auto;
-      scrollbar-color: #50747e #101922;
-    }
-    & .graph video {
-      width: calc(var(--graph-height) * 1180 / 528);
-      min-width: 100%;
-      max-width: none;
-    }
-    & .clip-blueprint .clip-tools span {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-right: auto;
-      text-align: left;
-      font-size: 13px;
-      & svg {
-        width: 18px;
-      }
     }
   }
 }
@@ -1860,7 +1921,8 @@ html:has(.leaf-home .preview[open]) {
     & .chapter h2 {
       font-size: 24px;
     }
-    & .chapter > p {
+    & .chapter > p,
+    & .chapter > .beyond-copy > p {
       font-size: 14px;
       line-height: 1.4;
       margin-top: 10px;
@@ -1911,7 +1973,8 @@ html:has(.leaf-home .preview[open]) {
     & .stage {
       padding-top: 64px;
     }
-    & .chapter > p {
+    & .chapter > p,
+    & .chapter > .beyond-copy > p {
       display: none;
     }
     & .chapter h2 {
@@ -1965,10 +2028,6 @@ html:has(.leaf-home .preview[open]) {
     }
     & .blueprint {
       margin-bottom: 0;
-      min-height: calc(var(--graph-height) + 46px);
-      & .graph {
-        bottom: 46px;
-      }
     }
     & .blueprint .demo.chat {
       min-height: 226px;

@@ -196,3 +196,8 @@ gameState.preloadScene(scene);   // 也可以传 Story，将使用它的入口�
 - `preload` - 自定义 `PreloadStrategy`；不设置时使用上面的内置分区
 - `imageCacheBudgetBytes`（默认 `256 MiB`）- 缓存可以保留的已抓取图片字节
 - `decodedImageBudgetBytes`（默认 `128 MiB`）- 缓存可以保留的解码位图字节
+
+## 公开预加载导出
+
+- `createDefaultPreloadStrategy(game)`：返回未配置 `GameConfig.preload` 时使用的内置预加载策略
+- `PreloadResourceType`：预加载资源类型，取值为 `"image"` 或 `"video"`

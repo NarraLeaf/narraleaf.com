@@ -1,9 +1,9 @@
 ---
 title: Agent 工具
-description: 通过 app.services.agent，为作者连接到 Studio 的 AI Agent 提供插件自己的工具
+description: 通过 app.services.agent，为作者连接到 Studio 的 AI Agent 提供插件自身的工具
 ---
 
-作者可以通过 MCP 把 AI Agent 连接到 Studio，Agent 随后用 Studio 的工具编辑打开的项目，见 [Agent 接入](/zh/docs/studio/agent)。`app.services.agent` 让插件在这些工具旁边加上自己的工具
+作者可以通过 MCP 把 AI Agent 连接到 Studio，Agent 随后用 Studio 的工具编辑打开的项目，见 [Agent 接入](/zh/docs/studio/agent)。`app.services.agent` 让插件在这些工具旁边加上自身的工具
 
 当插件保存了 Agent 应当能够填写或修改、而 Studio 自身的工具又触及不到的数据时，就应提供工具，例如插件保存的目录、表格或设置。只添加蓝图节点或控件的插件不需要提供工具，Agent 已经可以通过 Studio 的蓝图和界面工具使用它们，也可以通过运行蓝图的故事行在故事的某一处运行这些节点
 
@@ -32,7 +32,7 @@ description: 通过 app.services.agent，为作者连接到 Studio 的 AI Agent 
 | `agentTools` | 每个工具一项 `{ name, write }`，`write` 必填。声明工具需要 `studio` 入口，因为只有它运行在 Agent 调用到达的地方 |
 | `agentGuide` | 可选。包内的一个 Markdown 文件，作为指南章节提供给 Agent，见[指南章节](#the-guide-chapter) |
 
-作者在安装时批准的就是这份声明：安装提示会在 **AI Agent** 一项中给出插件提供的工具数量，以及其中可修改项目的数量。注册未声明的工具会抛错，注册时的 `write` 与声明不一致也会抛错
+作者在安装时批准的就是这份声明：安装提示会在 **AI Agent** 一项中给出插件提供的工具数量，以及其中可修改项目的数量。注册未声明的工具会抛出错误，注册时的 `write` 与声明不一致也会抛出错误
 
 ## 注册工具
 
@@ -99,7 +99,7 @@ export default definePlugin({
 | `registerTool` | `(def: PluginAgentToolDef) => PluginCleanup` | 提供一个工具。返回的清理函数会撤回它，插件卸载时宿主也会撤回 |
 | `registerTools` | `(defs: PluginAgentToolDef[]) => PluginCleanup` | 先检查所有定义，再统一提供，因此最后一个定义出错时一个都不会注册 |
 
-违反下列任何规则的定义都会在注册时、也就是插件加载时抛错，并说明原因
+违反下列任何规则的定义都会在注册时、也就是插件加载时抛出错误，并说明原因
 
 ## PluginAgentToolDef
 
@@ -132,7 +132,7 @@ Agent 看到的是工具的 MCP 名称：插件 ID 和工具部分中的 `.` 与
 
 ## handler
 
-handler 收到校验过的参数（不含 `project`），以及一个只含 `clientName` 的上下文，即 MCP 客户端提供的名称，没有时为 `null`。它做的任何事情都通过插件自己的 `app` 完成
+handler 收到校验过的参数（不含 `project`），以及一个只含 `clientName` 的上下文，即 MCP 客户端提供的名称，没有时为 `null`。它做的任何事情都通过插件自身的 `app` 完成
 
 它返回以下之一：
 
@@ -150,9 +150,9 @@ handler 收到校验过的参数（不含 `project`），以及一个只含 `cli
 
 **检查**：插件工具接受与 Studio 自身工具相同的检查。`write: true` 的工具在作者未允许 Agent 修改时会被拒绝，在 Agent 暂停、项目冻结、实时会话进行期间，以及 Team 项目由服务器保存文档期间也会被拒绝。作者还可以在**设置 → Agent 接入 → 插件工具**中关闭某个插件的全部工具。插件无法绕过其中任何一项
 
-**只读工具无法写入**：`write: false` 的工具运行期间，`storage.writeJson` 会抛错
+**只读工具无法写入**：`write: false` 的工具运行期间，`storage.writeJson` 会抛出错误
 
-**写入工具的修改记为一步撤销**：`write: true` 的工具运行期间，每次 `storage.writeJson` 都会被记录，包括每个命名空间第一次写入前的内容和最后一次写入后的内容。调用结束时，这次修改作为一步推入项目的撤销栈，以工具标题命名。撤销和重做会写回每个命名空间，然后运行你用 `services.workspace.registerReloader` 注册的重载函数。即使 handler 在写入后抛出异常，这一步也会被记录
+**写入工具的修改记为一步撤销**：`write: true` 的工具运行期间，每次 `storage.writeJson` 都会被记录，包括每个命名空间第一次写入前的内容和最后一次写入后的内容。调用结束时，这次修改作为一步推入项目的撤销栈，以工具标题命名。撤销和重做会写回每个命名空间，然后运行作者用 `services.workspace.registerReloader` 注册的重载函数。即使 handler 在写入后抛出异常，这一步也会被记录
 
 **一次一个调用**：Studio 依次执行 Agent 的调用，插件的某个工具正在运行时，对该插件的第二个调用会以 `unavailable` 被拒绝。工具运行期间作者在插件面板中做的写入，会被算作该工具的写入
 

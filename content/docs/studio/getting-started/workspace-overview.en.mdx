@@ -23,13 +23,27 @@ The workspace has an activity bar, sidebars, an editor area, a Properties panel,
 
 ## The left rail
 
-Eleven panels are registered on the left rail. Three are worth naming because they are easy to miss:
+Eleven panels are registered on the left rail. **Dashboard** is first and opens as a tab rather than a sidebar; **Search** covers the whole project; **Voice** manages recorded takes for each line by dub language and starts folded into **Collapsed panels** with **Localization**, **Custom Commands**, and **Plugins**.
 
-- **Dashboard** is first on the rail (it sorts ahead of everything else) and opens as a tab rather than a sidebar — the project's scale, its cast's line counts, and recent writing activity.
-- **Search** looks across the project rather than within one editor.
-- **Voice** is the voice-line library: the takes recorded for each line, per dub language. It starts folded into **Collapsed panels**, the last entry on the rail, together with **Localization**, **Custom Commands** and **Plugins**.
+The panels shown on the rail can be configured; a plugin can add its own through [`app.services.ui.panels`](/docs/studio/plugin/studio/ui).
 
-Which panels are on the rail is yours to set; a plugin can add its own through [`app.services.ui.panels`](/docs/studio/plugin/studio/ui).
+## Search and replace
+
+The **Search** panel searches across the project for scenes, stories, characters, UI interfaces, blueprints, assets, story text, interface text, and variables. Search supports case matching, whole-word matching, and regular expressions.
+
+Replace applies to story text. It can replace one row or all matches. Replacing all shows the match count and asks for confirmation; a replacement can be undone from the Search panel.
+
+## Project dashboard
+
+The **Dashboard** opens as a tab and shows project scale (scenes, dialogue lines, words, characters, assets, blueprint nodes, interfaces, and variables), dialogue by speaker, writing activity over the last 30 days, the latest build and build history, structure, and localization progress. Counting starts the first time the project is opened in a Studio version that records statistics; earlier work is not counted. The footer can show the dashboard whenever the workspace opens and can clear this project's statistics.
+
+## Page Overview
+
+**Page Overview** opens from the first card in the Pages list, a page's context menu, the Blueprint Overview, or the command palette. It shows a page and its widgets as adjacent nodes, with a line from each widget to every page, story, or ending its logic leads to. Lines are read from blueprints; a dashed line means the target arrives at run time. Expanding a node shows its blueprint preview, and other settings are edited in Properties. The canvas supports panning and zooming, nodes can be dragged, and **Arrange** restores the automatic layout. A single page step can be changed directly in the overview; all other logic is edited in the blueprint editor.
+
+## Organize project
+
+**Run → Organize Project…** runs a batch cleanup and shows the number of items each task will handle. It can clear the project cache, delete unused assets, delete unconnected blueprint nodes, delete dangling comments, and delete orphaned translations. Tasks with nothing to do cannot be selected; assets a blueprint may select at run time are listed separately and start unticked. Deleted assets and comments can each be undone in one step, blueprint edits are undone in their own blueprint editors, and deleted translations cannot be restored.
 
 ## Problems
 
@@ -61,7 +75,7 @@ Studio 1.4.5 and earlier do not have **Minor warning**. They report a rule set t
 
 ## Review and stage views
 
-The bottom bar also holds the **Comments** panel and the **Stage Timeline**. Comments groups review threads by scene; the Stage Timeline shows each object's state after every story row and can jump back to a row. Both are part of the 2.0 story workflow. See [Story comments](/docs/studio/workspace/story-editor/comments) and [Stage timeline](/docs/studio/workspace/story-editor/stage-timeline).
+The bottom bar also holds the **Comments** panel and the **Stage Timeline**. Comments groups review threads by scene; the Stage Timeline shows each object's state after every story row and can jump back to a row. Both are part of the 2.0.0 story workflow. See [Story comments](/docs/studio/workspace/story-editor/comments) and [Stage timeline](/docs/studio/workspace/story-editor/stage-timeline).
 
 ## Selection and properties
 

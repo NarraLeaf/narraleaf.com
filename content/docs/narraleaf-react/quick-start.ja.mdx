@@ -1,38 +1,36 @@
 ---
 title: "クイックスタート"
-description: nlr-skeleton テンプレートで最初のビジュアルノベルを作成し、ローカルで実行し、次に進む先を確認します
+description: NarraLeaf-React 1.5.1 のテンプレートで最初のビジュアルノベルを作成して実行し、次の学習項目を確認します
 ---
-NarraLeaf-React は理解しやすく、使いやすいライブラリです。このガイドでは、NarraLeaf-React を使って最初のビジュアルノベルを作成する方法を説明します。
+このガイドでは、NarraLeaf-React 1.5.1 のテンプレートを使って最初のビジュアルノベルを作成し、実行する方法を説明します
 
-## 最初のビジュアルノベルを作成する
-
-それでは、NarraLeaf-React で最初のビジュアルノベルを作成しましょう。
+## プロジェクトを作成する
 
 <Steps>
 <Step>
 
-### 新しい React アプリを作成する
+### Skill とテンプレートをインストールする
 
-まず、`nlr-skeleton` テンプレートから新しいアプリを作成します。
-
-アプリを作成したいディレクトリに移動し、次のコマンドを実行してください。
+NarraLeaf-React 1.5.1 のテンプレートは `NarraLeaf/Skills` リポジトリの `narraleaf-react` Skill に含まれ、React 19 と Motion 11 を対象としています
 
 ```bash
-npx nlr-skeleton@latest my-project
+npx skills add NarraLeaf/Skills -g --skill narraleaf-react
 ```
 
-次にフォルダーへ移動し、現在のエンジンをインストールします。テンプレートは古いリリースを固定しています。
+Skill のインストールコマンドには Node.js 22.20 以降が必要です
+
+`<skill-dir>` をインストール済みの Skill ディレクトリに置き換え、テンプレートからプロジェクトを作成します
 
 ```bash
+node "<skill-dir>/scripts/scaffold.mjs" --dir ./my-project --name "My Project"
 cd my-project
-npm install narraleaf-react@latest
+npm install
 ```
+
 </Step>
 <Step>
 
-### アプリを実行する
-
-アプリをプレビューするには、次のコマンドでアプリを実行します。
+### 開発サーバーを起動する
 
 <Tabs items={['npm', 'yarn', 'pnpm']}><Tab value="npm">
         ```bash
@@ -50,60 +48,34 @@ npm install narraleaf-react@latest
         ```
 </Tab></Tabs>
 
-`http://localhost:3000` にアクセスすると、最初のビジュアルノベルを確認できます。
+開発サーバーは既定で `http://localhost:5173` で起動します
+
 </Step>
 </Steps>
 
-おめでとうございます。これで NarraLeaf-React による最初のビジュアルノベルが完成しました。
-
-`src/lib/story.ts` ファイルを編集して、自分のストーリーを作成できます。
+プロジェクトを作成した後は、`src/story.ts` でシーン、キャラクター、会話、選択肢を記述します
 
 ## 次のステップ
-
-これで NarraLeaf-React の基本的な考え方を学びました。
-
-### 基礎チュートリアル
-
-NarraLeaf-React の基本的な機能を学び始めることができます。
 
 <Cards>
     <Card
         title="基礎"
-        description="NarraLeaf-React の基礎について詳しく学びます。"
+        description="NarraLeaf-React の基本的な機能を学ぶ"
         href="/ja/docs/narraleaf-react/basic"
     />
-</Cards>
-
-### ソリューション
-
-よくある問題への対処法を探している場合は、ソリューションから学び始めることができます。
-
-<Cards>
     <Card
         title="ソリューション"
-        description="NarraLeaf-React のソリューションについて詳しく学びます。"
+        description="一般的な要件への実装パターン"
         href="/ja/docs/narraleaf-react/solutions"
     />
-</Cards>
-
-### API リファレンス
-
-上級開発者の方や API リファレンスを探している方は、抽象クラスを使ったストーリーの構築方法から学ぶとよいでしょう。
-
-<Cards>
     <Card
-        title="Core"
-        description="NarraLeaf-React のコアとなる概念について詳しく学びます。"
+        title="Core API"
+        description="抽象クラスでストーリーを構築する"
         href="/ja/docs/narraleaf-react/core"
     />
-</Cards>
-
-または、プレイヤーコンポーネントを使ってストーリーを表示する方法から始めることもできます。
-
-<Cards>
     <Card
         title="Player"
-        description="Player コンポーネントについて詳しく学びます。"
+        description="Player コンポーネントでストーリーを表示する"
         href="/ja/docs/narraleaf-react/player"
     />
 </Cards>

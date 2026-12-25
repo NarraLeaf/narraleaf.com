@@ -1,0 +1,82 @@
+.pst-stage {
+  margin: 48px 0 0;
+}
+
+.pst-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.pst-shot img {
+  object-fit: contain;
+}
+
+.pst-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pst-caption strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pst-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.leaf-home .pst-tab {
+  display: flex;
+  min-height: 110px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+  color: var(--muted);
+}
+
+.leaf-home .pst-tab[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #1b3442;
+  color: #f8fbfc;
+}
+
+.pst-tab-num {
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 11px;
+}
+
+.pst-tabs strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pst-tabs button > span:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .pst-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .pst-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

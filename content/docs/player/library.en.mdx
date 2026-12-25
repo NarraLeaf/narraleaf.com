@@ -9,11 +9,12 @@ The library is the start screen. Every installed game is a tile, and the same me
 
 Use **Import game** in the header, drop one or more `.nlgame` packages onto the window, or open a package from the file manager. Player checks the package, unpacks it into its own version folder and adds the tile. Only compiled packages are accepted; a Studio project package (`.nlspkg`) is not one.
 
-When a package uses a `gameId` that is already installed, Player compares the two and asks before changing anything:
+When a package uses a `gameId` that is already installed, Player compares the version and publisher signature and asks before changing anything:
 
 - A different version offers an update, and saves are kept.
 - The same version offers a reinstall, and saves are kept.
-- A different title or author for the same `gameId` asks before replacing, because both packages would share one save file.
+- When the signing key is continued, a change of title or author is treated as an update or reinstall
+- A changed signing key, a removed signature, or a changed title or author without the same signing key is reported as a conflict and defaults to cancelling
 
 If the installed game was signed by a publisher, a package signed with another key, or an unsigned package replacing a signed one, gets a warning that defaults to cancelling. The [publisher signature](/docs/player/package-format#publisher-signing) section explains what the fingerprint means.
 
@@ -71,7 +72,7 @@ Removing a game deletes its files and asks separately whether to keep or delete 
 
 ## Installed versions
 
-The desktop app keeps the last few installed versions of each game. When more than one is on disk, **Game info** lists them with the date each was installed. **Switch** makes an earlier version current; saves are shared by all versions, so switching back does not touch them. A running game cannot switch versions under itself.
+The desktop app keeps up to five installed versions of each game. When more than one is on disk, **Game info** lists them with the date each was installed. **Switch** makes an earlier version current; saves are shared by all versions, so switching back does not touch them. A running game cannot switch versions under itself.
 
 <Cards>
     <Card title="Saves" description="Manage slots, export and import save files." href="/docs/player/saves" />

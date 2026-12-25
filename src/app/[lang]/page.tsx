@@ -16,10 +16,15 @@ import {
   GitCommitHorizontal,
   Scroll,
   Cpu,
-  Leaf,
+  FolderOpen,
+  LayoutTemplate,
+  PackageCheck,
+  RefreshCw,
+  Replace,
+  Workflow,
 } from 'lucide-react';
 import { isLocale, localizedPath } from '@/lib/i18n';
-import { reactRoute } from '@/lib/shared';
+import { reactRoute, siteLogoPath } from '@/lib/shared';
 import { jsonLdScript, landingMetadata } from '@/lib/seo';
 import { studioApplicationJsonLd } from '@/lib/structured-data';
 import { getStudioRelease } from '@/lib/studio-release';
@@ -28,6 +33,14 @@ import { Clip } from './_home/media';
 import { LandingLayout } from './_home/landing-layout';
 import { Tour } from './_home/tour';
 import './_home/home.css';
+
+function SteamLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" fill="currentColor">
+      <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z" />
+    </svg>
+  );
+}
 
 function ReactMark() {
   return (
@@ -46,7 +59,20 @@ export async function generateMetadata(props: PageProps<'/[lang]'>): Promise<Met
 }
 
 const icons = [Cable, MessagesSquare, Paperclip, ShieldCheck, Files, Undo2];
-const proIcons = [Package, Plug, Languages, GitCommitHorizontal, Scroll, Cpu];
+const proIcons = [
+  Package,
+  Plug,
+  Languages,
+  GitCommitHorizontal,
+  Scroll,
+  Cpu,
+  LayoutTemplate,
+  FolderOpen,
+  RefreshCw,
+  PackageCheck,
+  Replace,
+  Workflow,
+];
 
 export default async function HomePage({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params;
@@ -57,9 +83,20 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
   const project = url('/project');
   const release = await getStudioRelease();
   const download = url('/download');
+  const shotLang = lang === 'ja' ? 'en' : lang;
+  const shots: Record<number, { name: string; width: number; height: number }> = {
+    1: { name: 'plugin-store', width: 1600, height: 1000 },
+    3: { name: 'scene-history', width: 677, height: lang === 'en' ? 672 : 604 },
+    5: { name: 'workspace-overview', width: 1800, height: 1012 },
+    6: { name: 'project-wizard', width: 1520, height: 1240 },
+    7: { name: 'assets', width: 1800, height: 1012 },
+    8: { name: 'dev-reload', width: 1200, height: 675 },
+    9: { name: 'patch-export', width: 1040, height: 1273 },
+  };
   const card = (i: number) => {
     const Icon = proIcons[i];
     const [title, body] = t.cards[i];
+    const shot = shots[i];
     return (
       <article key={title}>
         <h3>
@@ -69,6 +106,16 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
         <p>{body}</p>
         {i === 0 && <Clip name="build" label={title} />}
         {i === 2 && <Clip name="translation" label={title} />}
+        {shot && (
+          <Image
+            className="shot"
+            src={`/static/img/docs/studio/${shotLang}/${shot.name}.webp`}
+            alt={title}
+            width={shot.width}
+            height={shot.height}
+            unoptimized
+          />
+        )}
       </article>
     );
   };
@@ -139,9 +186,14 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
           </div>
           <div className="publish">
             <article>
-              <span aria-hidden>
-                2<Leaf />
-              </span>
+              <Image
+                className="ren2leaf-icon"
+                src="/home/ren2leaf-icon.svg"
+                alt=""
+                width={40}
+                height={40}
+                unoptimized
+              />
               <h3>{t.migration[0]}</h3>
               <p>{t.migration[1]}</p>
               <Link className="text-link" href={url('/docs/studio/agent/make-a-game#renpy')}>
@@ -150,20 +202,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
               </Link>
             </article>
             <article>
-              <svg
-                width="40"
-                height="40"
-                viewBox="0 0 40 40"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-              >
-                <path d="M2 23 14 29M17 27 28 13" strokeWidth="5" strokeLinecap="round" />
-                <path d="m10 25 10 5 12-11-10-10Z" fill="currentColor" />
-                <circle cx="28" cy="12" r="9" strokeWidth="3" fill="#080a0c" />
-                <circle cx="28" cy="12" r="5" strokeWidth="2" />
-                <circle cx="14" cy="29" r="7" strokeWidth="2.5" />
-              </svg>
+              <SteamLogo />
               <h3>{t.steam[0]}</h3>
               <p>{t.steam[1]}</p>
               <a
@@ -179,7 +218,10 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
         <section className="wrap pro" id="production">
           <h2>{t.pro}</h2>
           <p>{t.proText}</p>
-          <div className="masonry">{[0, 1, 4, 2, 3, 5].map(card)}</div>
+          <div className="masonry">
+            <div className="masonry-col">{[0, 1, 4, 2, 3, 10, 11].map(card)}</div>
+            <div className="masonry-col">{[5, 6, 7, 8, 9].map(card)}</div>
+          </div>
         </section>
         <section className="wrap own" id="license">
           <h2>{t.own}</h2>
@@ -213,7 +255,18 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
               <Link key={title} href={i ? project : react}>
                 <div>
                   <h3>
-                    {i ? <Leaf /> : <ReactMark />}
+                    {i ? (
+                      <Image
+                        className="brand-leaf"
+                        src={siteLogoPath}
+                        alt=""
+                        width={22}
+                        height={22}
+                        unoptimized
+                      />
+                    ) : (
+                      <ReactMark />
+                    )}
                     {title}
                   </h3>
                   <p>{body}</p>

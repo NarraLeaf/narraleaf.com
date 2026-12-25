@@ -32,7 +32,7 @@ export function LandingLayout({
   const [creditPrefix, creditArtist] = t.credit.split('©');
   const url = (path: string) => localizedPath(path, lang);
   const download = url('/download');
-  const studio = reactPage ? url('/') : url('/docs/studio');
+  const studio = url('/');
   const react = url(reactRoute);
   const project = url('/project');
   const nav = topLevelNavItems(lang);

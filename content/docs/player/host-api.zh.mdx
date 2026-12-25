@@ -3,18 +3,18 @@ title: Host API
 description: 游戏读写存档、持久化、进度、窗口控制与日志所用的接口
 ---
 
-游戏运行在 Player 提供的 WebView 中。运行时并不直接与 Electron 或 Android 通信，每个宿主都会在任何游戏脚本运行前注入同一个对象：
+游戏运行在 Player 提供的 WebView 中。运行时不会直接与 Electron 或 Android 通信，每个宿主都会在任何游戏脚本运行前注入同一对象：
 
 ```js
 window.__NL_PLAYER_HOST__ = {
   protocol: 1,
-  capabilities: ["launch.quickStart", "saves.file", "persistence.store", "progress.transfer", "window.fullscreen"],
+  capabilities: ["launch.quickStart", "saves.file", "saves.capture", "persistence.store", "progress.transfer", "window.fullscreen", "window.scale", "screenshot.save", "saves.getWriteStatus", "saves.closeOperation", "saves.listPendingWrites", "saves.acknowledgeWrite"],
   launchOptions: { mode: "start" },
   request(method, params) { /* Promise<Response> */ }
 };
 ```
 
-只有 `request` 一个入口，每个原生宿主只需要一个分发器，origin 校验也只有一处。`launchOptions` 是同步属性，因为运行时在渲染前就要读到它；`launch.options` 保留给测试和以后可能出现的异步宿主
+只有 `request` 一个入口，每个原生宿主仅需一个分发器，origin 校验也集中在一处。`launchOptions` 是同步属性，因为运行时在渲染前需要读取；`launch.options` 保留给测试及异步宿主
 
 ## 请求与响应
 
@@ -24,7 +24,7 @@ type Response<T> =
   | { ok: false; error: { code: ErrorCode; message: string; data?: unknown } };
 ```
 
-参数与结果都是 JSON 值。存档截图这类二进制在 v1 中用 base64 字符串，不传 `Uint8Array`，以免三端序列化不同。宿主必须校验每个参数，因为游戏是外部输入。超时由游戏侧适配层负责，宿主不实现取消
+参数与结果均为 JSON 值。存档截图这类二进制数据在 v1 中使用 base64 字符串，不传递 `Uint8Array`，以免各平台序列化结果不同。宿主必须校验每个参数，因为游戏属于外部输入。超时由游戏侧适配层负责，宿主不实现取消
 
 | 错误码 | 含义 |
 | --- | --- |
@@ -44,12 +44,17 @@ type Response<T> =
 | `launch.options` | 无 | `LaunchOptions` |
 | `saves.list` | 无 | `SaveHeader[]`，不含存档正文与截图 |
 | `saves.read` | `{ id }` | `SaveRecord \| null` |
-| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds? }` | `{ written: true }` |
+| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds?, operationId? }` | `{ written: true }` |
+| `saves.getOperation` | `{ operationId }` | `PlayerSaveOperation \| null` |
+| `saves.getWriteStatus` | `{ operationId }` | `PlayerSaveWriteStatus` |
+| `saves.closeOperation` | `{ operationId }` | `PlayerKnownWriteStatus` |
+| `saves.listPendingWrites` | 无 | `PlayerPendingWrite[]` |
+| `saves.acknowledgeWrite` | `{ operationId }` | `null` |
 | `saves.delete` | `{ id }` | `{ deleted: boolean }` |
 | `saves.readPreview` | `{ id }` | 截图 data URL 或 `null` |
 | `persistence.getAll` | 无 | `Record<string, unknown>` |
 | `persistence.getValue` | `{ key }` | 取值，不存在为 `null` |
-| `persistence.setValue` | `{ key, value }` | `null` |
+| `persistence.setValue` | `{ key, value, operationId? }` | `null` |
 | `persistence.removeValue` | `{ key }` | `null` |
 | `progress.read` | 无 | `PlayerProgressImportResult` |
 | `progress.write` | `PlayerProgressExportRequest` | `PlayerProgressExportResult` |
@@ -71,7 +76,7 @@ type LaunchOptions = {
 };
 ```
 
-`start` 打开入口页面。`quickStart` 跳到标题画面「开始游戏」指向的剧情或场景，只有 `manifest.capabilities.quickStart` 为 true 时才提供。`continue` 载入最新存档；宿主可以用 `saveId` 指定槽位，否则运行时自己找 `updatedAt` 最大的槽
+`start` 打开入口页面。`quickStart` 跳转到标题画面「开始游戏」指向的剧情或场景，仅在 `manifest.capabilities.quickStart` 为 true 时提供。`continue` 载入最新存档；宿主可用 `saveId` 指定槽位，否则运行时选择 `updatedAt` 最大的槽位
 
 ### 存档类型
 
@@ -92,7 +97,15 @@ type SaveRecord = {
 };
 ```
 
-`SaveHeader` 只带同样的元数据、不带存档正文，另外带有 `line` 与 `speaker`，由 Player 派生，供磁贴或列表显示最后一句台词。游戏侧仍以 `savedGame.meta` 为准
+`SaveHeader` 仅包含元数据，不包含存档正文，并附带由 Player 派生的 `line` 与 `speaker`，供磁贴或列表显示最后一句台词。游戏侧仍以 `savedGame.meta` 为准
+
+## 写入恢复与 `operationId`
+
+`saves.write` 与 `persistence.setValue` 可携带 `operationId`。`operationId` 长度为 1–128 个字符，仅允许 `A-Z`、`a-z`、`0-9`、`_`、`.` 与 `-`。桌面端与 Android 均支持写入恢复方法；游戏可通过 `saves.getOperation`、`saves.getWriteStatus`、`saves.closeOperation`、`saves.listPendingWrites` 与 `saves.acknowledgeWrite` 查询或确认未完成的写入
+
+## 平台能力
+
+桌面端报告 `saves.file`、`saves.capture`、`persistence.store`、`window.fullscreen`、`window.scale`、`screenshot.save`、`progress.transfer`，以及 `saves.getWriteStatus`、`saves.closeOperation`、`saves.listPendingWrites`、`saves.acknowledgeWrite` 四项写入恢复能力。Android 报告 `saves.file`、`saves.capture`、`persistence.store` 与上述四项写入恢复能力；不报告全屏、缩放、截图和进度传递能力
 
 ## 平台差异
 
@@ -100,15 +113,16 @@ type SaveRecord = {
 | --- | --- | --- |
 | `launch.quickStart` | 游戏声明时提供 | 游戏声明时提供 |
 | `saves.file`、`saves.capture`、`persistence.store` | 支持 | 支持 |
-| `window.fullscreen` | 可切换 | 不报告；游戏总是全屏，`getFullscreen` 为 `true`，`setFullscreen` 不改变任何东西 |
+| `saves.getWriteStatus`、`saves.closeOperation`、`saves.listPendingWrites`、`saves.acknowledgeWrite` | 支持 | 支持 |
+| `window.fullscreen` | 可切换 | 不报告；游戏总是全屏，`getFullscreen` 为 `true`，`setFullscreen` 不执行任何更改 |
 | `window.scale` | 支持 | 不报告；`getScale` 返回 `1`，`setScale` 返回 `unsupported` |
 | `screenshot.save` | 支持 | 不报告；返回 `{ outcome: "unsupported" }` |
 | `progress.transfer` | 支持 | 不报告；两个方法返回 `unsupported` |
 
-不在能力列表中的方法仍然可以调用，会按不支持回答，游戏据此走降级分支
+不在能力列表中的方法仍可调用，宿主按 `unsupported` 返回，游戏据此执行降级分支
 
 ## 安全与版本协商
 
-Player 只把 Host API 注入游戏 WebView，启动器页面拿不到存档接口。`gameId` 由宿主根据「这个窗口装的是哪个游戏」判定，不接受页面传入的值。Android 用 origin 规则限定 `addWebMessageListener`，并再次校验 `sourceOrigin`；Electron 在 preload 中校验 `event.senderFrame.url`，并拒绝离开游戏文档。同一时刻只运行一部游戏，存档写入由宿主串行化
+Player 只将 Host API 注入游戏 WebView，启动器页面无法访问存档接口。`gameId` 由宿主根据「这个窗口装的是哪个游戏」判定，不接受页面传入的值。Android 用 origin 规则限定 `addWebMessageListener`，并再次校验 `sourceOrigin`；Electron 在 preload 中校验 `event.senderFrame.url`，并拒绝离开游戏文档。同一时刻只运行一部游戏，存档写入由宿主串行化
 
-`manifest.hostApi` 是游戏需要的 major 版本，`host.protocol` 是宿主实现的版本。宿主低于清单要求时，安装阶段即以**该游戏需要更新的 NarraLeaf Player** 拒绝。宿主更高时按加法规则读取旧游戏：未知字段忽略，新方法通过 `capabilities` 查询
+`manifest.hostApi` 是游戏需要的 major 版本，`host.protocol` 是宿主实现的版本。宿主低于清单要求时，安装阶段即以**该游戏需要更新的 NarraLeaf Player** 拒绝。宿主版本更高时按加法规则读取旧游戏：未知字段被忽略，新方法通过 `capabilities` 查询

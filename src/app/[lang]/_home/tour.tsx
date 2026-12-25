@@ -670,6 +670,49 @@ export function Tour({
   const reduced = useReducedMotion();
   const { track, step } = useChapters(reduced);
   const [choice, setChoice] = useState(0);
+  const graphArea = useRef<HTMLDivElement>(null);
+  const graphSlot = useRef<HTMLSpanElement>(null);
+  const beyondSection = useRef<HTMLElement>(null);
+  const beyondCopy = useRef<HTMLDivElement>(null);
+
+  // The blueprint is viewport-fixed so it can serve as a true full-bleed
+  // background, then animate back into the normal graph slot in the chapter.
+  // Measure one step early so expanding out of the slot animates as well.
+  useEffect(() => {
+    if (step < graph - 1) return;
+    const area = graphArea.current;
+    const slot = graphSlot.current;
+    const section = beyondSection.current;
+    const copy = beyondCopy.current;
+    if (!area || !slot || !section || !copy) return;
+    const measure = () => {
+      const rect = slot.getBoundingClientRect();
+      area.style.setProperty('--graph-slot-top', `${rect.top}px`);
+      area.style.setProperty('--graph-slot-left', `${rect.left}px`);
+      area.style.setProperty('--graph-slot-width', `${rect.width}px`);
+      area.style.setProperty('--graph-slot-height', `${rect.height}px`);
+      // Centre the heading over the full-bleed blueprint in the focus step,
+      // ignoring the current slide offset so the target stays stable.
+      const style = window.getComputedStyle(copy);
+      let offset = 0;
+      if (style.translate && style.translate !== 'none') {
+        const parts = style.translate.split(' ');
+        offset = Number.parseFloat(parts.length > 1 ? parts[1] : parts[0]) || 0;
+      }
+      const box = copy.getBoundingClientRect();
+      const center = (box.top + box.bottom) / 2 - offset;
+      section.style.setProperty('--beyond-shift', `${window.innerHeight / 2 - center}px`);
+    };
+    measure();
+    const frame = window.requestAnimationFrame(measure);
+    const settle = window.setTimeout(measure, 520);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+      window.removeEventListener('resize', measure);
+    };
+  }, [step]);
 
   if (reduced === undefined) {
     return (
@@ -762,14 +805,26 @@ export function Tour({
           </div>
         </section>
         <section
+          ref={beyondSection}
           className="wrap chapter beyond"
           aria-hidden={step < graph}
           inert={step < graph}
-          data-open={step === last}
+          data-state={
+            step === graph - 1
+              ? 'next'
+              : step === graph
+                ? 'focus'
+                : step === last
+                  ? 'examples'
+                  : 'rest'
+          }
         >
-          <h2>{beyond}</h2>
-          <p>{beyondText}</p>
-          <div className="blueprint">
+          <div ref={beyondCopy} className="beyond-copy">
+            <h2>{beyond}</h2>
+            <p>{beyondText}</p>
+          </div>
+          <div ref={graphArea} className="blueprint">
+            <span ref={graphSlot} className="graph-slot" aria-hidden />
             <div className="graph" inert={step !== graph}>
               <Clip name="blueprint" label={beyond} active={step >= graph} />
             </div>

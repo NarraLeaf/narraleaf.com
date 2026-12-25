@@ -8,7 +8,7 @@ description: ゲームがセーブ、永続データ、進行状況、ウィン�
 ```js
 window.__NL_PLAYER_HOST__ = {
   protocol: 1,
-  capabilities: ["launch.quickStart", "saves.file", "persistence.store", "progress.transfer", "window.fullscreen"],
+  capabilities: ["launch.quickStart", "saves.file", "saves.capture", "persistence.store", "progress.transfer", "window.fullscreen", "window.scale", "screenshot.save", "saves.getWriteStatus", "saves.closeOperation", "saves.listPendingWrites", "saves.acknowledgeWrite"],
   launchOptions: { mode: "start" },
   request(method, params) { /* Promise<Response> */ }
 };
@@ -24,7 +24,7 @@ type Response<T> =
   | { ok: false; error: { code: ErrorCode; message: string; data?: unknown } };
 ```
 
-引数と結果は JSON 値です。セーブのキャプチャのようなバイナリは v1 では base64 文字列で、`Uint8Array` は渡しません。3 つのプラットフォームでシリアライズが変わらないようにするためです。ゲームは外部入力なので、ホストはすべての引数を検証します。タイムアウトはゲーム側のアダプターが持ち、ホストはキャンセルを実装しません。
+引数と結果は JSON 値です。セーブのキャプチャのようなバイナリは v1 では base64 文字列で、`Uint8Array` は渡しません。各プラットフォームでシリアライズが変わらないようにするためです。ゲームは外部入力なので、ホストはすべての引数を検証します。タイムアウトはゲーム側のアダプターが持ち、ホストはキャンセルを実装しません。
 
 | コード | 意味 |
 | --- | --- |
@@ -44,12 +44,17 @@ type Response<T> =
 | `launch.options` | なし | `LaunchOptions` |
 | `saves.list` | なし | `SaveHeader[]`（セーブ本体とキャプチャを含まない） |
 | `saves.read` | `{ id }` | `SaveRecord \| null` |
-| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds? }` | `{ written: true }` |
+| `saves.write` | `{ id, savedGame, capture?, metadata?, compatibility?, playtimeSeconds?, operationId? }` | `{ written: true }` |
+| `saves.getOperation` | `{ operationId }` | `PlayerSaveOperation \| null` |
+| `saves.getWriteStatus` | `{ operationId }` | `PlayerSaveWriteStatus` |
+| `saves.closeOperation` | `{ operationId }` | `PlayerKnownWriteStatus` |
+| `saves.listPendingWrites` | なし | `PlayerPendingWrite[]` |
+| `saves.acknowledgeWrite` | `{ operationId }` | `null` |
 | `saves.delete` | `{ id }` | `{ deleted: boolean }` |
 | `saves.readPreview` | `{ id }` | キャプチャの data URL または `null` |
 | `persistence.getAll` | なし | `Record<string, unknown>` |
 | `persistence.getValue` | `{ key }` | 値、なければ `null` |
-| `persistence.setValue` | `{ key, value }` | `null` |
+| `persistence.setValue` | `{ key, value, operationId? }` | `null` |
 | `persistence.removeValue` | `{ key }` | `null` |
 | `progress.read` | なし | `PlayerProgressImportResult` |
 | `progress.write` | `PlayerProgressExportRequest` | `PlayerProgressExportResult` |
@@ -94,18 +99,27 @@ type SaveRecord = {
 
 `SaveHeader` は同じメタデータからセーブ本体を除いたもので、Player が導出する `line` と `speaker` も含みます。タイルや一覧が最後のセリフを表示するためです。ゲーム側の正は引き続き `savedGame.meta` です。
 
+## 書き込み復旧と `operationId`
+
+`saves.write` と `persistence.setValue` は `operationId` を任意で受け取れます。`operationId` は 1〜128 文字で、`A-Z`、`a-z`、`0-9`、`_`、`.`、`-` のみを使用できます。デスクトップ版と Android は書き込み復旧メソッドを備え、ゲームは `saves.getOperation`、`saves.getWriteStatus`、`saves.closeOperation`、`saves.listPendingWrites`、`saves.acknowledgeWrite` で未完了の書き込みを照会または確認できます。
+
+## プラットフォーム能力
+
+デスクトップ版は `saves.file`、`saves.capture`、`persistence.store`、`window.fullscreen`、`window.scale`、`screenshot.save`、`progress.transfer`、および `saves.getWriteStatus`、`saves.closeOperation`、`saves.listPendingWrites`、`saves.acknowledgeWrite` の書き込み復旧能力を報告します。Android は `saves.file`、`saves.capture`、`persistence.store` と上記 4 つの書き込み復旧能力を報告し、全画面、拡大縮小、スクリーンショット、進行状況の引き継ぎは報告しません。
+
 ## プラットフォームごとの差
 
 | 能力 | デスクトップ | Android |
 | --- | --- | --- |
 | `launch.quickStart` | ゲームが宣言したとき | ゲームが宣言したとき |
 | `saves.file`、`saves.capture`、`persistence.store` | 対応 | 対応 |
+| `saves.getWriteStatus`、`saves.closeOperation`、`saves.listPendingWrites`、`saves.acknowledgeWrite` | 対応 | 対応 |
 | `window.fullscreen` | 切り替え可能 | 報告しない。ゲームは常に全画面で、`getFullscreen` は `true`、`setFullscreen` は何も変えない |
 | `window.scale` | 対応 | 報告しない。`getScale` は `1`、`setScale` は `unsupported` |
 | `screenshot.save` | 対応 | 報告しない。`{ outcome: "unsupported" }` を返す |
 | `progress.transfer` | 対応 | 報告しない。両メソッドは `unsupported` を返す |
 
-能力一覧にないメソッドも呼べます。未対応として答え、アダプターがフォールバック経路を選びます。
+能力一覧にないメソッドも呼べます。ホストが `unsupported` を返し、アダプターがフォールバック経路を選びます。
 
 ## セキュリティとバージョン交渉
 

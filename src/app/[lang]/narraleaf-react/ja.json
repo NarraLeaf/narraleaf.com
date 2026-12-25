@@ -11,24 +11,8 @@
   "copy": "インストールコマンドをコピー",
   "copied": "コピーしました",
   "preview": "ライブ実行ステージ",
-  "previewStatus": "ローカルライブデモ",
-  "codeTabs": [
-    [
-      "story.ts",
-      "ストーリーを書く"
-    ],
-    [
-      "App.tsx",
-      "アプリに組み込む"
-    ],
-    [
-      "CustomDialog.tsx",
-      "UI をカスタマイズ"
-    ]
-  ],
-  "codeStory": "import { Character, Dissolve, Menu, Scene, Story } from \"narraleaf-react\";\n\nconst emma = new Character(\"Emma\");\nconst scene = new Scene(\"morning\");\n\nscene.action([\n  scene.background.char(\"/bg_park.png\", new Dissolve({ duration: 500 })),\n  emma.say`おはよう、アレックス！`,\n  emma.say`一緒に朝ごはんを食べに行く？`,\n  Menu.prompt(\"どうしよう？\")\n    .choose(\"朝ごはんに行こう\", [emma.say`じゃあ行こう！`])\n    .choose(\"まだ早いよ\", [emma.say`わかった、少し休もう`]),\n]);\n\nexport const story = new Story(\"Morning walk\").entry(scene);",
-  "codeApp": "\"use client\";\n\nimport { Game, GameProviders, Player } from \"narraleaf-react\";\nimport { story } from \"./story\";\nimport { GameDialog } from \"./CustomDialog\";\n\nconst game = new Game({ dialog: GameDialog });\n\nexport default function App() {\n  return (\n    <GameProviders game={game}>\n      <Player\n        story={story}\n        width=\"100%\"\n        height=\"100%\"\n        onReady={({ liveGame }) => liveGame.newGame()}\n      />\n    </GameProviders>\n  );\n}",
-  "codeDialog": "import { Dialog, Nametag, Texts, useDialog } from \"narraleaf-react\";\n\nexport function GameDialog() {\n  const { isNarrator } = useDialog();\n\n  return (\n    <Dialog className=\"rounded-2xl border border-white/15 bg-black/70 px-6 py-4\">\n      {!isNarrator && <Nametag className=\"font-semibold\" color=\"#82dff4\" />}\n      <Texts defaultColor=\"white\" fontSize={18} />\n    </Dialog>\n  );\n}",
+  "codeLabel": "ストーリーを書く",
+  "codeStory": "import { Character, FadeIn, Image, Scene, Story } from \"narraleaf-react\";\nimport room from \"./room.jpg\";\nimport narraSprite from \"./narra.png\";\n\nconst story = new Story(\"NarraLeaf-React の紹介\");\nconst mainScene = new Scene(\"introduction_scene\", { background: \"white\" });\nconst narrator = new Character(\"ナレーター\");\nconst narraImage = new Image({\n  src: narraSprite.src,\n  position: { xalign: 0.5, yalign: 0.4 },\n  zoom: 0.6,\n});\n\nmainScene.action([\n  mainScene.background.char(room.src, new FadeIn({ duration: 1000 })),\n  narraImage.show({ duration: 1000 }),\n  narrator\n    .say(\"NarraLeaf-React へようこそ！\")\n    .say(\"React 向けの軽量で高機能なビジュアルノベルフレームワークです\"),\n]);",
   "scenarioTitle": "物語は、より大きな Web プロダクトの一部になる",
   "scenarioIntro": "キャラクターの会話、分岐選択、状態フィードバックを既存のフロントエンド体験へ組み込み、ホストアプリから離れずに物語を届けられます",
   "scenarios": [
@@ -46,11 +30,11 @@
     ],
     [
       "AI キャラクター対話と Web ノベルアプリ",
-      "会話ロジックとストリーミング応答はホスト側のバックエンドが担当し、NarraLeaf-React は立ち絵の演出、履歴ロールバック、音声・動画要素を提供します；トランジション、動画、音声はドキュメントでベータ機能と記載されています"
+      "会話ロジックとストリーミング応答はホスト側のバックエンドが担当し、NarraLeaf-React は立ち絵の演出、履歴ロールバック、音声・動画要素を提供します"
     ]
   ],
   "foundationTitle": "フロントエンド設計者のための 4 つの実行基盤",
-  "foundationIntro": "漠然としたカスタマイズ性ではなく、既存の React 技術スタックへ直接組み込めるエンジニアリング機能です",
+  "foundationIntro": "既存の React 技術スタックへ直接組み込め、漠然とした「カスタマイズ可能」という説明ではありません",
   "foundation": [
     [
       "React DOM + CSS のネイティブ描画",
@@ -70,7 +54,7 @@
     ]
   ],
   "compareTitle": "1 つの表でフロントエンド設計をレビュー",
-  "compareIntro": "典型的なアーキテクチャの違いだけを整理し、既存の React 構成と独立したノベルランタイムのどちらを選ぶかを支援します",
+  "compareIntro": "2 つの方式における典型的なアーキテクチャの違いを比較します",
   "compareHeaders": [
     "評価軸",
     "NarraLeaf-React（React DOM ネイティブ）",
@@ -109,10 +93,9 @@
       "完成済みの独立ゲームを Web で試遊展示する場面"
     ]
   ],
-  "compareNote": "この表は典型的なアーキテクチャの違いを示すもので、実際の性能は実装とコンテンツ規模によって変わります",
   "aiTitle": "AI 支援開発のための型安全なノベル API",
   "aiBody": "従来のビジュアルノベルツールは独自のスクリプト言語（DSL）に依存することが多く、LLM が存在しない命令を生成する原因になります；NarraLeaf-React は TypeScript のクラスとチェーン可能な API を使い、シーン引数、トランジション、キャラクターアクションを開発時にコンパイラーと型システムで検証するため、Cursor、Claude Code、Codex が参照できる具体的な API がありますが、生成結果は開発者が確認する必要があります",
-  "aiResourcesTitle": "開発者向けコンテキストをすぐに接続",
+  "aiResourcesTitle": "開発者向けコンテキストへの接続",
   "aiResources": [
     [
       "3 言語それぞれ 204 ページのドキュメント",
@@ -130,9 +113,9 @@
       "Context7 を見る"
     ],
     [
-      "Agent Skill（準備中）",
-      "NarraLeaf-React 専用 Agent Skill の入口を予定しており、公開後にここへインストールコマンドを追加します",
-      "準備中"
+      "Agent Skill",
+      "npx skills add NarraLeaf/Skills -g --skill narraleaf-react でインストールします",
+      "Skill を開く"
     ]
   ],
   "faqTitle": "始める前に知っておくこと",
@@ -159,7 +142,5 @@
   "ctaDocs": "ドキュメントを読む",
   "ctaRepo": "GitHub リポジトリ",
   "ctaNpm": "npm パッケージ",
-  "ecosystemBadge": "Studio 2.0 正式版",
-  "ecosystemTitle": "同じノベルランタイムを、ビジュアルエディターから始めることもできます",
-  "ecosystemBody": "NarraLeaf-React は NarraLeaf Studio 2.0 のライブプレビューとランタイム基盤も担っています；コードを書かないシナリオライターやアーティストが参加する場合、またはクロスプラットフォームの独立したビジュアルノベルを配布する場合は、Studio 2.0 のビジュアルエディターから始められます"
+  "ecosystemTitle": "Studio でビジュアル制作を行う"
 }

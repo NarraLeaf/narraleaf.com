@@ -6,7 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { InlineTOC } from 'fumadocs-ui/components/inline-toc';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { getMDXComponents } from '@/components/mdx';
-import { blogSource } from '@/lib/source';
+import { blogSource, loadPageData } from '@/lib/source';
 import { blogCopy, blogPostImage, blogPostLocales, getBlogPost, getBlogPosts } from '@/lib/blog';
 import { alternatesFor, keywordsFor, socialMetadataFor } from '@/lib/seo';
 import { blogRoute } from '@/lib/shared';
@@ -25,7 +25,8 @@ export default async function BlogPostPage(props: PageProps<'/[lang]/blog/[slug]
   if (!post) notFound();
 
   const copy = blogCopy[lang];
-  const MDX = post.data.body;
+  const data = await loadPageData(post.data);
+  const MDX = data.body;
 
   return (
     <LandingLayout lang={lang} active="blog">
@@ -57,8 +58,8 @@ export default async function BlogPostPage(props: PageProps<'/[lang]/blog/[slug]
             </div>
           ) : null}
 
-          {post.data.toc.length > 0 ? (
-            <InlineTOC items={post.data.toc} className="blog-toc">
+          {data.toc.length > 0 ? (
+            <InlineTOC items={data.toc} className="blog-toc">
               {copy.toc}
             </InlineTOC>
           ) : null}
@@ -101,6 +102,6 @@ export async function generateMetadata(props: PageProps<'/[lang]/blog/[slug]'>):
     authors: authors.map((name) => ({ name })),
     alternates: alternatesFor(path, lang, blogPostLocales(slug)),
     ...social,
-    openGraph: { ...social.openGraph, publishedTime: date.toISOString(), authors },
+    openGraph: { ...social.openGraph, publishedTime: new Date(date).toISOString(), authors },
   };
 }

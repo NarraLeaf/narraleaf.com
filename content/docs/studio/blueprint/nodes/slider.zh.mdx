@@ -7,12 +7,12 @@ Slider 节点用于读取和改写当前私有蓝图所属 `nl.slider` 的运行
 
 <Figure
     src="/static/img/docs/studio/zh/node-slider.webp"
-    alt="滑块自己的蓝图中，创建浮窗里的滑块分类"
+    alt="滑块自身的蓝图中，创建浮窗里的滑块分类"
 />
 
 ## 约定
 
-- **除了一个节点，其余全都在说映射值。** `props.value` 及其 Blueprint Value、`dragStart` / `valueChanged` / `dragEnd` 的载荷、`Get Value`（获取值）和 `Set Slider Value`（设置滑块值），携带的都是 `min…max` 单位下的值。`0…1` 的比值只存在于 `Get Normalized Value`（获取归一化值），别处没有——把它接到填充宽度上，而把 `Get Value` 接到玩家会当作数字读的地方
+- **除一个节点外，其余节点均使用映射值。** `props.value` 及其 Blueprint Value、`dragStart` / `valueChanged` / `dragEnd` 的载荷、`Get Value`（获取值）与 `Set Slider Value`（设置滑块值）都携带 `min…max` 单位下的值。`0…1` 的比值仅由 `Get Normalized Value`（获取归一化值）返回，可连接到填充宽度，而 `Get Value` 可连接到需要以数值显示的文本
 - **写入的值先 clamp，再 snap，然后再 clamp 一次。** snap 是从 `min` 起按整步数取的，而第二次 clamp 才是那道保险：它避免了一个除不尽范围的步进把值顶过 `max`
 
   ```text
@@ -22,20 +22,20 @@ Slider 节点用于读取和改写当前私有蓝图所属 `nl.slider` 的运行
   ```
 
 - **`step` 为 `0` 时关闭 snap。** 此时值在范围内连续变化。负的 `step` 按 `0` 处理
-- **范围在被使用之前会先被修正。** 只要 `max` 不大于 `min`，它就会被强制成 `min + 1`，因此滑块永远不会有一个零宽度的范围。不是有限数字的值会走回退——读到损坏的范围时回退到控件默认值（`min` 0、`max` 100、`step` 1），而 `Set Slider Range`（设置滑块范围）回退到该字段当前的运行时值
-- **读取是纯节点，写入是 latent。** Blueprint Value 的宿主是 `widgetValue`，不提供 `Get Value`、`Get Normalized Value` 和 `Get Slider Range`（获取滑块范围）；要在 Blueprint Value 中读取滑块，请配合 `Element` 字面量使用 Element 版本。两个写入节点会挂起执行，直到写入完成
-- **这些都是 Self 节点。** 它们作用于拥有当前图的那个 Slider，并且没有目标引脚。要操作另一个 Slider，请使用 [Element](/zh/docs/studio/blueprint/nodes/element) 分类下的 `blueprint.element.slider.*` 对应节点，它们带有 `slider` 输入，且只在当前图中已存在绑定到 `nl.slider` 的节点时才出现
-- **可见与启用节点各合为一组。** 浏览创建浮窗时，`Get Visible` 与 `Get Enabled` 合为一行**获取可见性或启用状态**，`Set Visible` 与 `Set Enabled` 合为一行**设置可见性或启用状态**。搜索时每个节点按自己的名称列出；已放置的卡片可用标题旁的 ▾ 在两者之间切换。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
+- **范围在被使用之前会先被修正。** 只要 `max` 不大于 `min`，它就会被强制成 `min + 1`，因此滑块始终不会有一个零宽度的范围。不是有限数字的值会走回退——读到损坏的范围时回退到控件默认值（`min` 0、`max` 100、`step` 1），而 `Set Slider Range`（设置滑块范围）回退到该字段当前的运行时值
+- **读取是纯节点，写入是 latent。** Blueprint Value 的宿主是 `widgetValue`，不提供 `Get Value`、`Get Normalized Value` 和 `Get Slider Range`（获取滑块范围）；要在 Blueprint Value 中读取滑块，应配合 `Element` 字面量使用 Element 版本。两个写入节点会挂起执行，直到写入完成
+- **这些都是 Self 节点。** 它们作用于拥有当前图的那个 Slider，并且没有目标引脚。要操作另一个 Slider，应使用 [Element](/zh/docs/studio/blueprint/nodes/element) 分类下的 `blueprint.element.slider.*` 对应节点，它们带有 `slider` 输入，且只在当前图中已存在绑定到 `nl.slider` 的节点时才出现
+- **可见与启用节点各合为一组。** 浏览创建浮窗时，`Get Visible` 与 `Get Enabled` 合为一行**获取可见性或启用状态**，`Set Visible` 与 `Set Enabled` 合为一行**设置可见性或启用状态**。搜索时每个节点按自身的名称列出；已放置的卡片可用标题旁的 ▾ 在两者之间切换。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
 
 <Callout type="warn">
-`Set Slider Value` 和 `Set Slider Range` 只改运行时状态。它们不会派发 `valueChanged`、`dragStart` 或 `dragEnd`，因此当蓝图去挪这个滑块时，靠这些事件做出反应的图不会被跑起来——请把后续动作接在同一条执行链上。它们也从不写回 UIDocument，所以控件下次挂载时，Slider 仍然从 authored 的值起步
+`Set Slider Value` 和 `Set Slider Range` 只改运行时状态。它们不会派发 `valueChanged`、`dragStart` 或 `dragEnd`，因此当蓝图去挪这个滑块时，靠这些事件做出反应的图不会被运行——应将后续动作接在同一条执行链上。它们也从不写回 UIDocument，所以控件下次挂载时，Slider 仍然从 authored 的值起步
 </Callout>
 
 ## Set Slider Value
 
 `blueprint.slider.setValue` · Latent
 
-`Set Slider Value` 设置映射值，并按当前的 `min` / `max` / `step` 规范化。不是有限数字的值按 `0` 处理，再夹进范围，因此在 `min` 大于零时，一个没接线或接错的输入会把滑块停在 `min`
+`Set Slider Value` 设置映射值，并按当前 `min` / `max` / `step` 规范化。非有限数字按 `0` 处理后再限制到范围内，因此在 `min` 大于零时，未连接或连接错误的输入会使滑块停在 `min`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -47,9 +47,9 @@ Slider 节点用于读取和改写当前私有蓝图所属 `nl.slider` 的运行
 
 `blueprint.slider.setRange` · Latent
 
-`Set Slider Range` 一次性设置 `min`、`max` 和 `step`，然后按新范围重新规范化当前值。因此收窄范围会挪动滑块、加粗 `step` 会把它吸附过去——值绝不会被留在你刚刚声明的范围之外
+`Set Slider Range` 一次性设置 `min`、`max` 和 `step`，然后按新范围重新规范化当前值。因此收窄范围会挪动滑块、加粗 `step` 会把它吸附过去——值绝不会被留在作者刚刚声明的范围之外
 
-每个引脚在解析不出有限数字时都回退到该字段当前的运行时值，所以你可以让某个引脚既不接线、卡片上的字面量也留空，从而保持范围的那一部分不变
+每个引脚在解析不出有限数字时都回退到该字段当前的运行时值，所以作者可以让某个引脚既不接线、卡片上的字面量也留空，从而保持范围的那一部分不变
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Slider 节点用于读取和改写当前私有蓝图所属 `nl.slider` 的运行
 
 `blueprint.slider.setVisible` · Latent
 
-`Set Visible`（设置可见）设置控件的运行时可见性。这是 authored 的 `visible` 属性，不是 Displayable 的渲染开关——想让元素保持挂载、只用 `display: none` 藏起来时，看 [Displayable](/zh/docs/studio/blueprint/nodes/displayable) 里的 `Set Display`
+`Set Visible`（设置可见）设置控件的运行时可见性。这是 authored 的 `visible` 属性，不是 Displayable 的渲染开关；若需保持元素挂载并仅通过 `display: none` 隐藏，应使用 [Displayable](/zh/docs/studio/blueprint/nodes/displayable) 中的 `Set Display`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |

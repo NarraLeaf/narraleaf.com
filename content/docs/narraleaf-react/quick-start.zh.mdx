@@ -1,27 +1,30 @@
-﻿---
-title: "快速开始"
-description: 使用 nlr-skeleton 模板创建并本地运行第一个视觉小说，以及后续学习路径
 ---
-本指南带你从零创建一个 NarraLeaf-React 视觉小说项目
+title: "快速开始"
+description: 使用 NarraLeaf-React 1.5.1 模板创建并运行第一个视觉小说项目，以及后续学习路径
+---
+本指南说明如何使用 NarraLeaf-React 1.5.1 模板创建并运行第一个视觉小说项目
 
 ## 创建项目
 
 <Steps>
 <Step>
 
-### 初始化项目
+### 安装 Skill 与模板
 
-在终端中执行以下命令，使用官方模板创建新项目：
+NarraLeaf-React 1.5.1 模板位于 `NarraLeaf/Skills` 仓库的 `narraleaf-react` Skill 中，面向 React 19 与 Motion 11
 
 ```bash
-npx nlr-skeleton@latest my-project
+npx skills add NarraLeaf/Skills -g --skill narraleaf-react
 ```
 
-模板固定的是旧版引擎。进入目录并安装当前版本：
+Skill 安装命令需要 Node.js 22.20 或更高版本
+
+将 `<skill-dir>` 替换为已安装的 Skill 目录，然后使用模板创建项目：
 
 ```bash
+node "<skill-dir>/scripts/scaffold.mjs" --dir ./my-project --name "My Project"
 cd my-project
-npm install narraleaf-react@latest
+npm install
 ```
 
 </Step>
@@ -45,24 +48,24 @@ npm install narraleaf-react@latest
         ```
 </Tab></Tabs>
 
-打开 `http://localhost:3000` 即可预览
+开发服务器默认运行于 `http://localhost:5173`
 
 </Step>
 </Steps>
 
-项目创建完成后，编辑 `src/lib/story.ts` 即可编写你的剧本
+项目创建完成后，在 `src/story.ts` 中编写剧情
 
 ## 下一步
 
 <Cards>
     <Card
         title="基础"
-        description="学习 NarraLeaf-React 的核心功能"
+        description="了解 NarraLeaf-React 的核心功能"
         href="/zh/docs/narraleaf-react/basic"
     />
     <Card
         title="解决方案"
-        description="常见问题的解决方案"
+        description="常见问题的实现方案"
         href="/zh/docs/narraleaf-react/solutions"
     />
     <Card
