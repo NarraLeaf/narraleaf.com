@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { Check, ChevronDown, Copy, Download, ExternalLink, Loader2 } from 'lucide-react';
+import { Check, ChevronDown, Copy, Download, ExternalLink, Loader2, SquareTerminal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/ui/popover';
 import { AppleLogo, WindowsLogo } from '@/components/brand-icons';
@@ -60,6 +60,7 @@ function detectPlatform(): StudioPlatformId | 'mobile' | null {
   // macOS first: "Darwin" would otherwise be claimed by the Windows test.
   if (/mac/i.test(haystack)) return navigator.maxTouchPoints > 1 ? 'mobile' : 'mac-arm64';
   if (/win/i.test(haystack)) return 'windows';
+  if (/linux/i.test(haystack) && !/cros|arm|aarch64|i[3-6]86/i.test(haystack)) return 'linux-x64';
 
   return null;
 }
@@ -73,6 +74,7 @@ function getServerSnapshot(): undefined {
 }
 
 function PlatformIcon({ id, className }: { id: StudioPlatformId; className?: string }) {
+  if (id === 'linux-x64') return <SquareTerminal aria-hidden className={className} />;
   return id === 'windows' ? (
     <WindowsLogo className={className} />
   ) : (
@@ -211,7 +213,7 @@ export function DownloadPanel({
   // `undefined` ("the guess has not run yet") and the client snapshot replaces
   // it once hydrated. `undefined` is deliberately distinct from `null` ("ran,
   // matched nothing") — the two render different things, and starting at `null`
-  // would flash the Linux-visitor layout at everyone for a frame.
+  // would flash the unknown-platform layout at everyone for a frame.
   //
   // The subscribe callback is a no-op: nothing about the visitor's platform
   // changes while the page is open.

@@ -63,36 +63,39 @@ const landingSeo: Record<LandingPageKey, Record<Locale, LandingPageSeo>> = {
   },
   download: {
     en: {
-      title: 'Download NarraLeaf Studio for Windows and macOS',
+      title: 'Download NarraLeaf Studio for Windows, macOS and Linux',
       description:
-        'Download NarraLeaf Studio, the free visual novel editor for Windows and macOS. Assets, interfaces, story, localization, team collaboration and production builds in one workspace.',
+        'Download NarraLeaf Studio, the free visual novel editor for Windows, macOS and Linux. Assets, interfaces, story, localization, team collaboration and production builds in one workspace.',
       keywords: [
         'download visual novel maker',
         'free visual novel editor',
         'visual novel editor for Windows',
         'visual novel editor for macOS',
+        'visual novel editor for Linux',
       ],
     },
     zh: {
-      title: '下载 NarraLeaf Studio（Windows 与 macOS）',
+      title: '下载 NarraLeaf Studio（Windows、macOS 和 Linux）',
       description:
-        '下载 NarraLeaf Studio，面向 Windows 与 macOS 的免费视觉小说编辑器。资源、界面、剧情、本地化、团队协作与正式构建都在同一个工作区里。',
+        '下载 NarraLeaf Studio，面向 Windows、macOS 和 Linux 的免费视觉小说编辑器。资源、界面、剧情、本地化、团队协作与正式构建都在同一个工作区里。',
       keywords: [
         '视觉小说制作软件下载',
         '免费视觉小说编辑器',
         'Windows 视觉小说编辑器',
         'macOS 视觉小说编辑器',
+        'Linux 视觉小说编辑器',
       ],
     },
     ja: {
-      title: 'NarraLeaf Studio をダウンロード（Windows / macOS）',
+      title: 'NarraLeaf Studio をダウンロード（Windows / macOS / Linux）',
       description:
-        'Windows と macOS 向けの無料ビジュアルノベルエディタ、NarraLeaf Studio をダウンロードします。アセット、インターフェース、ストーリー、ローカライズ、チーム共同編集、製品版ビルドが 1 つのワークスペースにそろっています。',
+        'Windows、macOS、Linux 向けの無料ビジュアルノベルエディタ、NarraLeaf Studio をダウンロードします。アセット、インターフェース、ストーリー、ローカライズ、チーム共同編集、製品版ビルドが 1 つのワークスペースにそろっています。',
       keywords: [
         'ノベルゲーム制作ソフト ダウンロード',
         '無料 ビジュアルノベル エディタ',
         'Windows ノベルゲーム制作ソフト',
         'macOS ノベルゲーム制作ソフト',
+        'Linux ノベルゲーム制作ソフト',
       ],
     },
   },

@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, BookOpen, ExternalLink, FlaskConical, ShieldAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, ExternalLink, ShieldAlert } from 'lucide-react';
 import { docsRoute } from '@/lib/shared';
 import { isLocale, type Locale, localizedPath } from '@/lib/i18n';
 import {
   DEFAULT_DOWNLOAD_SOURCE,
   STUDIO_RELEASES_PAGE,
-  getStudioPrerelease,
   getStudioRelease,
 } from '@/lib/studio-release';
 import { jsonLdScript, landingMetadata } from '@/lib/seo';
@@ -28,12 +27,6 @@ type DownloadPageCopy = {
   title: string;
   description: string;
   panel: DownloadPanelCopy;
-  prerelease: {
-    /** `{version}` is replaced with the pre-release's version. */
-    title: string;
-    body: string;
-    cta: string;
-  };
   requirements: {
     title: string;
     columns: [string, string, string];
@@ -61,7 +54,7 @@ const copyByLocale = {
       downloadFor: 'Download for {platform}',
       unavailable: 'No build for this platform in the current release',
       mobile: {
-        notice: 'Studio runs on Windows and macOS. Open this page on a computer to download it.',
+        notice: 'Studio runs on Windows, macOS, and Linux. Open this page on a computer to download it.',
         copyLink: 'Copy the link to this page',
         copied: 'Link copied',
       },
@@ -74,22 +67,18 @@ const copyByLocale = {
         },
       },
     },
-    prerelease: {
-      title: '{version} is available on GitHub',
-      body: 'The pre-release is a preview build and may still change before it becomes stable.',
-      cta: 'View the pre-release',
-    },
     requirements: {
       title: 'Requirements',
       columns: ['Platform', 'Minimum version', 'Architecture'],
       rows: [
         { platform: 'Windows', version: 'Windows 10', architecture: 'x64' },
         { platform: 'macOS', version: 'macOS 11', architecture: 'Apple Silicon' },
+        { platform: 'Linux (AppImage)', version: 'Not specified', architecture: 'x86_64' },
       ],
     },
     firstLaunch: {
-      title: 'The first launch has to be allowed manually',
-      body: 'Studio is not code-signed. On Windows, select More info → Run anyway. On macOS, select Open Anyway under System Settings → Privacy & Security.',
+      title: 'First launch',
+      body: 'The Windows build is unsigned. Select More info → Run anyway. The macOS build is signed with the project’s own certificate. If macOS blocks it, select Open Anyway under System Settings → Privacy & Security. On Linux, make the AppImage executable before opening it.',
     },
     links: {
       installGuide: 'Installation guide',
@@ -107,7 +96,7 @@ const copyByLocale = {
       downloadFor: '下载 {platform} 版',
       unavailable: '当前版本没有该平台的构建',
       mobile: {
-        notice: 'Studio 只能在 Windows 和 macOS 电脑上使用，请在电脑上打开本页下载。',
+        notice: 'Studio 支持 Windows、macOS 和 Linux，请在电脑上打开本页下载。',
         copyLink: '复制本页链接',
         copied: '链接已复制',
       },
@@ -120,22 +109,18 @@ const copyByLocale = {
         },
       },
     },
-    prerelease: {
-      title: '{version} 已在 GitHub 发布',
-      body: '该预发布版本仍属预览，稳定版发布前可能有改动',
-      cta: '查看预发布',
-    },
     requirements: {
       title: '系统要求',
       columns: ['平台', '最低版本', '架构'],
       rows: [
         { platform: 'Windows', version: 'Windows 10', architecture: 'x64' },
         { platform: 'macOS', version: 'macOS 11', architecture: 'Apple Silicon' },
+        { platform: 'Linux (AppImage)', version: '未公布', architecture: 'x86_64' },
       ],
     },
     firstLaunch: {
-      title: '首次启动需要手动允许',
-      body: 'Studio 未经代码签名。Windows 上选择「更多信息 → 仍要运行」；macOS 上在「系统设置 → 隐私与安全性」中选择「仍要打开」。',
+      title: '首次启动',
+      body: 'Windows 版未经代码签名，请选择「更多信息 → 仍要运行」。macOS 版使用项目自有证书签名，若仍被拦截，请在「系统设置 → 隐私与安全性」中选择「仍要打开」。在 Linux 上，请先授予 AppImage 文件执行权限。',
     },
     links: {
       installGuide: '安装指南',
@@ -153,7 +138,7 @@ const copyByLocale = {
       downloadFor: '{platform} 版をダウンロード',
       unavailable: '現在のリリースにこのプラットフォームのビルドはありません',
       mobile: {
-        notice: 'Studio は Windows と macOS のパソコンで動作します。パソコンでこのページを開いてダウンロードしてください。',
+        notice: 'Studio は Windows、macOS、Linux で動作します。パソコンでこのページを開いてダウンロードしてください。',
         copyLink: 'リンクをコピー',
         copied: 'リンクをコピーしました',
       },
@@ -166,22 +151,18 @@ const copyByLocale = {
         },
       },
     },
-    prerelease: {
-      title: '{version} を GitHub で公開しています',
-      body: 'プレリリース版はプレビューです。安定版になる前に変更される可能性があります。',
-      cta: 'プレリリースを見る',
-    },
     requirements: {
       title: '動作環境',
       columns: ['プラットフォーム', '最小バージョン', 'アーキテクチャ'],
       rows: [
         { platform: 'Windows', version: 'Windows 10', architecture: 'x64' },
         { platform: 'macOS', version: 'macOS 11', architecture: 'Apple Silicon' },
+        { platform: 'Linux (AppImage)', version: '未公表', architecture: 'x86_64' },
       ],
     },
     firstLaunch: {
-      title: '初回起動は手動で許可する必要があります',
-      body: 'Studio はコード署名されていません。Windows では「詳細情報 → 実行」を選びます。macOS では「システム設定 → プライバシーとセキュリティ」で「このまま開く」を選びます。',
+      title: '初回起動',
+      body: 'Windows 版はコード署名されていないため、「詳細情報 → 実行」を選んでください。macOS 版はプロジェクト独自の証明書で署名されています。起動がブロックされた場合は「システム設定 → プライバシーとセキュリティ」で「このまま開く」を選んでください。Linux では、起動前に AppImage ファイルに実行権限を付与してください。',
     },
     links: {
       installGuide: 'インストールガイド',
@@ -209,7 +190,6 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
   const locale = lang as Locale;
   const copy = copyByLocale[locale];
   const release = await getStudioRelease();
-  const prerelease = await getStudioPrerelease();
   const docsUrl = (path: string) => localizedPath(`${docsRoute}${path}`, locale);
 
   return (
@@ -243,20 +223,6 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
               copy={copy.panel}
               defaultSource={DEFAULT_DOWNLOAD_SOURCE}
             />
-
-            {prerelease ? (
-              <section className="download-note">
-                <FlaskConical aria-hidden />
-                <div>
-                  <h2>{copy.prerelease.title.replace('{version}', prerelease.version)}</h2>
-                  <p>{copy.prerelease.body}</p>
-                  <a className="text-link" href={prerelease.url} target="_blank" rel="noreferrer">
-                    {copy.prerelease.cta}
-                    <ArrowRight />
-                  </a>
-                </div>
-              </section>
-            ) : null}
 
             <section className="download-requirements">
               <h2>{copy.requirements.title}</h2>
