@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next';
-import { blogSource, pagesWrittenIn, projectSource, source } from '@/lib/source';
+import { blogSource, pagesWrittenIn, source } from '@/lib/source';
 import { blogPostLocales, publishedBlogSlugs } from '@/lib/blog';
 import { i18n, type Locale, localizedPath } from '@/lib/i18n';
 import { absoluteUrl } from '@/lib/seo';
-import { blogRoute, docsRoute, downloadRoute, projectRoute, tutorialsRoute } from '@/lib/shared';
+import { blogRoute, docsRoute, downloadRoute, projectRoute, reactRoute, tutorialsRoute } from '@/lib/shared';
 import { tutorialLocales, tutorialSeries, tutorialSlugs } from '@/lib/tutorials';
 
 /**
@@ -96,10 +96,6 @@ function contentEntries(): MetadataRoute.Sitemap {
       record(`${docsRoute}/${page.slugs.join('/')}`, locale, page.data.lastModified);
     }
 
-    for (const page of pagesWrittenIn(projectSource, locale)) {
-      const slugs = page.slugs.join('/');
-      record(slugs ? `${projectRoute}/${slugs}` : projectRoute, locale, page.data.lastModified);
-    }
   }
 
   return ordered.flatMap((path) =>
@@ -172,6 +168,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...localizedEntries('/', [...i18n.languages], {
       changeFrequency: 'weekly',
       priority: 1,
+    }),
+    ...localizedEntries(reactRoute, [...i18n.languages], {
+      changeFrequency: 'monthly',
+      priority: 0.9,
     }),
     ...localizedEntries(downloadRoute, [...i18n.languages], {
       // The panel reads the current release, so this page changes whenever

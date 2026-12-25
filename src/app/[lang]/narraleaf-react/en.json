@@ -1,0 +1,146 @@
+{
+  "version": "v1.5.1",
+  "headlineTop": "Embed visual novels",
+  "headlineAccent": "as native components",
+  "headlineBottom": "in your React app",
+  "lead": "A lightweight interactive narrative player framework driven by React DOM and CSS, written in TypeScript, with replaceable components that fit into an existing React project",
+  "start": "Quick start docs",
+  "repo": "GitHub repository",
+  "npm": "npm package",
+  "install": "Install NarraLeaf-React",
+  "copy": "Copy install command",
+  "copied": "Copied",
+  "preview": "Live runtime stage",
+  "codeLabel": "Write the story",
+  "codeStory": "import { Character, FadeIn, Image, Scene, Story } from \"narraleaf-react\";\nimport room from \"./room.jpg\";\nimport narraSprite from \"./narra.png\";\n\nconst story = new Story(\"NarraLeaf-React Introduction\");\nconst mainScene = new Scene(\"introduction_scene\", { background: \"white\" });\nconst narrator = new Character(\"Narrator\");\nconst narraImage = new Image({\n  src: narraSprite.src,\n  position: { xalign: 0.5, yalign: 0.4 },\n  zoom: 0.6,\n});\n\nmainScene.action([\n  mainScene.background.char(room.src, new FadeIn({ duration: 1000 })),\n  narraImage.show({ duration: 1000 }),\n  narrator\n    .say(\"Welcome to NarraLeaf-React!\")\n    .say(\"A lightweight and powerful visual novel framework for React\"),\n]);",
+  "scenarioTitle": "A story is only one part of a larger web product",
+  "scenarioIntro": "Bring character dialogue, branching choices and state feedback into the existing frontend experience without leaving the host application",
+  "scenarios": [
+    [
+      "Game and IP sites or H5 campaign pages",
+      "Embed character profile shorts and launch warm-up stories directly in Next.js or an existing campaign site without leaving the main site or opening a separate game page"
+    ],
+    [
+      "Interactive product onboarding and marketing",
+      "Replace long feature docs with lightweight branching character dialogue and let the host connect choices to analytics and business endpoints through custom Services or callbacks"
+    ],
+    [
+      "Online education, language learning and simulations",
+      "Host apps can connect backend APIs, scores, learning progress and account systems through custom Services or React components"
+    ],
+    [
+      "AI character interaction and web narrative apps",
+      "Keep dialogue logic and streaming responses in the host backend while NarraLeaf-React provides character staging, history rollback and media elements"
+    ]
+  ],
+  "foundationTitle": "Four runtime mechanisms built for frontend architects",
+  "foundationIntro": "Fits directly into an existing React stack, not a generic “customizable” claim",
+  "foundation": [
+    [
+      "Native React DOM + CSS",
+      "Primary rendering uses React components and CSS without a Canvas or WebGL rendering engine, so host Tailwind CSS and React component patterns remain usable while outer routing, auth state and business state stay with the host"
+    ],
+    [
+      "Static action tree and arbitrary-point serialization",
+      "Scene actions are built into an analyzable tree before playback, asynchronous performances run through interruptible Awaitables and Timelines, and StackModel keeps the execution stack so serialize and deserialize can save or restore any point"
+    ],
+    [
+      "Headless UI control and decoupled routing",
+      "Dialogs, choice menus, notifications, NVL and other UI components can be replaced with custom React components; in-game multi-page flows use LayoutRouter with Layout and Page, and the docs include patterns for custom fonts, quick menus, galleries and saves"
+    ],
+    [
+      "On-demand Puppet backends for dynamic characters",
+      "Live2D and Spine runtimes are not bundled; connect external renderers through the decoupled Puppet backend API, with Puppet handling stage position, layers, camera and saved state while the backend draws models under its own license"
+    ]
+  ],
+  "compareTitle": "Review the frontend architecture with one table",
+  "compareIntro": "The table compares the typical architectural differences between the two approaches",
+  "compareHeaders": [
+    "Evaluation area",
+    "NarraLeaf-React (native React DOM)",
+    "Canvas web frameworks (e.g. Pixi'VN)",
+    "Standalone engine export (iframe embed)"
+  ],
+  "compareRows": [
+    [
+      "Rendering layer and dependencies",
+      "Primary rendering uses React DOM + CSS with no graphics rendering engine",
+      "Depends on PixiJS (Canvas / WebGL / WebGPU)",
+      "Standalone runtime black box"
+    ],
+    [
+      "Style and design system integration",
+      "Can use host Tailwind CSS, component library and design tokens",
+      "Requires an extra UI layer stacked and synchronized over the canvas",
+      "Fully isolated styles make visual consistency harder"
+    ],
+    [
+      "Low-end mobile and embedded browsers",
+      "No GPU context overhead; compatibility follows the host page",
+      "More affected by WebGL performance and memory limits",
+      "Heavier payload and longer first paint"
+    ],
+    [
+      "Host state and business communication",
+      "Same component tree can access host-provided state and API callbacks while outer routing stays with the host",
+      "Needs a state bridge between rendering engine and frontend framework",
+      "Relies on postMessage across frames with more maintenance"
+    ],
+    [
+      "Typical fit",
+      "Interactive stories inside existing web, SaaS or marketing sites",
+      "Standalone web games built around complex 2D effects",
+      "Playable web demos of an existing standalone game"
+    ]
+  ],
+  "aiTitle": "Type-safe narrative APIs for AI-assisted development",
+  "aiBody": "Traditional visual novel tools often rely on private scripting languages (DSL), where LLMs can invent non-existent commands; NarraLeaf-React uses TypeScript classes and chainable APIs, with scene parameters, transitions and character actions checked at development time by the compiler and type system, giving Cursor, Claude Code and Codex a concrete API to work with while generated output still needs developer review",
+  "aiResourcesTitle": "Developer context access",
+  "aiResources": [
+    [
+      "204 docs pages in each language",
+      "Core APIs, player, elements, custom UI and common solutions across English, Chinese and Japanese",
+      "Read docs"
+    ],
+    [
+      "Native LLM index",
+      "/llms.txt and /llms-full.txt let AI coding tools pull the documentation index and full docs across all three languages",
+      "Open /llms.txt"
+    ],
+    [
+      "Context7 listing",
+      "Search the documentation already indexed on the site through Context7 inside your IDE",
+      "View Context7"
+    ],
+    [
+      "Agent Skill",
+      "Install with npx skills add NarraLeaf/Skills -g --skill narraleaf-react",
+      "View Skill"
+    ]
+  ],
+  "faqTitle": "Know before you start",
+  "faq": [
+    [
+      "Is NarraLeaf-React a full engine or visual editor?",
+      "No — NarraLeaf-React focuses on playing interactive stories in web and React apps; it does not include a visual editor or standalone desktop and mobile packaging, which belong to NarraLeaf Studio"
+    ],
+    [
+      "When should I use NarraLeaf-React instead of NarraLeaf Studio?",
+      "Choose NarraLeaf-React when a story runs inside an existing React site, campaign page, course or web app maintained by frontend engineers; choose NarraLeaf Studio 2.0 when shipping a standalone visual novel or when writers and artists do not code, and Studio 2.0 itself is free and open source under MPL-2.0"
+    ],
+    [
+      "Where are saves stored, and can I use my own user system?",
+      "NarraLeaf-React provides serialize() and deserialize() interfaces plus a SavedGame payload without fixing storage or bundling accounts and cloud sync; the host can save to localStorage, IndexedDB, files or its own server and connect an existing user system, while auth, cross-device sync and migration remain host responsibilities"
+    ],
+    [
+      "Does it support Live2D, Spine, custom fonts and a CG gallery?",
+      "Live2D and Spine are not built-in renderers and their runtimes are not bundled; register an external backend through Puppet, which handles stage position, layers, camera and saved state while the backend draws the model under its own license; custom fonts work through CSS and Texts / Item settings; Gallery provides a data service plus a custom-page example rather than a fixed gallery UI"
+    ]
+  ],
+  "ctaTitle": "Run the first scene in your React project",
+  "ctaBody": "From install and embedding to custom UI, the docs cover the full path, or go straight to the source and npm package",
+  "ctaDocs": "Read docs",
+  "ctaRepo": "GitHub repository",
+  "ctaNpm": "npm package",
+  "ecosystemTitle": "Create with the Studio visual workflow"
+}

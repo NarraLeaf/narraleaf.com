@@ -1,0 +1,161 @@
+---
+title: 游戏包格式
+description: .nlgame 容器、清单、发行者签名，以及游戏包如何安装
+---
+
+NarraLeaf 游戏以单个 `.nlgame` 文件交付。在 Studio 中选择 Player 目标构建时由 Studio 写出；本页面面向自行生成或校验游戏包的开发者
+
+- 扩展名：`.nlgame`
+- MIME：`application/vnd.narraleaf.game`
+- 格式字符串：`narraleaf-player.game-package`
+- 格式版本：1
+
+## 字节布局
+
+所有整数为小端
+
+| 区间 | 内容 |
+| --- | --- |
+| `[0, 8)` | magic `NLGAME` 后跟一个 NUL 字节，再跟一字节格式版本号 |
+| `[8, bodyEnd)` | 文件正文，按索引顺序首尾相接，无填充 |
+| `[bodyEnd, bodyEnd + n)` | UTF-8 JSON 索引 |
+| `[bodyEnd + n, +4)` | uint32，索引字节长度 `n` |
+
+索引记录每个文件的大小，读取端通过累加大小定位正文，并可按照偏移单独读取文件，音视频的 Range 请求依赖该能力
+
+## 索引
+
+```json
+{
+  "format": "narraleaf-player.game-package",
+  "version": 1,
+  "gameId": "@mewbaka/my-game",
+  "createdAt": "2026-12-02T00:00:00.000Z",
+  "directories": ["assets", "assets/empty-folder"],
+  "files": [
+    { "path": "manifest.json", "size": 412, "sha256": "…64 位十六进制…" },
+    { "path": "index.html", "size": 1284, "sha256": "…" }
+  ]
+}
+```
+
+读取端执行以下规则：
+
+1. `format` 与 `version` 必须精确匹配。版本更高时以**该游戏需要更新的 NarraLeaf Player** 拒绝
+2. `gameId` 符合下面的规则
+3. `files` 至少一项，且必须包含根目录的 `manifest.json`
+4. 每个路径都是相对路径，用 `/` 分隔，无前导 `/`、无 `.` 或 `..` 段、无反斜杠、无 NUL、无盘符、无 Windows 保留名、无结尾点或空格
+5. 所有路径与目录在大小写不敏感比较下唯一。`Assets/A.png` 与 `assets/a.png` 在 Windows 和 macOS 上会映射到同一个文件，导出时必须拒绝
+6. `sha256` 为 64 位小写十六进制；安装时逐文件校验
+7. 所有 `size` 之和必须精确等于正文长度，不符即拒绝，不尝试修补
+8. 索引最大 16 MiB，文件数最大 100 000，单条路径最长 512 字节
+9. `directories` 记录全部目录（含空目录），解包时逐个创建
+
+## gameId
+
+`gameId` 标识一部作品：`@发行者/游戏`。每段仅允许小写字母、数字与 `-`，首尾不得为 `-`，长度为 1–63 个字符。发布后不可修改：存档、磁贴与更新判断都绑定它。覆盖了 Studio `identifier` 的 App Tag 会得到自己的 `gameId` 和自己的存档文件
+
+存档文件名由 `gameId` 机械映射：`@mewbaka/my-game` 对应 `mewbaka__my-game.nlsave`
+
+## manifest.json
+
+清单位于包根，启动器仅依赖它绘制磁贴，无需加载游戏
+
+```json
+{
+  "schemaVersion": 1,
+  "gameId": "@mewbaka/my-game",
+  "title": "My Game",
+  "author": "Mewbaka",
+  "version": "1.0.0",
+  "hostApi": 1,
+  "capabilities": { "quickStart": true },
+  "entry": "index.html",
+  "icons": { "tile": "icons/tile.png", "wide": "icons/wide.png", "large": "icons/large.png" },
+  "accentColor": "#40a8c4"
+}
+```
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `schemaVersion` | 是 | 当前为 1；更大的值拒绝 |
+| `gameId` | 是 | 存档绑定它，必须与索引一致 |
+| `title`、`author`、`version` | 是 | 展示与更新判断；`version` 不按语义化版本解析 |
+| `hostApi` | 是 | 游戏需要的 Host API major 版本 |
+| `capabilities` | 是 | 作者声明，当前只有 `quickStart`，未知布尔键保留 |
+| `entry` | 否 | 默认 `index.html`，必须是包内安全相对路径 |
+| `icons` | 否 | 磁贴、宽幅与大图；缺省时由项目图标与 `accentColor` 生成 |
+| `accentColor` | 否 | `#rrggbb` |
+
+## 必须存在的文件
+
+容器读取器要求 `manifest.json` 与入口文件存在。安装宿主在写入磁盘前还要求以下运行文件齐全：
+
+- `pack.json`，游戏运行时读取的编译产物
+- `renderer.js` 与 `renderer.css`
+- `player.js`，Host API 适配层
+- `manifest.entry` 指定的入口文件
+
+`plugin-api/`、`assets/` 与 `plugins/` 按项目内容携带，不属于强制运行文件
+
+Player 不执行包内安装脚本，不展开符号链接，也不访问包外路径
+
+## 发行者签名 [#publisher-signing]
+
+索引可包含一个可选的 `signature`。该字段证明游戏包由持有特定私钥的发行者生成，但不证明该密钥的归属。无法识别该字段的旧 Player 照常安装，但不执行校验
+
+```json
+"signature": {
+  "algorithm": "ed25519",
+  "publicKey": "…base64url，32 字节…",
+  "value": "…base64url，64 字节…"
+}
+```
+
+签名对象是一段 UTF-8 声明，每行一个事实：
+
+```
+narraleaf-player.game-package/1 signature
+gameId @mewbaka/my-game
+createdAt 2026-12-02T00:00:00.000Z
+directory assets
+file <sha256> <size> manifest.json
+file <sha256> <size> index.html
+```
+
+读取端确认算法为 `ed25519`，公钥解码后正好 32 字节、签名正好 64 字节，再用公钥校验声明。校验不通过即拒绝安装，不降级为「未签名」
+
+发行者指纹是公钥原始 32 字节的 SHA-256 取前 16 字节，大写十六进制，每 4 位一组：
+
+```
+3F2A 9C01 7B44 E0D2 1A9F 33C8 0B6E 52D7
+```
+
+Player 为每个已安装游戏记录签名公钥。签名密钥延续时，标题或作者变化按更新或重新安装处理；使用另一密钥签名、移除签名，或未延续同一签名密钥且标题或作者变化时，Player 发出警告并默认取消。发行者段中已有其他密钥签名的游戏时，首次安装前也会发出警告。确认替换后，已固定的公钥随新安装版本更新；移除游戏后清除该记录
+
+## nlgame 命令
+
+`@narraleaf/player-format` 提供命令行工具：
+
+```sh
+nlgame keygen publisher-key.pem
+nlgame sign game.nlgame --key publisher-key.pem
+nlgame verify game.nlgame
+```
+
+`keygen` 生成 PKCS#8 PEM 私钥（权限 0600），并打印公钥与指纹。`sign` 仅重写尾部索引，不修改正文。`verify` 校验签名与全部 `sha256`。`writePlayerPackage({ signingKey })` 在写包时直接签名
+
+## 安装与更新
+
+1. 读 magic 与尾部索引，校验索引结构、路径与总长度
+2. 解包到 `<gameDir>/versions/.staging-<uuid>`，逐文件校验 `sha256`
+3. 全部通过后将目录重命名为 `<version>-<时间戳>-<随机后缀>`
+4. 写 `current.json` 指针并刷新启动器
+5. 同一 `gameId` 的新包按更新处理；桌面端每部游戏最多保留 5 个已记录版本，未记录的旧目录在启动时清理，Android 不提供版本回退，存档不变
+6. 安装失败删除临时目录，不触碰当前版本与存档
+
+## 兼容
+
+新增可选字段不升版本；字段含义变化、或读取端无法安全忽略的结构变化必须升 `version`。低版本 Player 遇到高版本包会明确拒绝，不尝试降级读取。版本 1 不接受加密包、补丁包与 DLC
+
+Studio 在**项目 ▸ 设置 ▸ 签名**中配置发行者密钥，构建步骤见[运行与打包](/zh/docs/studio/getting-started/run-and-package)。未签名的 `.nlgame` 仅产生构建警告，不阻止构建

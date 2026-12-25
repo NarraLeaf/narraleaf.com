@@ -56,7 +56,7 @@ export function siteGraphJsonLd(locale: Locale) {
  * `offers` at zero is not decoration: without a price a software listing is
  * incomplete, and Studio is free, so the page can say so truthfully.
  */
-export function studioApplicationJsonLd(locale: Locale, version: string | null) {
+export function studioApplicationJsonLd(locale: Locale, version: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -64,11 +64,11 @@ export function studioApplicationJsonLd(locale: Locale, version: string | null) 
     name: 'NarraLeaf Studio',
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: 'Game Development',
-    operatingSystem: 'Windows 10, Windows 11, macOS 11 or later',
+    operatingSystem: 'Windows 10, Windows 11, macOS 11 or later, Linux x86_64',
     url: absoluteUrl(localizedPath('/download', locale)),
-    downloadUrl: `https://github.com/${STUDIO_REPO}/releases`,
+    downloadUrl: `https://github.com/${STUDIO_REPO}/releases/tag/${version}`,
     // Releases are tagged `v0.9.1`; the version field wants the version.
-    ...(version ? { softwareVersion: version.replace(/^v/, '') } : {}),
+    softwareVersion: version.replace(/^v/, ''),
     inLanguage: ['en', 'zh', 'ja'],
     offers: {
       '@type': 'Offer',

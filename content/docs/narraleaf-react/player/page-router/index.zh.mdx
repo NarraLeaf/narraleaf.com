@@ -48,7 +48,7 @@ console.log(params.id); // "42"
 </Layout>
 ```
 
-没有递归的 `**` 通配符。需要匹配更深的路径时，再嵌套一层 `Layout` 和它自己的 `<Page name="*">`。
+没有递归的 `**` 通配符。需要匹配更深的路径时，再嵌套一层 `Layout` 和它自己的 `<Page name="*">`
 
 ## 快速示例
 
@@ -107,10 +107,10 @@ function MenuButton() {
 
 ## 组件动画
 
-`LayoutRouter` 会自动挂载 / 卸载 `Page`、`Layout` 组件，因此为页面添加进出动画非常简单 —— 只需将组件最外层元素替换为 **Framer Motion** 的 `motion.*` 元素
+`LayoutRouter` 会自动挂载和卸载 `Page`、`Layout` 组件，因此可直接将组件最外层元素替换为 **Motion** 的 `motion.*` 元素以添加进入和退出动画
 
 ```tsx
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 export function PageContent() {
   return (

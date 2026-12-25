@@ -8,6 +8,8 @@ Two entry points, imported from the types-only `narraleaf-studio` package:
 - `narraleaf-studio/plugin` — the editor surface, used by the `studio` entry.
 - `narraleaf-studio/runtime` — the game surface, used by the `runtime` entry.
 
+A third-party plugin's `studio` entry runs in its own frame and reaches Studio only through this API; a built-in plugin stays in the workspace page. The methods below are the same, with frame-specific limits called out where they differ. See [How a Studio entry runs](/docs/studio/plugin/studio#how-a-studio-entry-runs).
+
 ## Conventions
 
 These hold across the whole studio surface:
@@ -36,7 +38,7 @@ export default definePlugin({
 });
 ```
 
-`setup(app)` runs when the workspace window loads the plugin. It may be async. Return a cleanup function to run on unload; returning nothing is fine, since the host tracks each registration anyway.
+`setup(app)` runs when the workspace loads the plugin into its execution context — a third-party plugin's own frame, or the workspace page for a built-in. It may be async. Return a cleanup function to run on unload; returning nothing is fine, since the host tracks each registration anyway.
 
 `app` carries:
 
@@ -45,7 +47,7 @@ export default definePlugin({
 | `app.plugin` | Identity: `id`, `name`, `version`, `publisher`. |
 | `app.manifest` | The normalized manifest. |
 | `app.services` | The curated API surface (below). |
-| `app.privileged` | Elevated capabilities (filesystem, bash) gated by manifest permissions. |
+| `app.privileged` | Elevated capabilities (filesystem, bash, and a plugin-run agent's tools) gated by manifest permissions. |
 
 ### services.i18n
 
@@ -156,7 +158,15 @@ app.services.ui.actions.register({
 app.services.ui.actions.registerGroup({ id: `${PLUGIN_ID}.menu`, label: "My Menu", actions: [/* ... */] });
 ```
 
-`register`, `registerMany`, and `registerGroup` return cleanups. A plugin group is confined to a menu of its own — it cannot merge into Studio's native Edit menu or claim standard command roles.
+`register`, `registerMany`, and `registerGroup` return cleanups. A plugin group is confined to a menu of its own — it cannot merge into Studio's native Edit menu or claim standard command roles. `when` takes a string expression; in a framed third-party entry a function throws at registration. `onClick(workspace)` receives an unusable stub whose `getContext()` throws — use `app.services.*` or `app.privileged.*` instead of the workspace.
+
+### services.ui.context
+
+```ts
+app.services.ui.context.set(key, value); // value: string | number | boolean | null
+```
+
+Sets a context key used by `when` expressions; `null` removes it. Studio provides the read-only keys `focus.area`, `focus.target`, and `workspace.frozen`; plugins cannot set keys beginning with `focus.`, `workspace.`, or `studio.`. Keys are at most 64 characters, values are strings up to 200 characters, numbers, or booleans, and each plugin has at most 64 keys. Expressions support `!`, `==`, `!=`, `&&`, `||`, parentheses, and literals, with no function calls, property access, or arithmetic. Studio evaluates `when` on its own and never returns the result to the plugin. See [when and context](/docs/studio/plugin/studio/ui#when-and-context).
 
 ### services.ui.editors
 
@@ -177,7 +187,7 @@ const off = app.services.ui.keybindings.register({
 });
 ```
 
-`register` and `registerMany` return cleanups. `mod` is ⌘ on macOS and Ctrl elsewhere.
+`register` and `registerMany` return cleanups. `mod` is ⌘ on macOS and Ctrl elsewhere. A keybinding's `when` is also a string expression in framed entries; built-in plugins may still pass a function. In a third-party framed entry, `handler(context)` does not receive the real focus context, so put focus gating in `when`.
 
 ### services.ui.notifications
 
@@ -189,16 +199,17 @@ app.services.ui.notifications.success("Saved");
 
 ### services.widgets
 
-Register UI-editor widget modules (editor-side). The game-side renderer for the same widget type is registered from the runtime entry.
+Read UI-editor widget types and, for built-in plugins, register widget modules. A third-party framed `studio` entry cannot register an editor widget: `register` / `registerMany` throw, while `get` / `list` / `has` still work. The runtime-side `app.game.widgets` is unchanged.
 
 ```ts
+// Built-in plugins only; throws in a framed third-party studio entry.
 const off = app.services.widgets.register(myWidgetModule);
 app.services.widgets.get(type);
 app.services.widgets.list();
 app.services.widgets.has(type);
 ```
 
-`register` / `registerMany` return cleanups. The widget `type` must be declared in `contributes.widgets`. A module's `logicApi` declares the widget's blueprint events; see [widget events](/docs/studio/plugin/studio/widgets#widget-events).
+`register` / `registerMany` return cleanups for built-in modules. The widget `type` must be declared in `contributes.widgets`. A module's `logicApi` declares the widget's blueprint events; see [widget events](/docs/studio/plugin/studio/widgets#widget-events).
 
 ### services.story.actions
 
@@ -212,7 +223,7 @@ app.services.story.actions.register({
 });
 ```
 
-`register` and `registerMany` return cleanups. `createBlock` receives the text the author typed after the command as `initialText`, and an optional `describe(params)` sets the text a plugin row shows. `keywords` are command words that reach the action in every interface language, and `params` lists the fields the Properties panel shows on a plugin row (both read by Studio 1.6.0 and later). See [story](/docs/studio/plugin/studio/story).
+`register` and `registerMany` return cleanups. `createBlock` receives the text the author typed after the command as `initialText`, and an optional `describe(params)` sets the text a plugin row shows. `keywords` are command words that reach the action in every interface language, and `params` lists the fields the Properties panel shows on a plugin row (both read by Studio 1.6.0 and later). In a third-party framed entry, `createBlock` returns across a message boundary, so the row appears a moment after commit, and `describe` shows `label` until its first answer arrives. See [story](/docs/studio/plugin/studio/story).
 
 ### services.blueprintNodes
 
@@ -229,6 +240,7 @@ app.services.blueprintNodes.notifyDynamicSelectOptionsChanged();
 
 - `register` / `registerMany` add editor definitions (and their in-editor-preview `execute`). They return `void`: node defs cannot be removed once registered. Each type must be declared in `contributes.blueprintNodes`. A definition is a `PluginBlueprintNodeDef`; see [blueprintNodes](/docs/studio/plugin/studio/blueprint-nodes) for its fields.
 - `registerDynamicSelectOptionsSource(id, provider)` backs a `kind: "select"` inspector param whose options come from live plugin state; it returns a cleanup. Call `notifyDynamicSelectOptionsChanged()` when that state changes so open node cards refresh.
+- In a third-party framed `studio` entry, Studio pre-reads every declared data input before calling `execute`; `ctx.resolveInput` returns that snapshot. Runtime and in-page preview remain lazy.
 
 ### The `ui` kit
 
@@ -239,6 +251,8 @@ import { ui } from "narraleaf-studio/plugin";
 Studio's own components, so panels match the editor theme: `ui.Button`, `ui.IconButton`, `ui.Input`, `ui.TextArea`, `ui.Select`, `ui.Switch`, `ui.Card` (+ parts), `ui.Modal` (+ parts), `ui.AssetSelector`, `ui.WordsField`, and the `ui.Panel.*` layout primitives (`Root`, `Header`, `Toolbar`, `Section`, `Row`, `EmptyState`).
 
 `ui.WordsField` is the field for words a player reads, with the choice, key list and in-place key editing of Studio's own text and button labels. It is controlled: `value` is `{ text, key }`, with `key` null for words written directly, and `onChange` receives the next value. Words written directly are translated when the plugin offers them with `registerWords`; words read from a key are translated as the key.
+
+In a framed third-party entry, `Select`/`Combobox` lists, `ContextMenu`, the `Modal` family, `AssetSelector`, `WordsField`, and `data-tip` tooltips are drawn by Studio; configuration props crossing the frame must be serializable data (with `icon` as the exception), and results come through callbacks. `Modal`'s `closeOnEscape` and `showCloseButton` are always on, its title carries the plugin name, and `onClose` is a notification after Studio removes it; `onClose` cannot keep it open. Only the `Modal` family and `AssetSelector` can render outside a view. `WordsField` is host-managed and delivers `{ text, key }`. `AssetSelector` ignores `virtualGroups` and `resolveAssetPreviewUrl`, and `useFreezeGuard(scope)` ignores `scope`.
 
 ---
 
@@ -362,7 +376,7 @@ app.game.widgets.register({ type, render, logicApi });
 app.game.widgets.registerMany(defs);
 ```
 
-Registers the game-side renderer for a widget type. `render` receives `RuntimeWidgetRendererProps`, the same props the studio widget module's `render` receives; see [render props](/docs/studio/plugin/studio/widgets#render-props). Pass the same `logicApi` the studio module declares, or the widget's events reach no graph in Dev Mode or in the game. Each type must be declared in `contributes.widgets`. Returns `void`.
+Registers the game-side renderer for a widget type. `render` receives `RuntimeWidgetRendererProps`, the same props the studio widget module's `render` receives; see [render props](/docs/studio/plugin/studio/widgets#render-props). Pass the widget's `logicApi` (for a built-in plugin, the same one its studio module declares), or the widget's events reach no graph in Dev Mode or in the game. Each type must be declared in `contributes.widgets`. Returns `void`. Studio-side editor widget modules are built-in-only; registering `app.game.widgets` from a third-party runtime entry remains supported and unchanged.
 
 ### game.data
 
@@ -428,3 +442,4 @@ See [assets & locale](/docs/studio/plugin/runtime/assets-locale#locale).
 - **The editor cannot back any capability.** The same `execute` runs on the editor canvas, where every gated namespace is absent. A node that assumes a game will do nothing there — write it so that is fine.
 - **Node defs are permanent for the session.** `blueprintNodes.register` returns `void` by design; you cannot unregister a node type.
 - **Never hand-write a derived permission.** `runtime`, `sidecar`, and `buildDependency` permissions come from `contributes`; writing one into `permissions[]` fails the manifest.
+- **Frame isolation is not a permission sandbox.** A third-party `studio` entry is separated from the workspace page, but installation trust, `app.privileged`, and the unisolated `runtime` entry remain the trust boundary.

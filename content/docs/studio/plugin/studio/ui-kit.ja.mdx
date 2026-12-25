@@ -9,6 +9,15 @@ import { ui } from "narraleaf-studio/plugin";
 
 `ui` は Studio のコンポーネントライブラリです。これを使ってパネルやエディタータブを組み立てると、自前のスタイルを持たなくても、エディターのテーマ、間隔、明暗の扱いを継承します。各コンポーネントの props の型も併せてエクスポートされています(`ButtonProps`、`SelectProps`、`ModalProps`、`SwitchProps` など)。
 
+## フレーム内のホスト描画オーバーレイ [#framed-overlays]
+
+サードパーティの `studio` エントリーは独自のフレームで動くため、ビューの外へはみ出すものは Studio が自分のページ上で描画します。`Select` と `Combobox` のリスト、`ContextMenu`、`Modal`、`ConfirmModal`、`AlertModal` シリーズ、`AssetSelector`、`WordsField`、`data-tip` のツールチップが対象です。これらのコンポーネントに渡す内容と設定の props はシリアライズ可能なデータでなければなりません――`icon` を除き、関数や React 要素を含められません――結果はコールバックで返ります。
+
+- `Modal` の `closeOnEscape` と `showCloseButton` は常に有効です。タイトルにはプラグイン名が付きます。作者が閉じると Studio はすぐにダイアログを外してから `onClose` を呼びます。`onClose` は通知であり、開いたままにできません。
+- `Modal`、`ConfirmModal`、`AlertModal`、`AssetSelector` はビューの外（アクションの `onClick` から開くダイアログなど）でも描画できます。ほかのコンポーネントはビューの外では表示されません。
+- `WordsField` はビューが空けた場所に Studio が描きます。翻訳キーの一覧、キーの作成、原文の編集はプラグインを通らず、プラグインは `{ text, key }` だけを受け取ります。
+- フレーム内では `AssetSelector` が `virtualGroups` と `resolveAssetPreviewUrl` を無視し、プロジェクトのアセットだけを列挙します。`useFreezeGuard(scope)` は `scope` を無視し、プロジェクトが凍結されているとビュー内の書き込みコントロールを無効にします。
+
 ## コンポーネント
 
 | グループ | メンバー |

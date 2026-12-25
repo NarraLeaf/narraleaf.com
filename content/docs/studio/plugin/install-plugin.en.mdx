@@ -89,7 +89,7 @@ Two entries deserve a second look before you approve:
 Declining leaves the plugin installed but not authorized. It stays disabled and the list marks it **Needs authorization**; **Authorize** brings the prompt back.
 
 <Callout type="warn">
-Plugins are not sandboxed. Once installed and enabled, a plugin runs with the same access as Studio, and its game-side code runs on your players' machines. Install plugins from sources you trust, and read the permission prompt before approving.
+Third-party `studio` entries run in a frame of their own, but that frame is not a permission sandbox. An installed plugin can still receive the filesystem and API access you approve through `app.privileged`, and its `runtime` entry runs as game code on your players' machines. Install plugins from sources you trust, and read the permission prompt before approving.
 </Callout>
 
 ## Updates

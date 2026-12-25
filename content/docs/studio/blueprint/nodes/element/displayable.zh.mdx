@@ -14,7 +14,7 @@ description: 对连入元素的几何、透明度、Variant 和属性动画操�
 
 这些节点用的是通用 `element` 引脚，因此接受任意可显示元素的引用，而不限定某一种控件类型。坐标使用当前 Surface 的设计坐标系——和检视器里显示的是同一组数字。透明度只有一份有效值：Appearance Variant 的 `transformOpacity` 会解析到它，`nl.image` Variant 中相对 Default 改动过的 `fillOpacity` 也会解析到它，`Get Element Property`、`Set Element Property` 和 `Animate Element Property` 操作的都是这同一个数
 
-本节末尾的七个读取节点——position、size、bounds、rotation、opacity、visible 和 variant——已被 `Get Element Property` 取代，并在创建浮窗中隐藏。它们仍然注册，好让已经用到它们的蓝图继续能跑。这里列出它们是因为你会在旧图里遇到，而不是建议你新建
+本节末尾的七个读取节点（position、size、bounds、rotation、opacity、visible 与 variant）已被 `Get Element Property` 取代，并在创建浮窗中隐藏。它们仍然注册，以便使用它们的旧蓝图继续执行。列出这些节点是为了说明旧蓝图中可能出现的用法，而不是建议新建
 
 它们全部的 Self 形态见 [Displayable](/zh/docs/studio/blueprint/nodes/displayable)
 
@@ -33,7 +33,7 @@ description: 对连入元素的几何、透明度、Variant 和属性动画操�
 
 | 字段 | 说明 |
 | --- | --- |
-| `property` | `position` 返回 `{ x, y }`，`size` 返回 `Vector2D`（`x` 为宽、`y` 为高，同时带有 `width` 和 `height`），`bounds` 返回 `{ x, y, width, height }`。`x`、`y`、`offsetX`、`offsetY`、`width`、`height`、`rotation`、`opacity` 返回 number；`visible` 返回 boolean。`opacity` 读回来是 `0..1`|
+| `property` | `position` 返回 `{ x, y }`，`size` 返回 `Vector2D`（`x` 为宽、`y` 为高，同时带有 `width` 和 `height`），`bounds` 返回 `{ x, y, width, height }`。`x`、`y`、`offsetX`、`offsetY`、`width`、`height`、`rotation`、`opacity` 返回 number；`visible` 返回 boolean。`opacity` 读取时是 `0..1`|
 
 ### Set Element Property
 
@@ -53,13 +53,13 @@ description: 对连入元素的几何、透明度、Variant 和属性动画操�
 | 字段 | 说明 |
 | --- | --- |
 | `property` | `x`、`y`、`offsetX`、`offsetY`、`width`、`height`、`rotation`、`opacity`、`visible`|
-| `value` | 卡片会显示单位：位置和尺寸用 `px`，`rotation` 用 `deg`，`opacity` 用 `%`。`visible` 换成 Visible / Hidden 下拉。数字输入采用草稿编辑——按 Enter 或失去焦点时提交，按 Esc 放弃|
+| `value` | 卡片会显示单位：位置与尺寸使用 `px`，`rotation` 使用 `deg`，`opacity` 使用 `%`。`visible` 使用 Visible / Hidden 下拉。数字输入采用草稿模式：按 Enter 或失去焦点时提交，按 Esc 放弃 |
 
 ### Animate Element Property
 
 `blueprint.element.displayable.animateProperty` · Latent
 
-启动一段属性动画。动画一开始就先写出 `animation` token；执行链要等动画自然结束、或被 `Stop Element Animation` 提前跳过之后才进入 `next`。它是属性驱动的基础节点，不内建 Fade / Shake 之类的序列，那些可以基于它自己搭建
+启动属性动画。动画启动时即输出 `animation` token；执行链会等待动画自然结束或被 `Stop Element Animation` 提前跳过，之后才进入 `next`。它是属性驱动的基础节点，不内置 Fade / Shake 等序列，可基于此节点自行构建
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ description: 对连入元素的几何、透明度、Variant 和属性动画操�
 
 `blueprint.element.displayable.getMeasuredRect` · Pure
 
-元素最后实际落在哪里，是从画出来的东西上量出来的，而不是从文档里读出来的。`Get Element Property` 取 `bounds` 键回答的是 authored layout 加上写在它上面的运行时 patch，所以连还没被画过的元素也答得出来；这一个量的是真实的那个盒子
+元素最终实际落在的位置，是从绘制结果测量得到，而不是从文档读取。`Get Element Property` 的 `bounds` 键返回 authored layout 加上写入其上的运行时 patch，因此尚未绘制的元素也能返回结果；此节点测量的是实际边界框
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -235,9 +235,9 @@ description: 对连入元素的几何、透明度、Variant 和属性动画操�
 
 ## Visible 与 Enabled
 
-八种控件带同样的四个节点：读写 `visible`、读写 `enabled`。它们是 Button、Container、Frame、Image、List、Slider、Switch 和 Text。其它控件类型（包括 `nl.textInput`）没有这一对 Element 节点，它们的 `visible` 要通过 `Get Element Property` / `Set Element Property` 读写。它们各自的目标引脚按自己的控件类型定型，所以创建浮窗提供哪四个，取决于当前图绑定了哪些控件类型。`Set … Enabled` 传 `false` 会映射到渲染器的禁用交互机制；节点面上刻意不暴露 `interactionDisabled`
+八种控件提供同样的四个节点：读写 `visible`、读写 `enabled`。这些控件是 Button、Container、Frame、Image、List、Slider、Switch 与 Text。其他控件类型（包括 `nl.textInput`）没有这一对 Element 节点，其 `visible` 需通过 `Get Element Property` / `Set Element Property` 读写。各目标引脚按控件类型定型，因此创建浮窗提供哪四个节点取决于当前蓝图绑定的控件类型。`Set … Enabled` 传 `false` 会映射到渲染器的禁用交互机制；节点接口刻意不暴露 `interactionDisabled`
 
-要隐藏元素但不卸载它，用 `Set Element Display`——`visible` 和 `display` 是两个开关，只有 `display` 会折叠整棵子树
+若需隐藏元素但不卸载，应使用 `Set Element Display`：`visible` 与 `display` 是两个开关，只有 `display` 会折叠整棵子树
 
 浏览创建浮窗时，每种控件的两个读取节点合为一行**获取可见性或启用状态**，两个写入节点合为一行**设置可见性或启用状态**，每个已绑定的元素各有一行。已放置的卡片可用标题旁的 ▾ 在两者之间切换。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
 

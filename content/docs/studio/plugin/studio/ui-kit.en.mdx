@@ -9,6 +9,15 @@ import { ui } from "narraleaf-studio/plugin";
 
 `ui` is Studio's component library. Building panels and editor tabs out of it means they inherit the editor's theme, spacing, and dark/light handling without shipping your own styles. Every component's props type is also exported (`ButtonProps`, `SelectProps`, `ModalProps`, `SwitchProps`, and so on).
 
+## Host-drawn overlays in framed plugins [#framed-overlays]
+
+A third-party `studio` entry runs in its own frame, so Studio draws anything that extends past a view. `Select` and `Combobox` lists, `ContextMenu`, `Modal`, `ConfirmModal`, `AlertModal`, `AssetSelector`, `WordsField`, and `data-tip` tooltips are drawn by Studio on its own page. The content and configuration props passed to these components must be serializable data — no embedded functions or React elements except `icon` — and results come back through callbacks.
+
+- `Modal`'s `closeOnEscape` and `showCloseButton` are always on. Its title includes the plugin's name. Closing the dialog removes it immediately and then calls `onClose`; `onClose` is a notification and cannot keep it open.
+- `Modal`, `ConfirmModal`, `AlertModal`, and `AssetSelector` can be rendered outside any view, such as a dialog opened from an action's `onClick`. Other components do not display outside a view.
+- `WordsField` is drawn by Studio in the space the view leaves for it. The plugin does not manage the translation key list, create keys, or edit source text; it receives only `{ text, key }`.
+- For framed plugins, `AssetSelector` ignores `virtualGroups` and `resolveAssetPreviewUrl` and lists only project assets; `useFreezeGuard(scope)` ignores `scope`, and any project freeze disables write controls in the view.
+
 ## Components
 
 | Group | Members |

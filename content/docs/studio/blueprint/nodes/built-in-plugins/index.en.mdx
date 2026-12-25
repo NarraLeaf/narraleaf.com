@@ -1,13 +1,13 @@
 ---
 title: Built-in plugins
-description: The plugins that ship with Studio, the two that add blueprint nodes, how to switch one on, and what a project that uses their nodes depends on.
+description: The plugins that ship with Studio, the two that add blueprint nodes, their default states and how to switch them on, and what a project that uses their nodes depends on.
 ---
 
-Studio ships four plugins of its own: Gallery, Quick Save, Menu Bar and Text Effects. They are installed with Studio, and the plugin list marks each of them **Built-in**. A built-in plugin cannot be uninstalled, and its permissions are granted with it, so switching one on shows no permission prompt.
+Studio ships five plugins of its own: Gallery, Quick Save, Menu Bar, Sidekick and Text Effects. They are installed with Studio, and the plugin list marks each of them **Built-in**. A built-in plugin cannot be uninstalled, and its permissions are granted with it, so switching one on shows no permission prompt.
 
 <Figure
     src="/static/img/docs/studio/en/plugins.webp"
-    alt="The launcher's Plugins page: the four built-in plugins Gallery, Menu Bar, Quick Save and Text Effects, with Menu Bar disabled"
+    alt="The launcher's Plugins page, listing Studio's built-in plugins"
 />
 
 Two of them add blueprint nodes. Those nodes are documented here, apart from the core categories, because a project has them only while the plugin is on.
@@ -19,11 +19,17 @@ Two of them add blueprint nodes. Those nodes are documented here, apart from the
 
 The Gallery count is what the palette offers. Four older Gallery nodes are hidden from the palette and documented at the end of its page; they are not counted.
 
-Menu Bar, the third built-in plugin, adds no nodes. It authors the menu bar of the desktop game, and each of its rows runs a built-in action or a function of **App logic**. A label is written directly or read from a translation key, with the same choice as a Button's label. In a project with a second language, labels written directly have rows in the translation table, under **Interface text** and the plugin's name, and the game shows them in the player's language; until a row is translated, the label shows as written.
+Menu Bar, Sidekick and Text Effects add no blueprint nodes.
+
+Menu Bar authors the menu bar of the desktop game, and each of its rows runs a built-in action or a function of **App logic**. A label is written directly or read from a translation key, with the same choice as a Button's label. In a project with a second language, labels written directly have rows in the translation table, under **Interface text** and the plugin's name, and the game shows them in the player's language; until a row is translated, the label shows as written.
+
+Sidekick is the built-in side-panel AI agent. In Studio's right panel it uses a model provider the author connects and reads or changes the open project through Studio's agent tools.
+
+Text Effects provides inline effects for dialogue text, including shake, wave, pulse, dynamic size and clickable tooltips, set from the text toolbar.
 
 ## Switching a plugin on
 
-Quick Save ships enabled. Gallery and Menu Bar ship disabled. The switch belongs to Studio on this machine and applies to every project.
+Quick Save and Sidekick ship enabled. Gallery, Menu Bar and Text Effects ship disabled. The switch belongs to Studio on this machine and applies to every project.
 
 Switch a plugin on from the Launcher's **Plugins** page: find it on the **Installed** list and choose **Enable**. See [Install a Plugin](/docs/studio/plugin/install-plugin#enable-disable-and-uninstall) for when the change takes effect.
 

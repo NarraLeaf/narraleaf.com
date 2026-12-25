@@ -1,0 +1,264 @@
+/*
+ * The download page takes the homepage shell, palette, typography and
+ * interaction rules. Only its own column, controls and notes live here.
+ */
+
+/* The homepage palette on the Fumadocs tokens the poster wall and the platform
+   list use. The list is portalled to <body>, so it is named on its own. */
+.leaf-home .download-page,
+.download-popover {
+  --color-fd-background: #080a0c;
+  --color-fd-foreground: #f8fbfc;
+  --color-fd-muted: #151d28;
+  --color-fd-muted-foreground: #b1bccb;
+  --color-fd-popover: #101821;
+  --color-fd-popover-foreground: #f8fbfc;
+  --color-fd-border: #344050;
+  --color-fd-accent: #1b3442;
+  --color-fd-accent-foreground: #9eeaff;
+}
+.download-popover {
+  font-family: LeafGoogle, LeafOPPO, 'PingFang SC', 'Hiragino Kaku Gothic ProN', sans-serif;
+}
+
+.leaf-home .download-page {
+  position: relative;
+  text-align: left;
+}
+.leaf-home .download-column {
+  width: min(72rem, 100%);
+  margin-inline: auto;
+  padding: 3.5rem 1.5rem;
+}
+.leaf-home .download-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  min-width: 0;
+  max-width: 32rem;
+}
+@media (min-width: 640px) {
+  .leaf-home .download-column {
+    padding-block: 5rem;
+  }
+}
+/* The wall fills the page down to the footer and needs no gap of its own. */
+.leaf-home:has(> .download-page) > footer {
+  margin-top: 0;
+}
+
+.leaf-home .download-head {
+  & h1 {
+    font-size: 2.25rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  & h1:lang(zh) {
+    font-family: LeafShuHeiTi, LeafOPPO, sans-serif;
+    font-synthesis: none;
+  }
+  & h1:lang(ja) {
+    word-break: auto-phrase;
+  }
+  & p {
+    margin-top: 1rem;
+    font-size: 1.125rem;
+    line-height: 1.75;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+}
+@media (min-width: 640px) {
+  .leaf-home .download-head h1 {
+    font-size: 3rem;
+  }
+}
+
+/* One control, two targets: the download on the left, the platforms on the right. */
+.leaf-home .download-split {
+  display: flex;
+  align-items: stretch;
+  border-radius: 16px;
+  color: #070d10;
+  background: #edfbff;
+  box-shadow: 0 0 22px #91daed42;
+}
+.leaf-home .download-action,
+.leaf-home .download-toggle {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  transition: background 0.18s;
+  &:is(a, button):hover {
+    color: inherit;
+    background: #cfeef7;
+  }
+  &:is(a, button):active {
+    scale: none;
+  }
+  & svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+.leaf-home .download-action {
+  flex: 1;
+  min-width: 0;
+  gap: 14px;
+  padding: 14px 20px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  border-radius: 16px 0 0 16px;
+  & > span {
+    display: grid;
+    min-width: 0;
+  }
+  & small {
+    font-size: 13px;
+    font-weight: 400;
+    color: #34474f;
+    overflow-wrap: anywhere;
+  }
+}
+.leaf-home .download-toggle {
+  justify-content: center;
+  width: 52px;
+  border-left: 1px solid #070d1026;
+  border-radius: 0 16px 16px 0;
+  & svg {
+    transition: rotate 0.2s;
+  }
+  &[data-state='open'] svg {
+    rotate: 180deg;
+  }
+}
+.leaf-home .download-notice {
+  margin-bottom: 1rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.leaf-home .download-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  & > div {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: #151d28;
+  }
+  & button {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    color: var(--muted);
+    &:hover {
+      color: #f8fbfc;
+    }
+    &[aria-checked='true'] {
+      color: #9eeaff;
+      background: #1b3442;
+    }
+  }
+}
+@media (max-width: 760px), (hover: none) {
+  .leaf-home .download-source button {
+    min-height: 44px;
+  }
+}
+
+.leaf-home .download-note {
+  --tone: var(--accent);
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px 10px;
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tone) 6%, #0c1015);
+  &[data-tone='warning'] {
+    --tone: #ffca89;
+  }
+  & > svg {
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    color: var(--tone);
+  }
+  & h2 {
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  & p {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  & .text-link {
+    justify-content: flex-start;
+    font-size: 14px;
+  }
+}
+
+.leaf-home .download-requirements {
+  & h2 {
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  & > div {
+    margin-top: 12px;
+    overflow-x: auto;
+    border: 1px solid #344050;
+    border-radius: 16px;
+    background: #0c1015;
+  }
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  & :is(th, td) {
+    padding: 11px 16px;
+    text-align: left;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  & thead th {
+    font-size: 13px;
+    background: #151d28;
+  }
+  & tbody tr {
+    border-top: 1px solid #263140;
+  }
+  & tbody th {
+    font-weight: 500;
+    color: #f8fbfc;
+  }
+}
+
+.leaf-home .download-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  font-size: 14px;
+  color: var(--muted);
+  & a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+}

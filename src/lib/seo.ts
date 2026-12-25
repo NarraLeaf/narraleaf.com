@@ -107,6 +107,7 @@ const SITE_KEYWORDS: Record<Locale, string[]> = {
     'React visual novel',
     'NarraLeaf',
     'NarraLeaf Studio',
+    'NarraLeaf Player',
     'narraleaf-react',
   ],
   zh: [
@@ -122,6 +123,7 @@ const SITE_KEYWORDS: Record<Locale, string[]> = {
     'React 视觉小说',
     'NarraLeaf',
     'NarraLeaf Studio',
+    'NarraLeaf Player',
     'narraleaf-react',
   ],
   ja: [
@@ -137,6 +139,7 @@ const SITE_KEYWORDS: Record<Locale, string[]> = {
     'React ビジュアルノベル',
     'NarraLeaf',
     'NarraLeaf Studio',
+    'NarraLeaf Player',
     'narraleaf-react',
   ],
 };

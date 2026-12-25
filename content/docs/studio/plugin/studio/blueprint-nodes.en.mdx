@@ -42,7 +42,7 @@ Studio decides where a node appears. A plugin node that lists `"event"` in its `
 
 ## execute and the node context
 
-`execute(ctx)` receives a narrow, fixed context — `params`, `resolveInput`, `eventName`, `eventPayload`, `signal`, and `game`. `ctx.game` is the capability-gated game surface, the same object a runtime entry's `setup(app)` receives as `app.game`.
+`execute(ctx)` receives a narrow, fixed context — `params`, `resolveInput`, `eventName`, `eventPayload`, `signal`, and `game`. `ctx.game` is the capability-gated game surface, the same object a runtime entry's `setup(app)` receives as `app.game`. In a third-party framed `studio` entry, Studio reads every declared data input before calling `execute`, so `ctx.resolveInput` returns a snapshot of those pre-read values; in the runtime entry and a built-in plugin's in-page preview, it resolves lazily.
 
 ```ts
 execute: async ctx => {
@@ -117,7 +117,7 @@ app.services.blueprintNodes.notifyDynamicSelectOptionsChanged();
 An inspector param declared as `{ kind: "select", dynamicOptionsSource: "yourname.plugin.items" }` renders the options this source returns.
 
 <Callout type="info">
-To read a wired **data input pin**, call `ctx.resolveInput?.(pinId)` inside `execute`. It resolves lazily along the wired edge and returns `undefined` for an unwired or undeclared pin. Static on-card fields still come from `inspectorParams` + `ctx.params`.
+To read a wired **data input pin**, call `ctx.resolveInput?.(pinId)` inside `execute`. In the runtime entry and a built-in plugin's in-page preview, it resolves lazily along the wired edge. In a third-party framed `studio` entry, Studio pre-reads every declared data input before calling `execute`, and `resolveInput` returns that snapshot rather than resolving mid-execution. It returns `undefined` for an unwired or undeclared pin. Static on-card fields still come from `inspectorParams` + `ctx.params`.
 </Callout>
 
 ## When the plugin is missing

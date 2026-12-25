@@ -225,3 +225,8 @@ Player が入口シーンを登録する前にこれを呼び出すと、自動�
 - `preload` - カスタム `PreloadStrategy`。未設定なら上記の組み込み帯を使います。
 - `imageCacheBudgetBytes`（デフォルト `256 MiB`）- キャッシュが保持できる取得済み画像バイト。
 - `decodedImageBudgetBytes`（デフォルト `128 MiB`）- キャッシュが保持できるデコード済みビットマップバイト。
+
+## 公開プリロードエクスポート
+
+- `createDefaultPreloadStrategy(game)`: `GameConfig.preload` が未設定の場合に使用される組み込み戦略を返します
+- `PreloadResourceType`: プリロードリソース型で、値は `"image"` または `"video"` です

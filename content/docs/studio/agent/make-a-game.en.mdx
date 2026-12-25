@@ -144,19 +144,19 @@ A new take shows as **Voiced**. The agent marks a take **Approved** only when yo
 
 ## Porting a Ren'Py game [#renpy]
 
-Moving an existing Ren'Py game into Studio needs the `narraleaf-port-renpy` skill, and a game that comes with its source: the `game` folder with its `.rpy` scripts. The skill is published in [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) together with the **Ren2Leaf** wizard, and it builds on `narraleaf-make-game`, so both are installed; see [Connecting an agent](/docs/studio/agent/connect). Studio does not bundle the port skill: take the skill and the wizard from Ren2Leaf before you start.
+Moving an existing Ren'Py game into Studio needs the `narraleaf-port-renpy` skill, and a game that comes with its source: the `game` folder with its `.rpy` scripts. The skill is published in [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf) together with the **Ren2Leaf** wizard, and it builds on `narraleaf-make-game`, so both are installed; see [Connecting an agent](/docs/studio/agent/connect). Studio does not bundle the port skill: obtain the skill and the wizard from Ren2Leaf before starting.
 
 <Callout type="warn">
-Porting is still being tested and is not stable yet. The skill has the agent say so at the start, and list every difference from the original game it could not resolve in the hand-over.
+Ren'Py porting has known limitations and does not guarantee a complete reproduction. The skill requires the agent to disclose this at the start and list every unresolved difference from the original game in the hand-over.
 </Callout>
 
 ### The Ren2Leaf wizard
 
-The wizard is a local web program, and you drive it yourself. With Node.js 20 or newer, `node ren2leaf.js` serves it on `127.0.0.1` and opens a browser, on port 4710 unless `--port` says otherwise; `--no-open` leaves the browser alone.
+The wizard is a local web program operated by the author. With Node.js 20 or newer, `node ren2leaf.js` serves it on `127.0.0.1` and opens a browser, on port 4710 unless `--port` specifies otherwise; `--no-open` prevents the browser from opening.
 
 It does the part an agent is not well placed to do: it scans the scripts, the assets and the variables; runs the game with a Ren'Py SDK on the computer and photographs every screen, taking each element's coordinates from the engine rather than inferring them from the code; settles who the speakers are; crops the sprites; and exports a **hand-over pack** — a folder with a `README.md`, screenshots, cropped sprites and scan results under `data/`.
 
-The pack is not handed to the agent as a folder. Import it into Studio through the **Ren2Leaf Bridge** plugin: install and enable it from the plugin store, open the target project, open the Ren2Leaf Bridge panel and choose the pack folder. Its documents, scan results, screenshots and sprites are copied into the project, and the agent reads them through the Bridge's tools (`port_status`, `pack_query`). Do not give the folder to the agent or ask it to read the pack from disk. The `README.md` is written for the agent, and it reaches it through the Bridge; what the pack marks as the migrator's is settled, and what was scanned is evidence the agent still checks. Without a pack, the agent has only `screens.rpy` and whatever screenshots you give it.
+The pack is not handed to the agent as a folder. Import it into Studio through the **Ren2Leaf Bridge** plugin: install and enable it from the plugin store, open the target project, open the Ren2Leaf Bridge panel and choose the pack folder. Its documents, scan results, screenshots and sprites are copied into the project, and the agent reads them through the Bridge's tools (`port_status`, `pack_query`). The folder must not be handed directly to the agent, and the agent must not read the pack from disk. The `README.md` is written for the agent, which reads it through the Bridge; items the pack marks as the migrator's are settled decisions, while scanned results are evidence the agent must still verify. Without a pack, the agent has only `screens.rpy` and the screenshots supplied by the author.
 
 ### The method
 
@@ -180,7 +180,7 @@ Following never brings Studio to the front, so typing in another application is 
 
 ### Status bar
 
-The status bar turns green while an agent is at work: during a call and for 15 seconds after the last one. A paused agent is deliberately not shown green. A running game and experimental mode keep their own colours.
+The status bar turns green while an agent is at work: during a call and for 15 seconds after the last one. A paused agent is deliberately not shown green. A running game keeps its own colour.
 
 From the first call on, a cell in the status bar names what the agent is doing:
 

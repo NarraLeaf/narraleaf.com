@@ -1,0 +1,45 @@
+---
+title: Audio mixer
+description: Manage tracks, parent buses, gain, default loop policy, and player volume controls in project settings
+---
+
+The audio mixer is under **Project > Game > Audio tracks**. Each track is also a bus: it can receive other tracks and route into the master output or another track.
+
+<Figure
+    src="/static/img/docs/studio/en/audio-mixer.webp"
+    alt="Project audio track settings showing the built-in Music, Sound, and Voice buses with add track, route, volume, and default loop fields"
+/>
+
+## Built-in buses
+
+Every project starts with three buses that cannot be deleted:
+
+| Bus | Player volume control |
+| --- | --- |
+| Music | Music volume |
+| Sound | Sound volume |
+| Voice | Voice volume |
+| Master output | Master volume |
+
+The name, route, volume, and default loop setting of the three built-in buses can be changed. When the factory name is kept, player volume settings show the built-in label; after renaming, they show the author's name.
+
+## Track properties
+
+| Property | Effect |
+| --- | --- |
+| Name | Shown in the mixer and related selectors |
+| Route into | Choose the master output or another track to form a parent-child bus tree |
+| Volume | Set live gain for the bus from 0% to 100% |
+| Default loop | Clips played on the bus loop by default; playback actions can override it |
+
+New tracks can duplicate an existing track as a starting point. Gain multiplies along the bus tree. Tracks that do not pass through the Music, Sound, or Voice bus are controlled only by the master volume and have no dedicated player slider.
+
+## Deletion and references
+
+Before deleting a track, the confirmation shows the reference count and how child tracks are handled:
+
+- Child tracks are promoted to the deleted track's parent instead of being deleted with it
+- Playback locations that referenced the deleted track are not rewritten and fall back to the corresponding built-in bus by content type
+- Deletion can be undone, restoring the track and its relationships
+
+Character voice tracks, ambience, and per-character sound tracks can be created separately and routed into Voice or Sound for independent player control.

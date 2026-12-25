@@ -20,7 +20,7 @@ Studio 的 MCP 服务器自带一组工具，列于下文，插件还可以添�
 | --- | --- | --- | --- |
 | `agent_status` | 查询 Studio 状态 | 否 | 报告 Studio 中打开了哪些项目、是否允许修改、是否开启了完全访问、Agent 是否已暂停，以及可以从哪些目录导入文件，应最先调用 |
 | `agent_guide` | 阅读指南 | 否 | 以 Markdown 返回 NarraLeaf 游戏制作指南中的一章 |
-| `request_folder_access` | 请求文件夹访问权限 | 否 | 在大批量导入之前，通过一个 Studio 窗口请作者允许 Agent 读取所列文件所在的文件夹，结果为 `granted`、`denied` 或 `pending` |
+| `request_folder_access` | 请求文件夹访问权限 | 否 | 在大批量导入之前，通过 Studio 窗口请求作者允许 Agent 读取所列文件所在的文件夹，结果为 `granted`、`denied` 或 `pending` |
 
 ## 项目
 
@@ -103,7 +103,7 @@ Studio 的 MCP 服务器自带一组工具，列于下文，插件还可以添�
 | `brand_get` | 读取配色 | 否 | 项目的品牌配色与字体 |
 | `brand_set` | 修改配色 | 是 | 设置配色中的颜色（按 id，新 id 会被添加）和项目字体栈 |
 
-`ui_install_standard_screens` 用于空白模板创建的项目，或界面已丢失的项目。开始按钮进入项目自己的故事，界面用到的文件、配色条目、翻译键、输入动作、存档字段和持久变量会一并导入。项目已占用的游戏 UI 插槽保持不变，除非调用传入 `replace: true`；当前入口页面为空时，启动画面成为入口页面。需要项目未运行的插件的页面，例如 Gallery 的鉴赏界面，连同打开它们的按钮都不会导入。整个安装记为一步撤销，`dryRun: true` 只报告将要添加的内容，不写入
+`ui_install_standard_screens` 用于空白模板创建的项目，或界面已丢失的项目。开始按钮进入项目自身的故事，界面用到的文件、配色条目、翻译键、输入动作、存档字段和持久变量会一并导入。项目已占用的游戏 UI 插槽保持不变，除非调用传入 `replace: true`；当前入口页面为空时，启动画面成为入口页面。需要项目未运行的插件的页面，例如 Gallery 的鉴赏界面，连同打开它们的按钮都不会导入。整个安装记为一步撤销，`dryRun: true` 只报告将要添加的内容，不写入
 
 模板商店中的页面是不含逻辑的布局：在 Agent 用蓝图接入之前，其中的开始按钮、存档栏位和滑块都不起作用。需要可直接使用的界面时，标准界面是更好的起点
 
@@ -156,7 +156,7 @@ Studio 的 MCP 服务器自带一组工具，列于下文，插件还可以添�
 | `playtest_key` | 在试玩中按键 | 否 | 像玩家的键盘那样按下一个键，绑定到该键的输入动作和焦点导航都会响应；也可以发送右键和鼠标滚轮 |
 | `playtest_variables` | 读取游戏变量 | 否 | 运行中的开发模式游戏此刻持有的存档变量与持久变量，即故事、界面或页面到目前为止写入的值；`variables_list` 只给出声明和默认值。场景变量不在其中。`playtest_click` 和 `playtest_key` 也会报告一次操作改动了哪些变量 |
 | `playtest_stop` | 停止试玩 | 否 | 关闭开发模式中的游戏 |
-| `editor_lock` | 将编辑器设为只读 | 否 | 在 Agent 工作期间把 `story` 或 `interface` 编辑器设为作者只读。Agent 自己的工具不受影响。作者可以切回读写，连续五分钟没有 Agent 调用后也会失效 |
+| `editor_lock` | 将编辑器设为只读 | 否 | 在 Agent 工作期间把 `story` 或 `interface` 编辑器设为作者只读。Agent 自身的工具不受影响。作者可以切回读写，连续五分钟没有 Agent 调用后也会失效 |
 | `editor_unlock` | 解除编辑器只读 | 否 | 解除 `editor_lock` 设置的锁。不指定编辑器时解除该 Agent 持有的全部锁 |
 | `console_read` | 读取控制台 | 否 | Studio 控制台最近的几行（构建、故事、蓝图、运行时频道） |
 | `build` | 构建游戏 | 是 | 构建项目的可运行包，与 Studio 构建窗口使用同一流程 |
@@ -165,11 +165,11 @@ Studio 的 MCP 服务器自带一组工具，列于下文，插件还可以添�
 
 ## 插件工具 [#plugin-tools]
 
-插件可以为 Agent 提供自己的工具。它们与 Studio 的工具列在一起，名称由插件 ID 和工具名组成：其中的 `.` 和 `-` 都换成 `_`，两部分之间用 `__` 连接。Gallery 的 `narraleaf.gallery.add_entries` 以 `narraleaf_gallery__add_entries` 的名称提供
+插件可以为 Agent 提供自身的工具。它们与 Studio 的工具列在一起，名称由插件 ID 和工具名组成：其中的 `.` 和 `-` 都换成 `_`，两部分之间用 `__` 连接。Gallery 的 `narraleaf.gallery.add_entries` 以 `narraleaf_gallery__add_entries` 的名称提供
 
 插件的工具只在加载了该插件、并在其中启用了该插件的项目处于打开状态时提供。情况变化时，保持 Studio 通知流打开的客户端会收到列表已变化的通知，其他客户端在下次获取列表时看到新的列表。`agent_status` 会列出每个已打开项目提供的插件工具
 
-插件工具接受与 Studio 自身工具相同的检查，**修改项目**一列的含义也相同。**设置 → Agent 接入 → 插件工具** 可以关闭某个插件的全部工具。插件作者请参阅 [Agent 工具](/zh/docs/studio/plugin/studio/agent-tools)
+插件工具接受与 Studio 自身工具相同的检查，**修改项目**一列的含义也相同。**设置 → Agent 接入 → 插件工具** 可以关闭某个插件的全部工具。插件作者应参阅 [Agent 工具](/zh/docs/studio/plugin/studio/agent-tools)
 
 插件还可以附带一章指南，通过 `agent_guide` 和 `plugin:<plugin id>` 读取
 
@@ -196,13 +196,13 @@ Agent 通过三种文本格式读写项目内容：
 | `.ui` | 一个页面、游戏 UI 或组件：元素及其属性 | `ui_show` | `ui_apply`、`ui_patch` |
 | `.bp` | 一个所有者的蓝图 | `blueprint_show` | `blueprint_apply` |
 
-每次读取都返回一个 `revision`；写入时带回该值，如果内容在此期间有变动，写入会以 `stale_revision` 被拒绝。`story_apply`、`ui_apply`、`ui_patch` 和 `blueprint_apply` 接受 `dryRun: true`，只检查文本，不写入
+每次读取都返回一个 `revision`；写入时带回该值，如果内容在此期间有变动，写入会以 `stale_revision` 被拒绝。`story_apply`、`ui_apply`、`ui_patch` 和 `blueprint_apply` 接受 `dryRun: true`，仅检查文本，不写入
 
 `.story` 场景可以表达的部分内容：
 
-- **文字样式**：对话、旁白和选项可以用 `{b}…{/b}`、`{i}…{/i}` 和 `{color=…}…{/color}` 为一行中的部分文字设置样式，可在同一行内嵌套。使用了该格式没有对应标签的样式（如注音或字号）的行，读回时显示为 `»` 行，应保持原样
+- **文字样式**：对话、旁白和选项可以用 `{b}…{/b}`、`{i}…{/i}` 和 `{color=…}…{/color}` 为一行中的部分文字设置样式，可在同一行内嵌套。使用了该格式没有对应标签的样式（如注音或字号）的行，读取时显示为 `»` 行，应保持原样
 - **精确位置**：`/show`、`/image`、`/text` 和 `/transform` 上的 `pos=x,y` 指定对象中心的位置。`x` 和 `y` 是舞台的比例：`x` 从左边缘（0）到右边缘（1），`y` 从下边缘（0）向上到上边缘（1）。`left`、`center` 和 `right` 分别为 `0.25,0.5`、`0.5,0.5` 和 `0.75,0.5`。与 `pos=` 同时使用时，`xoffset=` 和 `yoffset=` 以设计像素追加偏移，`yoffset` 为正时向上移动
-- **运行蓝图的行**：故事行可以在播放到它时运行自己的蓝图，包括调用插件节点的蓝图，例如在 CG 出现时解锁鉴赏条目，或授予成就。Agent 用 `blueprint_apply` 写入蓝图，用 `story_apply` 写入该行
+- **运行蓝图的行**：故事行可以在播放到它时运行自身的蓝图，包括调用插件节点的蓝图，例如在 CG 出现时解锁鉴赏条目，或授予成就。Agent 用 `blueprint_apply` 写入蓝图，用 `story_apply` 写入该行
 
 格式说明见指南的 `story-format`、`ui-format` 和 `blueprint-format` 三章。有哪些命令、控件和节点，由目录类工具回答：`story_commands`、`story_command`、`story_targets`、`ui_widgets`、`ui_widget`、`ui_usage`、`blueprint_nodes` 和 `blueprint_node`，它们从正在运行的 Studio 读取，Agent 应当查询它们，而不是凭记忆书写
 
@@ -224,4 +224,4 @@ Agent 通过三种文本格式读写项目内容：
 | `troubleshooting` | 各种拒绝及其处理 |
 | `plugin:<plugin id>` | 已启用插件附带的章节，例如 `plugin:narraleaf.gallery` |
 
-这些章节同时以 MCP 资源的形式提供，地址为 `narraleaf://guide/<chapter>`，插件的章节为 `narraleaf://guide/plugin/<plugin id>`；`make_game` 提示词以 `workflow` 开始整个流程，可附带可选的 `brief`
+这些章节同时以 MCP 资源形式提供，地址为 `narraleaf://guide/<chapter>`，插件的章节为 `narraleaf://guide/plugin/<plugin id>`；`make_game` 提示词以 `workflow` 开始整个流程，可附带可选的 `brief`

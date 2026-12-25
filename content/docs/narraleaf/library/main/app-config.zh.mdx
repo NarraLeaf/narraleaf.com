@@ -45,7 +45,7 @@ const app = new AppConfig({
 - `"restart"` 会重新加载应用窗口
 - `"raw"` 会把错误留给渲染层处理
 
-开发模式下，NarraLeaf 会避免因为普通渲染器错误直接终止应用，方便你检查问题
+开发模式下，NarraLeaf 会避免因为普通渲染器错误直接终止应用，以便检查问题
 
 ## 平台图标
 
@@ -62,7 +62,7 @@ const config = new AppConfig()
 
 ## 自定义存档后端
 
-当你需要替换默认文件存档 provider 时，传入 `store`。包并不导出 provider 的类型；只要对象实现了下面五个方法就会被接受，TypeScript 会按构造函数的参数检查它。
+需要替换默认文件存档 provider 时，传入 `store`。包不导出 provider 类型；实现下列五个方法的对象即可被接受，TypeScript 会按构造函数参数检查
 
 provider 需要实现：
 

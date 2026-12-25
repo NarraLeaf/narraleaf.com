@@ -1,19 +1,19 @@
 ---
 title: 示例：石头剪刀布
-description: 一个完整的插件：故事走到它的那一行时，把石头剪刀布小游戏放到舞台上，故事停在这一行直到分出胜负，再按结果走向不同的剧情
+description: 完整插件示例：故事执行到对应行时将石头剪刀布小游戏显示在舞台上，故事停留在该行直至分出胜负，再按结果进入不同剧情
 ---
 
-本页从一个空文件夹开始，做出一个插件，并在场景里实际玩到它。这个插件添加一个故事动作 **Rock, Paper, Scissors**。故事走到这一行时，小游戏出现在舞台上，故事停在这一行，直到玩家赢或输。结果写进一个存档变量，下一行的 `/if` 按它把故事带向不同的分支
+本页从空文件夹开始实现一个插件，并在场景中实际运行。该插件添加故事动作 **Rock, Paper, Scissors**。故事执行到该行时，小游戏显示在舞台上，故事停留在该行直至玩家获胜或失败。结果写入存档变量，下一行的 `/if` 根据该变量进入不同分支
 
 用到插件 API 的三个部分：
 
 | 部分 | 入口 | 在这里做什么 |
 | --- | --- | --- |
-| [`app.services.story.actions`](/zh/docs/studio/plugin/studio/story) | studio | 把动作加入场景编辑器，并写出这一行 |
+| [`app.services.story.actions`](/zh/docs/studio/plugin/studio/story) | studio | 将动作加入场景编辑器，并生成该行 |
 | [`app.game.storyActions`](/zh/docs/studio/plugin/api-reference#gamestoryactions) | runtime | 故事走到这一行时运行，故事等它结束 |
-| [`app.game.ui.overlay`](/zh/docs/studio/plugin/runtime/overlay) 与 [`app.game.state`](/zh/docs/studio/plugin/runtime/state) | runtime | 在舞台上画出小游戏，并把结果写进故事的变量 |
+| [`app.game.ui.overlay`](/zh/docs/studio/plugin/runtime/overlay) 与 [`app.game.state`](/zh/docs/studio/plugin/runtime/state) | runtime | 在舞台上绘制小游戏，并将结果写入故事变量 |
 
-如果还没有搭过插件，先读[创建第一个插件](/zh/docs/studio/plugin/create-first-plugin)。本页沿用那里的模板
+若尚未创建过插件，应先阅读[创建第一个插件](/zh/docs/studio/plugin/create-first-plugin)。本页沿用那里的模板
 
 ## 文件
 
@@ -32,7 +32,7 @@ description: 一个完整的插件：故事走到它的那一行时，把石头�
   </Folder>
 </Files>
 
-把[模板](https://github.com/NarraLeaf/Plugins/tree/master/template)复制到名为 `rps` 的文件夹并运行 `yarn install`。保留它的 `build.mjs`、`tsconfig.json` 和 `package.json`（改掉包名）。删除 `src/nodes.ts`、`src/main.ts` 和 `src/runtime.ts`：这个插件不添加蓝图节点，两个入口在下文重写
+将[模板](https://github.com/NarraLeaf/Plugins/tree/master/template)复制到名为 `rps` 的文件夹并运行 `yarn install`。保留其 `build.mjs`、`tsconfig.json` 和 `package.json`（修改包名）。删除 `src/nodes.ts`、`src/main.ts` 和 `src/runtime.ts`：这个插件不添加蓝图节点，两个入口将在下文重写
 
 ## 1. 清单
 
@@ -53,14 +53,14 @@ description: 一个完整的插件：故事走到它的那一行时，把石头�
 ```
 
 - 两个入口都需要。studio 入口把动作加入场景编辑器，runtime 入口在游戏里运行它
-- `ui.overlay` 让 runtime 入口在舞台上绘制。`state.read` 和 `state.write` 让它把结果写进故事变量
+- `ui.overlay` 让 runtime 入口在舞台上绘制。`state.read` 和 `state.write` 让它把结果写入故事变量
 - 故事动作不需要在 `contributes` 里声明。它的 id 必须以插件 id 开头
 
 安装提示只列出这三项能力
 
 ## 2. 共用的 id
 
-两个入口用同一个 id 指同一个动作，所以把它放在两者共用的模块里
+两个入口用同一个 id 指同一个动作，因此将其置于两者共用的模块中
 
 ```ts title="src/action.ts"
 // Shared by both entries: the ids, and how a row's params are read back.
@@ -116,15 +116,15 @@ export default definePlugin({
 });
 ```
 
-- `createBlock` 返回插件自己的行：`action: "plugin"`，带上插件 id、动作 id 和参数。`params` 里可以放任何 JSON 值
-- `initialText` 是作者在命令后面输入的文字。这个动作把它当作接收结果的变量名
-- `describe` 是这一行在场景编辑器里显示的文字。不提供时这一行显示 `label`，变量名就看不到了
+- `createBlock` 返回插件自身的行：`action: "plugin"`，带上插件 id、动作 id 和参数。`params` 可包含任意 JSON 值
+- `initialText` 是作者在命令后面输入的文字。该动作将其作为接收结果的变量名
+- `describe` 是这一行在场景编辑器里显示的文字。不提供时这一行显示 `label`，变量名就不可见了
 
-只要场景里还有这一行，工程就依赖这个插件，工程的每次运行和构建都会带上它
+只要场景中仍存在该行，项目就依赖该插件，每次运行和构建都会包含它
 
 ## 4. 小游戏
 
-小游戏是一个普通的 React 组件。React 由宿主提供，所以组件像使用其他模块一样使用 `react`，构建时把它留作 external
+小游戏是一个普通的 React 组件。React 由宿主提供，所以组件像使用其他模块一样使用 `react`，构建时将其保留为 external
 
 ```tsx title="src/RpsGame.tsx"
 import { useEffect, useState, type CSSProperties } from "react";
@@ -258,13 +258,13 @@ const styles: Record<string, CSSProperties> = {
 };
 ```
 
-- 覆盖层盖住整个舞台，并且不接收指针。背景层设置了 `pointerEvents: "auto"`，所以按钮能接收点击，点在舞台其他位置也不会传到对话框
+- 覆盖层覆盖整个舞台，并且不接收指针事件。背景层设置了 `pointerEvents: "auto"`，因此按钮可接收点击，点击舞台其他位置也不会传递至对话框
 - 舞台按窗口大小绘制，所以尺寸用背景层的容器单位，而不是像素
-- 平局会重新开一局。组件只报告 `"win"` 或 `"lose"`
+- 平局时重新开始一局。组件只报告 `"win"` 或 `"lose"`
 
 ## 5. 运行这一行
 
-runtime 入口用同一个动作 id，注册故事走到这一行时要做的事
+runtime 入口使用同一动作 id，注册故事执行到该行时执行的处理
 
 ```tsx title="src/runtime.tsx"
 import { defineRuntimePlugin } from "narraleaf-studio/runtime";
@@ -316,12 +316,12 @@ export default defineRuntimePlugin({
 
 - **故事等待。** `run` 返回的 promise 结束后，下一行才开始。点击舞台、推进键、自动模式和跳过都不会越过这一行
 - **结果经 `game.state.set("saved", variable, outcome)` 回到故事。** 它在 promise 结束之前写入，所以下一行已经能读到
-- **小游戏经 `overlay.mount` 画在舞台上方。** 渲染函数返回插件自己组件的元素，所以组件在多次渲染之间保留状态。`mount` 返回的清理函数把它从舞台上撤下
-- **`signal` 被中止**：小游戏还在舞台上时，玩家回退到这一行之前，或读取了存档。插件撤下小游戏，不写入任何东西
-- **小游戏在舞台上时存的档**，读取时会重新执行这一行：小游戏从头出现
-- **`run` 里抛出的错误**会写进游戏日志，故事继续
+- **小游戏经 `overlay.mount` 绘制在舞台上方。** 渲染函数返回插件组件的元素，因此组件在多次渲染之间保留状态。`mount` 返回的清理函数将其从舞台上移除
+- **`signal` 被中止**：小游戏还在舞台上时，玩家回退到这一行之前，或读取了存档。插件撤下小游戏，不写入任何内容
+- **小游戏在舞台上时存的档**，读取时会重新执行该行，小游戏重新出现
+- **`run` 里抛出的错误**会写入游戏日志，故事继续
 
-没有舞台的地方 `game.ui` 不存在，所以开头的判断让故事不进行这一局就继续
+无舞台环境中 `game.ui` 不存在，因此开头的判断会使故事跳过该局并继续
 
 ## 6. 构建与安装
 
@@ -329,7 +329,7 @@ export default defineRuntimePlugin({
 yarn build
 ```
 
-`dist/` 里现在有 `manifest.json`、`main.js` 和 `runtime.js`。在启动器的 **插件** 页面用 **从文件夹安装** 安装它，并批准权限提示。步骤见[安装插件](/zh/docs/studio/plugin/install-plugin#从文件夹安装)
+`dist/` 里现在有 `manifest.json`、`main.js` 和 `runtime.js`。在启动器的 **插件** 页面通过 **从文件夹安装** 安装，并批准权限提示。步骤见[安装插件](/zh/docs/studio/plugin/install-plugin#从文件夹安装)
 
 ## 7. 在故事里使用
 
@@ -347,14 +347,14 @@ yarn build
 
 在场景的新行里输入 `/rock rpsResult` 并按 Enter。这一行显示为 **Rock, Paper, Scissors → rpsResult**
 
-只输入 `/rock` 时，命令菜单里会列出这个动作。命令后面的词就是变量名，所以同一个动作也可以写给其他存档变量
+仅输入 `/rock` 时，命令菜单会列出该动作。命令后的词为变量名，因此同一动作也可用于其他存档变量
 
 </Step>
 <Step>
 
 ### 按结果分支
 
-在下一行输入 `/if rpsResult == "win"` 并按 Enter。把赢了之后的台词加在 **如果** 下面。在 **条件** 行上选择 **否则**，把输了之后的台词加在它下面
+在下一行输入 `/if rpsResult == "win"` 并按 Enter。将胜利后的台词添加至 **如果** 下方。在 **条件** 行上选择 **否则**，将失败后的台词添加至其下方
 
 条件里的文字值要写在双引号里
 
@@ -375,7 +375,7 @@ yarn build
 
 ## 接下来
 
-- 换一个小游戏也是同样的结构：一个写出这一行的故事动作，一个挂载组件、结束时 resolve 的 `run`，再加一个存放结果的变量
-- 要把结果写进多个变量，或者从这一行读取设置，就在 `params` 里放更多的键，并在 `describe` 里显示出来
-- 要让作者在插入这一行之后还能改变量名，就在注册的 `params` 里把它声明成 `string` 字段，属性面板会在这一行上显示它。见[属性面板里的字段](/zh/docs/studio/plugin/studio/story#属性面板里的字段)（Studio 1.6.0 及以后）
+- 更换小游戏时采用相同结构：一个写出这一行的故事动作，一个挂载组件、结束时 resolve 的 `run`，再加一个存放结果的变量
+- 如需将结果写入多个变量，或从该行读取设置，应在 `params` 中添加更多键，并在 `describe` 中显示
+- 如需使作者在插入该行后仍能修改变量名，应在注册的 `params` 中将其声明为 `string` 字段，属性面板会在该行显示该字段。见[属性面板里的字段](/zh/docs/studio/plugin/studio/story#属性面板里的字段)（Studio 1.6.0 及以后）
 - 各部分的参考：[story](/zh/docs/studio/plugin/studio/story)、[`game.storyActions`](/zh/docs/studio/plugin/api-reference#gamestoryactions)、[ui.overlay](/zh/docs/studio/plugin/runtime/overlay) 和 [state](/zh/docs/studio/plugin/runtime/state)

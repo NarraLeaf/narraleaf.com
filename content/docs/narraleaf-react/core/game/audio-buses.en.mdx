@@ -309,3 +309,12 @@ The volume [preferences](/docs/narraleaf-react/core/game/preference/preference) 
 
 Drive the seeded three through the preferences, and use `game.audioBuses` for buses the host
 declared.
+
+## Public constants and helpers
+
+- `DefaultAudioBusIds`: the ids of the three built-in buses, `bgm`, `sound`, and `voice`
+- `MaxAudioBusDepth`: the maximum declared bus-tree depth, set to `8`
+- `AudioBusAlias`: the bus-volume interface implemented by external storage, with `get()`, `set()`, and `subscribe()`
+- `SeededBusPreferenceKeys`: the mapping between the three built-in buses and their `GamePreference` volume keys
+- `getActiveAudioBusTree()`: returns the most recently resolved mixer bus tree
+- `acceptsAudioBus(busId, ancestorIds)`: checks whether a bus sits below one of the supplied ancestor buses

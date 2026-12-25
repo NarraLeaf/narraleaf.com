@@ -1,0 +1,146 @@
+{
+  "version": "v1.5.1",
+  "headlineTop": "ビジュアルノベルを",
+  "headlineAccent": "ネイティブに",
+  "headlineBottom": "React アプリに組み込む",
+  "lead": "React DOM と CSS で駆動する軽量なインタラクティブノベルプレイヤーフレームワーク、TypeScript で書かれ、コンポーネントを置き換え可能で、既存の React プロジェクトにそのまま組み込めます",
+  "start": "クイックスタート",
+  "repo": "GitHub リポジトリ",
+  "npm": "npm パッケージ",
+  "install": "NarraLeaf-React をインストール",
+  "copy": "インストールコマンドをコピー",
+  "copied": "コピーしました",
+  "preview": "ライブ実行ステージ",
+  "codeLabel": "ストーリーを書く",
+  "codeStory": "import { Character, FadeIn, Image, Scene, Story } from \"narraleaf-react\";\nimport room from \"./room.jpg\";\nimport narraSprite from \"./narra.png\";\n\nconst story = new Story(\"NarraLeaf-React の紹介\");\nconst mainScene = new Scene(\"introduction_scene\", { background: \"white\" });\nconst narrator = new Character(\"ナレーター\");\nconst narraImage = new Image({\n  src: narraSprite.src,\n  position: { xalign: 0.5, yalign: 0.4 },\n  zoom: 0.6,\n});\n\nmainScene.action([\n  mainScene.background.char(room.src, new FadeIn({ duration: 1000 })),\n  narraImage.show({ duration: 1000 }),\n  narrator\n    .say(\"NarraLeaf-React へようこそ！\")\n    .say(\"React 向けの軽量で高機能なビジュアルノベルフレームワークです\"),\n]);",
+  "scenarioTitle": "物語は、より大きな Web プロダクトの一部になる",
+  "scenarioIntro": "キャラクターの会話、分岐選択、状態フィードバックを既存のフロントエンド体験へ組み込み、ホストアプリから離れずに物語を届けられます",
+  "scenarios": [
+    [
+      "ゲーム・IP 公式サイトと H5 キャンペーンページ",
+      "Next.js や既存のキャンペーンサイトにキャラクター紹介の短編や発売前のインタラクティブストーリーを直接埋め込み、メインサイトから移動せず、独立したゲームページも開きません"
+    ],
+    [
+      "プロダクトのインタラクティブな導入とマーケティング",
+      "長い機能説明を分岐付きの軽量なキャラクター会話へ置き換え、ホスト側のカスタム Service やコールバックから選択を分析や業務 API に接続できます"
+    ],
+    [
+      "オンライン教育、語学学習、シナリオ模擬",
+      "ホストアプリのカスタム Service や React コンポーネントから、バックエンド API、解答結果、学習進捗、アカウント体系を接続できます"
+    ],
+    [
+      "AI キャラクター対話と Web ノベルアプリ",
+      "会話ロジックとストリーミング応答はホスト側のバックエンドが担当し、NarraLeaf-React は立ち絵の演出、履歴ロールバック、音声・動画要素を提供します"
+    ]
+  ],
+  "foundationTitle": "フロントエンド設計者のための 4 つの実行基盤",
+  "foundationIntro": "既存の React 技術スタックへ直接組み込め、漠然とした「カスタマイズ可能」という説明ではありません",
+  "foundation": [
+    [
+      "React DOM + CSS のネイティブ描画",
+      "メイン描画は React コンポーネントと CSS を使い、Canvas や WebGL の描画エンジンに依存しないため、ホストの Tailwind CSS と React コンポーネントの構成を活かせます；外側のルーティング、ログイン状態、業務状態はホストが管理します"
+    ],
+    [
+      "静的アクションツリーと任意時点のシリアライズ",
+      "シーンアクションは再生前に解析可能なツリーとして構築され、非同期演出は中断可能な Awaitables と Timelines が担当し、StackModel が実行スタックを保持するため、serialize と deserialize で任意の時点を保存・復元できます"
+    ],
+    [
+      "Headless UI 制御とルーティングの分離",
+      "ダイアログ、選択メニュー、通知、NVL などの UI コンポーネントを独自の React コンポーネントへ置き換えられ、ゲーム内の複数ページ構成は LayoutRouter と Layout・Page で組み立てます；カスタムフォント、クイックメニュー、ギャラリー、セーブの実装例もドキュメントにあります"
+    ],
+    [
+      "必要なときだけ Puppet バックエンドを接続",
+      "Live2D や Spine のランタイムは含まれません；分離された Puppet バックエンド API から外部レンダラーを接続し、Puppet はステージ位置、レイヤー、カメラ、セーブ状態を担当し、モデルの描画は各ライセンスに従ってバックエンドが行います"
+    ]
+  ],
+  "compareTitle": "1 つの表でフロントエンド設計をレビュー",
+  "compareIntro": "2 つの方式における典型的なアーキテクチャの違いを比較します",
+  "compareHeaders": [
+    "評価軸",
+    "NarraLeaf-React（React DOM ネイティブ）",
+    "Canvas 系 Web フレームワーク（Pixi'VN など）",
+    "独立エンジンの書き出し（iframe 埋め込み）"
+  ],
+  "compareRows": [
+    [
+      "描画層と依存関係",
+      "メイン描画は React DOM + CSS で、グラフィック描画エンジンに依存しない",
+      "PixiJS（Canvas / WebGL / WebGPU）に依存",
+      "独立ランタイムのブラックボックス"
+    ],
+    [
+      "スタイルとデザインシステムの統合",
+      "ホストの Tailwind CSS、コンポーネントライブラリ、デザイントークンを利用できる",
+      "キャンバス上に別の UI 層を重ねて同期する必要がある",
+      "スタイルが完全に分離され、統一しにくい"
+    ],
+    [
+      "低スペック端末と内蔵ブラウザー",
+      "GPU コンテキストの負荷がなく、互換性はホストページに依存する",
+      "WebGL の性能とメモリ制限の影響を受けやすい",
+      "読み込み量が大きく、初回表示に時間がかかる"
+    ],
+    [
+      "ホスト状態と業務通信",
+      "同じコンポーネントツリーからホストが渡す状態と API コールバックへアクセスでき、外側のルーティングはホストが管理する",
+      "描画エンジンとフロントエンドの間に状態ブリッジが必要",
+      "postMessage によるフレーム間通信が必要で保守コストが高い"
+    ],
+    [
+      "主な用途",
+      "既存の Web、SaaS、公式サイトに組み込むインタラクティブノベル",
+      "複雑な 2D 演出を中心にした独立系 Web ゲーム",
+      "完成済みの独立ゲームを Web で試遊展示する場面"
+    ]
+  ],
+  "aiTitle": "AI 支援開発のための型安全なノベル API",
+  "aiBody": "従来のビジュアルノベルツールは独自のスクリプト言語（DSL）に依存することが多く、LLM が存在しない命令を生成する原因になります；NarraLeaf-React は TypeScript のクラスとチェーン可能な API を使い、シーン引数、トランジション、キャラクターアクションを開発時にコンパイラーと型システムで検証するため、Cursor、Claude Code、Codex が参照できる具体的な API がありますが、生成結果は開発者が確認する必要があります",
+  "aiResourcesTitle": "開発者向けコンテキストへの接続",
+  "aiResources": [
+    [
+      "3 言語それぞれ 204 ページのドキュメント",
+      "コア API、プレイヤー、要素システム、カスタム UI、よくある実装を英語・中国語・日本語で網羅",
+      "ドキュメントを読む"
+    ],
+    [
+      "ネイティブ LLM インデックス",
+      "/llms.txt と /llms-full.txt で、AI コーディングツールが 3 言語のドキュメント索引と全文を取得できます",
+      "/llms.txt を開く"
+    ],
+    [
+      "Context7 に掲載",
+      "IDE から Context7 を通じて、サイトに収録済みのドキュメントを検索できます",
+      "Context7 を見る"
+    ],
+    [
+      "Agent Skill",
+      "npx skills add NarraLeaf/Skills -g --skill narraleaf-react でインストールします",
+      "Skill を開く"
+    ]
+  ],
+  "faqTitle": "始める前に知っておくこと",
+  "faq": [
+    [
+      "NarraLeaf-React は完全なエンジンやビジュアルエディターですか？",
+      "いいえ、NarraLeaf-React は Web と React アプリでインタラクティブノベルを再生することに集中しており、ビジュアルエディターや単体のデスクトップ・モバイルアプリのパッケージングは含みません；ビジュアル制作と配布は NarraLeaf Studio が担当します"
+    ],
+    [
+      "NarraLeaf-React と NarraLeaf Studio はどう使い分けますか？",
+      "既存の React サイト、キャンペーンページ、オンライン講座、Web アプリの一部としてフロントエンドエンジニアが運用する場合は NarraLeaf-React を選びます；独立したビジュアルノベルを配布する場合や、コードを書かないシナリオライター・アーティストが参加する場合は NarraLeaf Studio 2.0 を使ってください；Studio 2.0 本体は無料で MPL-2.0 のオープンソースです"
+    ],
+    [
+      "セーブデータはどこに保存されますか？自社のユーザーシステムと連携できますか？",
+      "NarraLeaf-React は serialize() と deserialize() のインターフェースおよび SavedGame データを提供しますが、保存先を固定せず、アカウントやクラウド同期も内蔵しません；ホストは localStorage、IndexedDB、ファイル、自前のサーバーへ保存して既存のユーザーシステムへ接続でき、認証、端末間同期、バージョン移行はホスト側の責務です"
+    ],
+    [
+      "Live2D、Spine、カスタムフォント、CG ギャラリーに対応しますか？",
+      "Live2D と Spine は標準搭載のレンダラーではなく、ランタイムも同梱されません；Puppet に外部バックエンドを登録し、Puppet はステージ位置、レイヤー、カメラ、セーブ状態だけを担当し、モデルの描画は各ライセンスに従ってバックエンドが行います；カスタムフォントは CSS と Texts・Item で設定でき、Gallery はデータサービスとカスタムページの例を提供しますが、固定デザインのギャラリー UI は含みません"
+    ]
+  ],
+  "ctaTitle": "あなたの React プロジェクトで最初の場面を動かす",
+  "ctaBody": "インストールから埋め込み、UI のカスタマイズまでドキュメントで一通り確認できます；ソースコードや npm パッケージも直接参照できます",
+  "ctaDocs": "ドキュメントを読む",
+  "ctaRepo": "GitHub リポジトリ",
+  "ctaNpm": "npm パッケージ",
+  "ecosystemTitle": "Studio でビジュアル制作を行う"
+}

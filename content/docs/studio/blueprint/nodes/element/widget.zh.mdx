@@ -71,7 +71,7 @@ Button 节点带 `element:nl.button` 引脚。`Get Button Label` 读取屏幕上
 
 `blueprint.element.button.setVariant` · Latent
 
-旧的按 id 写入，同样隐藏。它没有 `variantId` 引脚——读的是保存下来的参数——而作者侧已经没有填这个参数的入口了。请改用按名称选 Variant 的 `Set Element Variant`
+旧的按 id 写入，同样隐藏。它没有 `variantId` 引脚——读的是保存下来的参数——而作者侧已经没有填这个参数的入口了。应改用按名称选 Variant 的 `Set Element Variant`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -122,7 +122,7 @@ Container 节点带 `element:nl.container` 引脚。Self 形态见 [Container](/
 
 `blueprint.element.container.setVariant` · Latent
 
-旧的按 id 写入，在创建浮窗中隐藏。请改用 `Set Element Variant`
+旧的按 id 写入，在创建浮窗中隐藏。应改用 `Set Element Variant`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ Container 节点带 `element:nl.container` 引脚。Self 形态见 [Container](/
 
 Switch 节点带 `element:nl.switch` 引脚。Self 形态见 [Switch](/zh/docs/studio/blueprint/nodes/switch)；Switch 的 `visible` / `enabled` 一对和同族的其它节点一起放在 [Displayable](/zh/docs/studio/blueprint/nodes/element/displayable)
 
-它们都不会派发 Switch 的 `Changed`、`Turned On` 或 `Turned Off` 事件头——那几个是留给玩家自己去拨的。一张既写又听同一个开关的图不会把自己触发起来
+它们都不会派发 Switch 的 `Changed`、`Turned On` 或 `Turned Off` 事件 Head，这些事件由玩家操作触发。同时写入并监听同一开关的蓝图不会触发自身
 
 ### Get Switch Checked
 
@@ -160,7 +160,7 @@ Switch 节点带 `element:nl.switch` 引脚。Self 形态见 [Switch](/zh/docs/s
 
 `blueprint.element.switch.turnOn` · Latent
 
-传 `true` 的 `Set Switch Checked`，单独做成一张卡，好让最常见的那件事读起来就是一个词
+传 `true` 的 `Set Switch Checked`，单独做成一张卡，以便最常见的那件事读起来就是一个词
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -182,7 +182,7 @@ Switch 节点带 `element:nl.switch` 引脚。Self 形态见 [Switch](/zh/docs/s
 
 `blueprint.element.switch.toggle` · Latent
 
-翻转状态，并把翻成了什么交回来，于是它后面的分支不必再读一次
+切换状态并返回切换后的结果，因此后续分支无需再次读取
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -193,7 +193,7 @@ Switch 节点带 `element:nl.switch` 引脚。Self 形态见 [Switch](/zh/docs/s
 
 ## Frame
 
-Frame 节点带 `element:nl.frame` 引脚，操作的是该 Frame 自己的目标 Page 和参数。把玩家带到另一个 Page 是另一回事，由 [App](/zh/docs/studio/blueprint/nodes/app) 里的 `Go Page` 负责。Self 形态见 [Frame](/zh/docs/studio/blueprint/nodes/frame)
+Frame 节点带 `element:nl.frame` 引脚，操作该 Frame 自身的目标 Page 与参数。将玩家导航到另一个 Page 由 [App](/zh/docs/studio/blueprint/nodes/app) 中的 `Go Page` 负责。Self 形态见 [Frame](/zh/docs/studio/blueprint/nodes/frame)
 
 ### Get Frame Target Page
 
@@ -225,7 +225,7 @@ Frame 节点带 `element:nl.frame` 引脚，操作的是该 Frame 自己的目�
 | --- | --- |
 | `targetSurfaceId` | 动态选项：该 Frame 合法可选的 Page。空选项标为 None，用于清除目标|
 
-所选 Page 声明了参数时，卡片会在 `props` 之前为每个参数长出一个输入，与 [Frame](/zh/docs/studio/blueprint/nodes/frame#set-frame-page) 中的 Self 版本相同
+所选 Page 声明了参数时，卡片会在 `props` 之前为每个参数生成一个输入，与 [Frame](/zh/docs/studio/blueprint/nodes/frame#set-frame-page) 中的 Self 版本相同
 
 ### Get Frame Params
 
@@ -253,13 +253,13 @@ Frame 节点带 `element:nl.frame` 引脚，操作的是该 Frame 自己的目�
 
 ## Video
 
-Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在页面上任何持有视频绑定的图中使用，例如视频旁边跳过按钮的蓝图。每个节点对连入的视频所做的，与 [Video](/zh/docs/studio/blueprint/nodes/video) 中同名节点对自身视频所做的相同。视频的 `Playback Ended`（播放结束）位于视频控件自己的蓝图中。
+Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在页面上任何持有视频绑定的图中使用，例如视频旁边跳过按钮的蓝图。每个节点对连入视频执行的操作，与 [Video](/zh/docs/studio/blueprint/nodes/video) 中同名节点对自身视频执行的操作相同。视频的 `Playback Ended`（播放结束）位于视频控件自身的蓝图中
 
 ### Play Video
 
 `blueprint.element.video.play` · Latent
 
-开始播放视频，或从暂停处继续播放；视频已播完时从头重新播放。
+开始播放视频，或从暂停处继续播放；视频已播完时从头重新播放
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -271,7 +271,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.pause` · Latent
 
-在当前位置暂停视频。
+在当前位置暂停视频
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -283,7 +283,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.stop` · Latent
 
-暂停视频并回到视频开头。
+暂停视频并回到视频开头
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -295,7 +295,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.seek` · Latent
 
-把视频移到 `time` 处。正在播放的视频移到结尾时运行该视频的 `Playback Ended`。
+把视频移到 `time` 处。正在播放的视频移到结尾时运行该视频的 `Playback Ended`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -308,7 +308,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.getTime` · Pure
 
-视频当前的播放位置，为从视频开头计的秒数。画面上没有视频时为 `0`。
+视频当前的播放位置，为从视频开头计的秒数。画面上没有视频时为 `0`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -319,7 +319,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.getDuration` · Pure
 
-视频文件的时长，单位为秒。加载完成前为 `0`。
+视频文件的时长，单位为秒。加载完成前为 `0`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -330,7 +330,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.isPlaying` · Pure
 
-视频正在播放时为 `true`。
+视频正在播放时为 `true`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -341,7 +341,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.isEnded` · Pure
 
-视频播放到结尾后为 `true`，直到再次播放或移动位置。开启**循环**时始终为 `false`。
+视频播放到结尾后为 `true`，直到再次播放或移动位置。开启**循环**时始终为 `false`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -352,7 +352,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.setVolume` · Latent
 
-设置视频的音量，代替控件上设置的**音量**。
+设置视频的音量，代替控件上设置的**音量**
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -365,7 +365,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.setMuted` · Latent
 
-将视频设为静音或取消静音。
+将视频设为静音或取消静音
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -378,7 +378,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.setLoop` · Latent
 
-开启或关闭**循环**。
+开启或关闭**循环**
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -391,7 +391,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.setPlaybackRate` · Latent
 
-设置视频的播放速度，`1` 为正常速度。
+设置视频的播放速度，`1` 为正常速度
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -404,7 +404,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.getVolume` · Pure
 
-视频的音量（`0` 到 `1`），不含玩家的音量设置。
+视频的音量（`0` 到 `1`），不含玩家的音量设置
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -415,7 +415,7 @@ Video 节点带有名为 `video` 的 `element:nl.video` 引脚，因此可以在
 
 `blueprint.element.video.isMuted` · Pure
 
-视频处于静音时为 `true`。
+视频处于静音时为 `true`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |

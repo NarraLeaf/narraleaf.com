@@ -4,11 +4,11 @@ description: Player 包总览，包含渲染故事所需的组件与钩子，以
 ---
 Player 是 NarraLeaf-React 框架的一部分，包含用于播放故事的 React 组件
 
-如果用抽象类创建了故事，请阅读 [Core](/zh/docs/narraleaf-react/core) 文档；如果你要找的是 `Player` 组件本身，它在[此处](/zh/docs/narraleaf-react/player/player)
+使用抽象类创建故事时，请阅读 [Core](/zh/docs/narraleaf-react/core) 文档；`Player` 组件本身的说明见[此处](/zh/docs/narraleaf-react/player/player)
 
 ## 快速入门
 
-如果还没有故事，可以用 `Story` 类创建一个并导出。创建故事的方法见 [Core](/zh/docs/narraleaf-react/core) 文档
+尚无故事时，可使用 `Story` 类创建并导出。创建故事的方法见 [Core](/zh/docs/narraleaf-react/core) 文档
 
 下面是用 `Player` 组件播放故事的基本示例：
 
@@ -33,9 +33,9 @@ export default function Page() {
 }
 ```
 
-逐段解释上面的代码：
+上述代码分为以下部分：
 
-### 1. 从 NarraLeaf-React 库导入必要的组件
+### 1. 从 NarraLeaf-React 导入必要组件
 
 ```tsx
 import { GameProviders, Player } from "narraleaf-react";
@@ -43,7 +43,7 @@ import { GameProviders, Player } from "narraleaf-react";
 
 这两个组件是创建游戏所必需的。`GameProviders` 是上下文提供器，为子组件提供游戏实例；`Player` 负责播放故事
 
-### 2. 渲染 `GameProviders` 和 `Player` 组件
+### 2. 渲染 `GameProviders` 与 `Player`
 
 ```tsx
 <GameProviders>
@@ -57,7 +57,7 @@ import { GameProviders, Player } from "narraleaf-react";
 </GameProviders>
 ```
 
-必须用 `GameProviders` 包住 `Player` 组件。`story` 属性传入要播放的故事；`onReady` 是游戏准备就绪时的回调，可以通过 `liveGame` 对象的 `newGame` 方法启动游戏；`width` 和 `height` 指定组件尺寸，播放器会缩放以适应该区域
+必须使用 `GameProviders` 包裹 `Player`。`story` 属性传入要播放的故事；`onReady` 是游戏准备就绪时的回调，可通过 `liveGame.newGame()` 启动游戏；`width` 与 `height` 指定组件尺寸，播放器会缩放以适应该区域
 
 ## 组件和 Hooks
 
@@ -70,3 +70,14 @@ import { GameProviders, Player } from "narraleaf-react";
 - [NvlContainer](/zh/docs/narraleaf-react/player/nvl-container)
 - [Hooks](/zh/docs/narraleaf-react/player/hooks)
 - [LayoutRouter](/zh/docs/narraleaf-react/player/page-router)
+
+## 其他公开导出
+
+| 导出 | 说明 |
+| --- | --- |
+| `Isolated` | 按播放器舞台比例与最小尺寸约束内容的容器组件 |
+| `Stage` | 带舞台标记的全尺寸容器组件 |
+| `LayoutRouterProvider` | 为嵌套路由提供当前路径的上下文提供器，通常由 `Layout` 内部使用 |
+| `PageInjectContext` | 读取或注入页面名称的 React Context |
+| `RootPath` | 路由根路径常量 `"/"` |
+| `useUIMenuContext` | 在自定义菜单组件中读取 `evaluated`、`choose` 与 `gameState` |

@@ -95,10 +95,10 @@ Studio **derives** the install permission prompt from `contributes`. Do not writ
 
 Each entry is a prebundled ESM file. They are physically isolated: importing `narraleaf-studio/plugin` from a runtime entry throws.
 
-- **`entries.studio`** loads in the editor (workspace window). It talks to `narraleaf-studio/plugin` and can register panels, actions, keybindings, blueprint node editor metadata, widgets, and language packs.
-- **`entries.runtime`** loads in every game environment — Dev Mode, Preview, and the exported Production build. It talks to `narraleaf-studio/runtime` and registers the code that actually runs: blueprint node `execute`, widget renderers.
+- **`entries.studio`** loads in the editor (workspace window). It talks to `narraleaf-studio/plugin`. A third-party entry runs in its own `app://pf-<digest>` frame with access to Studio only through the plugin API: it can register panels, actions, keybindings, blueprint node editor metadata, and language packs, but it cannot register UI-editor widgets. Built-in plugins stay in the workspace page and can register widget modules.
+- **`entries.runtime`** loads in every game environment — Dev Mode, Preview, and the exported Production build. It talks to `narraleaf-studio/runtime` and registers the code that actually runs: blueprint node `execute`, widget renderers. Runtime entries are not isolated; they are game code.
 
-Declare only what you need. A UI-only plugin needs just `studio`. A plugin whose blueprint node must run in shipped games needs **both** — the `studio` entry for the editor, the `runtime` entry for the game.
+Declare only what you need. A UI-only plugin needs just `studio`. A plugin whose blueprint node must run in shipped games needs **both** — the `studio` entry for the editor, the `runtime` entry for the game. A third-party `studio` entry has no workspace DOM, `window`, or React tree; each view renders in a scriptless frame of the plugin's own origin. Use `ref.current.ownerDocument` for the view document, and see [How a Studio entry runs](/docs/studio/plugin/studio#how-a-studio-entry-runs) for the full boundary and frame differences.
 
 <Callout type="warn">
 A blueprint node registered only from the `studio` entry appears in the editor palette but has no code in a shipped game. It runs in the in-editor preview (the studio entry carries `execute` too), but in Dev Mode and in the game the graph stops at that node with an error. Register it from the runtime entry as well.
@@ -182,7 +182,7 @@ execute: async ctx => {
 }
 ```
 
-To read a **wired data input pin** instead of a static field, use `ctx.resolveInput?.(pinId)`. It follows the edge lazily and returns `undefined` for an unwired or undeclared pin.
+To read a **wired data input pin** instead of a static field, use `ctx.resolveInput?.(pinId)`. In the runtime entry and in a built-in plugin's in-page studio preview it follows the edge lazily; in a third-party framed `studio` entry, Studio reads every declared data input before calling `execute`, so `ctx.resolveInput` returns that snapshot. It returns `undefined` for an unwired or undeclared pin.
 
 ```ts
 execute: async ctx => {

@@ -32,6 +32,7 @@ import {
   Word,
   type WordRenderProps,
 } from 'narraleaf-react';
+import { createIntroduction } from '../narraleaf-react/story';
 import demoClassImage from '@/assets/demo/demo-class.webp';
 import demoHallImage from '@/assets/demo/demo-hall.webp';
 import demoNarraImage from '@/assets/demo/demo-narra.webp';
@@ -523,19 +524,58 @@ function DemoMenu(props: { items: number[] }) {
   );
 }
 
-function DemoPlayer(props: { locale: Locale }) {
-  const { locale } = props;
-  const story = useMemo(() => createDemoStory(locale), [locale]);
+function DemoPlayer(props: PlayerProps) {
+  const { locale, introduction } = props;
+  const story = useMemo(
+    () => (introduction ? createIntroduction(locale) : createDemoStory(locale)),
+    [locale, introduction],
+  );
+
+  const [stage, setStage] = useState(0);
 
   function handleReady({ liveGame }: PlayerEventContext) {
+    if (introduction) setStage((current) => Math.max(current, 1));
     liveGame.newGame();
   }
 
-  return <Player story={story} width="100%" height="100%" onReady={handleReady} />;
+  return (
+    <>
+      <Player
+        story={story}
+        width="100%"
+        height="100%"
+        onReady={handleReady}
+        onPreloadComplete={introduction ? () => setStage((current) => Math.max(current, 2)) : undefined}
+        onFirstSceneReady={introduction ? () => setStage(3) : undefined}
+        onError={introduction ? () => setStage(3) : undefined}
+      />
+      {introduction && (
+        <div
+          className="absolute inset-0 z-50 flex items-center justify-center bg-[#08151b] motion-safe:transition-opacity motion-safe:duration-300"
+          style={stage === 3 ? { opacity: 0, pointerEvents: 'none' } : undefined}
+          aria-hidden={stage === 3}
+        >
+          <div
+            role="progressbar"
+            aria-label={{ zh: '加载演示', ja: 'デモを読み込み中', en: 'Loading demo' }[locale]}
+            aria-valuemax={3}
+            aria-valuenow={stage}
+            className="h-1 w-[36%] overflow-hidden rounded-full bg-[#25404b]"
+          >
+            <div
+              className="h-full origin-left rounded-full bg-[#82dff4] motion-safe:transition-transform motion-safe:duration-200"
+              style={{ transform: `scaleX(${[0.12, 0.36, 0.76, 1][stage]})` }}
+            />
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 
-export function NarraLeafReactPlayer(props: { locale: Locale }) {
-  const { locale } = props;
+type PlayerProps = { locale: Locale; introduction?: boolean };
+
+export function NarraLeafReactPlayer(props: PlayerProps) {
   const [game] = useState(() => {
     const configuredGame = new Game({
       width: 1280,
@@ -544,25 +584,23 @@ export function NarraLeafReactPlayer(props: { locale: Locale }) {
       ratioUpdateInterval: 0,
       dialog: DemoDialog,
       menu: DemoMenu,
-      minWidth: 320,
-      minHeight: 180,
+      minWidth: props.introduction ? 50 : 320,
+      minHeight: props.introduction ? 50 : 180,
     });
 
-    configuredGame.preference.setPreference('cps', 72);
+    configuredGame.preference.setPreference('cps', props.introduction ? 60 : 72);
 
     return configuredGame;
   });
 
   return (
     <GameProviders game={game}>
-      <DemoPlayer locale={locale} />
+      <DemoPlayer {...props} />
     </GameProviders>
   );
 }
 
-export function NarraLeafReactPlayerFrame(props: { locale: Locale }) {
-  const { locale } = props;
-
+export function NarraLeafReactPlayerFrame(props: PlayerProps) {
   useEffect(() => {
     const html = document.documentElement;
     const body = document.body;
@@ -634,7 +672,7 @@ export function NarraLeafReactPlayerFrame(props: { locale: Locale }) {
         data-nlr-demo-frame-root
         className="fixed inset-0 m-0 block h-[100vh] w-[100vw] overflow-hidden bg-[#08151b]"
       >
-        <NarraLeafReactPlayer locale={locale} />
+        <NarraLeafReactPlayer {...props} />
       </main>
     </>
   );

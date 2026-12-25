@@ -1,18 +1,13 @@
 import { NextFetchEvent, NextRequest, NextResponse } from 'next/server';
 import { getNegotiator, isMarkdownPreferred } from 'fumadocs-core/negotiation';
 import { i18n, isLocale, LOCALE_COOKIE, type Locale } from '@/lib/i18n';
-import { docsContentRoute, docsRoute, projectContentRoute, projectRoute } from '@/lib/shared';
+import { docsContentRoute, docsRoute } from '@/lib/shared';
 
 function getLocalizedDocsContentPath(pathname: string): string | undefined {
   const segments = pathname.split('/').filter(Boolean);
   const locale = isLocale(segments[0]) ? segments.shift() : i18n.defaultLanguage;
   const route = segments[0];
-  const contentRoute =
-    route === docsRoute.slice(1)
-      ? docsContentRoute
-      : route === projectRoute.slice(1)
-        ? projectContentRoute
-        : undefined;
+  const contentRoute = route === docsRoute.slice(1) ? docsContentRoute : undefined;
   if (!contentRoute) return;
 
   const slugs = segments.slice(1);

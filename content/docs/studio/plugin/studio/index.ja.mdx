@@ -1,11 +1,35 @@
 ---
 title: Studio API
-description: プラグインがエディターで触れるすべて――definePlugin エントリー、app オブジェクト、サービス、ui キット、そして特権的な能力
+description: プラグインがエディターで触れるすべて――Studio エントリーの実行環境、app オブジェクト、サービス、ui キット、そして特権的な能力
 ---
 
-Studio API は `narraleaf-studio/plugin` サーフェスです。プラグインが**エディタープロセス**(ワークスペースウィンドウ)で到達できるすべてを指します。プラグインが Studio 自身に貢献する場所――パネル、アクション、キーバインド、ブループリントノードのメタデータ、ウィジェット、言語パック――であり、プロジェクトのアセットや自身のストレージを読み取る場所でもあります。
+Studio API は `narraleaf-studio/plugin` サーフェスです。プラグインが**エディタープロセス**(ワークスペースウィンドウ)で到達できるすべてを指します。プラグインが Studio 自身に貢献する場所――パネル、アクション、キーバインド、ブループリントノードのメタデータ、言語パック(組み込みプラグインは UI エディターのウィジェットも提供できます)――であり、プロジェクトのアセットや自身のストレージを読み取る場所でもあります。
 
 これは、実行中のゲームに作用する[Runtime API](/ja/docs/studio/plugin/runtime)のエディター側の対応物です。プラグインの `studio` エントリーは Studio API とやり取りし、`runtime` エントリーはゲームとやり取りします。[2 つのエントリー](/ja/docs/studio/plugin/create-first-plugin)を参照してください。
+
+## Studio エントリーの実行環境 [#how-a-studio-entry-runs]
+
+サードパーティプラグインの `studio` エントリーはワークスペースページでは実行されません。各プラグインは独自のオリジン `app://pf-<プラグイン ID のダイジェスト>` 上に隠された iframe を持ち、`sandbox="allow-scripts allow-same-origin"` が付けられ、Studio はそのフレームの中でエントリーを `import()` します。フレームからワークスペースの `window`、DOM、React ツリー、Studio のモジュール、ほかのプラグイン、`app://windows/*`、`app://fs/*` には到達できません。これらのリクエストはメインプロセスが要求元のフレームごとに拒否します。`app.services` と `app.privileged` は境界をメッセージとして渡り、ワークスペースページにある本物の API に対して実行される写しです。組み込みプラグインはワークスペースページに残りますが、例として Menu Bar はフレーム内で動きます。**`runtime` エントリーは隔離されません**：ゲームコードであり、ゲーム自身のアクセス権で実行されます。
+
+フレームの隔離は権限のサンドボックスではありません。インストール時の信頼、`app.privileged` を通じて作者が許可した権限、そして隔離されない `runtime` エントリーが引き続き信頼の境界です。
+
+パネル、エディタータブ、テキストプレビューは、プラグインと同じオリジンでスクリプトを持たない**ビューフレーム**（`sandbox="allow-same-origin"`）に描かれ、ビューがあるべき場所に置かれます。プラグインは Studio のスタイルシートとテーマを使ってそのフレームに描画し、ビューは自分の矩形の外へ出られません。ビューのドキュメントには `ref.current.ownerDocument` を使ってください。Select/Combobox のリスト、コンテキストメニュー、モーダル、アセットセレクター、ワードフィールド、`data-tip` のツールチップなどのオーバーレイは、プラグインが渡すデータから Studio が自分のページ上で描画します。[ui kit](/ja/docs/studio/plugin/studio/ui-kit) を参照してください。
+
+サードパーティのフレームで変わること：
+
+| ワークスペースページで | フレーム内の `studio` エントリーで |
+| --- | --- |
+| ワークスペースの `document` や `window` にアクセスする | できない。ビューのドキュメントは `ref.current.ownerDocument`。ワークスペースのマウス・キーボードリスナーも受け取れない。 |
+| `when` に関数を渡す | 文字列の式だけを受け付ける。関数を渡すと登録時に例外。`app.services.ui.context.set` でキーを設定し、[when とコンテキストキー](/ja/docs/studio/plugin/studio/ui#when-and-context)を参照。 |
+| `app.services.widgets.register` / `registerMany` | 例外を投げる。エディターウィジェットを登録できるのは組み込みプラグインだけで、`get` / `list` / `has` は引き続き使える。runtime 側の `app.game.widgets` は変わらない。 |
+| `onClick(workspace)` の workspace 引数、またはキーバインドの `handler` が受け取るフォーカスコンテキストを使う | `onClick` は使えないスタブを受け取り、その `getContext()` は例外を投げる。キーバインドのハンドラーは本物のフォーカスコンテキストを受け取らない。フォーカスの条件は `when` に書く。 |
+| クリップボードを読み書きする | `navigator.clipboard.writeText` だけが使え、作者がプラグイン自身の UI を操作したあと数秒間だけ有効。クリップボードの読み取りはできない。 |
+| `localStorage` を使う | 使えるが、プラグイン自身のオリジンに属する。プラグインがワークスペースページで動いていたころに保存した値は引き継がれない。 |
+| `fetch` で外部ネットワークに直接アクセスする | 遮断される。 |
+| テストを登録し、`checkAvailability` や select パラメーターの `options` に頼る | `checkAvailability` は呼ばれず、select パラメーターに選択肢はない。 |
+| `execute` で入力を遅延評価して読む | Studio が `execute` を呼ぶ前に宣言済みのデータ入力をすべて先読みし、`ctx.resolveInput` はそのスナップショットを返す。runtime とページ内プレビューは遅延評価のまま。 |
+| ストーリーアクションを確定して `describe` を同期的に読む | 行は確定から少し遅れて挿入される。最初の応答が届くまで `describe` はアクションの `label` を表示する。 |
+| `AssetSelector` に `virtualGroups` / `resolveAssetPreviewUrl` を渡す、または `useFreezeGuard(scope)` に scope を渡す | それらのオプションと scope は無視される。 |
 
 ## definePlugin
 
@@ -20,7 +44,7 @@ export default definePlugin({
 });
 ```
 
-`setup(app)` はワークスペースウィンドウがプラグインを読み込むときに実行されます。非同期でもかまいません。アンロード時に実行するクリーンアップを返してください――ホストがどのみち各登録を追跡しているため、何も返さなくてもかまいません。
+`setup(app)` はワークスペースがプラグインを実行環境に読み込むときに実行されます――サードパーティプラグインでは自身のフレーム、組み込みプラグインではワークスペースページです。非同期でもかまいません。アンロード時に実行するクリーンアップを返してください――ホストがどのみち各登録を追跡しているため、何も返さなくてもかまいません。
 
 ## `app` オブジェクト
 
@@ -29,7 +53,7 @@ export default definePlugin({
 | `app.plugin` | `PluginIdentity` | 識別情報:`id`、`name`、`version`、`publisher`。 |
 | `app.manifest` | `NormalizedPluginManifestV2` | 正規化されたマニフェスト。 |
 | `app.services` | `PluginServices` | 厳選されたエディター API――以下のサービス群。 |
-| `app.privileged` | `BoundPrivilegedFacade` | マニフェストの権限によって制御される特権的な能力(ファイルシステム、bash)。 |
+| `app.privileged` | `BoundPrivilegedFacade` | マニフェストの権限によって制御される特権的な能力(ファイルシステム、bash、プラグインが動かすエージェントのツール)。 |
 
 ## サービス
 
@@ -37,8 +61,8 @@ export default definePlugin({
   <Card title="storage" href="/ja/docs/studio/plugin/studio/storage" description="プロジェクトにスコープされた、プラグインごとの JSON ストレージ" />
   <Card title="assets" href="/ja/docs/studio/plugin/studio/assets" description="プロジェクトのアセットを読み取り、オブジェクト URL に変換する" />
   <Card title="i18n" href="/ja/docs/studio/plugin/studio/i18n" description="自分の文字列をローカライズするための、エディターの言語" />
-  <Card title="ui" href="/ja/docs/studio/plugin/studio/ui" description="パネル、アクション、エディタータブ、キーバインド、通知を提供する" />
-  <Card title="widgets" href="/ja/docs/studio/plugin/studio/widgets" description="UI エディターのウィジェットモジュールを登録する" />
+  <Card title="ui" href="/ja/docs/studio/plugin/studio/ui" description="パネル、アクション、エディタータブ、キーバインド、コンテキストキー、通知を提供する" />
+  <Card title="widgets" href="/ja/docs/studio/plugin/studio/widgets" description="UI エディターのウィジェット型を読む。ウィジェットモジュールの登録は組み込みプラグインのみ" />
   <Card title="story" href="/ja/docs/studio/plugin/studio/story" description="ストーリーブロックを挿入する、シーンエディターのパレットアクション" />
   <Card title="blueprintNodes" href="/ja/docs/studio/plugin/studio/blueprint-nodes" description="ブループリントノードの定義と動的な選択肢を登録する" />
   <Card title="agent" href="/ja/docs/studio/plugin/studio/agent-tools" description="作者が Studio に接続した AI エージェントにツールを提供する" />
@@ -50,7 +74,7 @@ export default definePlugin({
 | --- | --- |
 | `workspace` | 現在プロジェクトデータを書き込んでよいかどうか(`frozen`、`freezeReason`、`onFreezeChange`)、そして `registerReloader` ――プロジェクトのドキュメントが足元で入れ替わったときに、手元のデータを読み直す。 |
 | `textEditor` | Studio のテキストエディター向けの `registerLanguage`、`registerPreview`、`registerAction`。 |
-| `tests` | 作者が Run > Test から自分のゲームに対して実行するチェック:`protocolVersion`、`register`、`registerMany`。あなたのプラグインのユニットテストとは無関係です――ここでのテストは作者が開始するもので、結果は Test Report タブに報告されます。すべての id は `contributes.tests` に列挙されていなければなりません。 |
+| `tests` | 作者が Run > Test から自分のゲームに対して実行するチェック:`protocolVersion`、`register`、`registerMany`。あなたのプラグインのユニットテストとは無関係です――ここでのテストは作者が開始するもので、結果は Test Report タブに報告されます。すべての id は `contributes.tests` に列挙されていなければなりません。サードパーティのフレーム内では `checkAvailability` は呼ばれず、select パラメーターに選択肢はありません。 |
 | `voice` | `listUnits(localeCode?)` ――プロジェクトのボイスユニット、読み取り専用。 |
 
 サービスではないものを扱うページがさらに 2 つあります。
@@ -71,5 +95,5 @@ export default definePlugin({
 - **ブループリントノードの登録は `void` を返します。** ノード定義はセッションを通じて永続するため――1 つを取り除くと開いているドキュメント内のノードが孤立してしまいます――破棄すべきものが何もないのです。
 
 <Callout type="warn">
-プラグインはサンドボックス化されていません。Studio API は厳選されたホワイトリストですが、マニフェストが対応する権限を宣言すると、`app.privileged` は実際のファイルシステムとシェルに到達します。すべては Studio 自身のアクセス権のもとで実行されます。
+サードパーティの `studio` エントリーは独自のフレームで実行されますが、そのフレームは権限のサンドボックスではありません。Studio API は厳選されたホワイトリストで、`app.privileged` は承認済みのファイルシステムとシェルの操作を実際のマシン上で実行し、`runtime` エントリーは隔離されないゲームコードのままです。
 </Callout>

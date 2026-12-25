@@ -80,7 +80,9 @@ Full access is a broad grant. While it is on, any program that holds the access 
 
 ## Questions in Studio's own window [#prompts]
 
-Every question agent access asks you opens in a Studio window titled **Agent Access**: whether agents may make changes, whether they get full access, whether one may read a folder, and whether an exported skill may replace the files of the same name. Studio opens it itself, outside the project window, so the plugin code that runs in a project window cannot see or answer it. A question you raised yourself, by switching something on or exporting the skill, comes to the front; a folder prompt an agent raised appears without taking the foreground, as described in [Folders outside the project](#folders). Only the window's own allow or replace button counts as yes. Pressing Escape, closing the window, or closing the project window it belongs to counts as no.
+Every question agent access asks you opens in a Studio window titled **Agent Access**: whether agents may make changes, whether they get full access, whether one may read a folder, whether an exported skill may replace the files of the same name, and whether a write from a plugin's own agent may run. Studio opens it itself, outside the project window, so the plugin code that runs in a project window cannot see or answer it. A question you raised yourself, by switching something on or exporting the skill, comes to the front; a folder prompt an agent raised appears without taking the foreground, as described in [Folders outside the project](#folders). Only the window's own allow or replace button counts as yes. Pressing Escape, closing the window, or closing the project window it belongs to counts as no.
+
+When the question is about a plugin's own agent calling a tool that changes the project, the window shows the full project path and every argument of the call, uncut. Long changes scroll between the header and the answers and show their line count. Control, zero-width, and direction-changing characters appear as their code point (`U+XXXX`) where they occur. Sidekick offers **Deny**, **Correct and continue**, and **Allow**; other plugins offer **Deny**, **Allow once**, and **Allow for this session**. The plugin's panel receives only `{ pluginId, tool }` through `onAwaitingApproval` and may show a waiting state such as **Waiting for approval**; it cannot read the question or answer it. See [privileged](/docs/studio/plugin/studio/privileged#agent).
 
 ## Plugin tools
 
@@ -94,7 +96,7 @@ A plugin can offer agents tools of its own. See [Plugin tools](/docs/studio/agen
 
 **You can switch a plugin's tools off.** **Settings → Agent access → Plugin tools** lists the enabled plugins that offer tools, each with **Allow the agent tools of …**. A plugin switched off there has its tools hidden from agents, and their calls are refused.
 
-**They run as plugin code.** A plugin tool runs inside the project window with the plugin's own access, like everything else the plugin does. Plugins are not sandboxed, so the trust you give a plugin at install covers its tools too. See [Install a plugin](/docs/studio/plugin/install-plugin).
+**They run as plugin code.** A plugin tool runs with the plugin's own access, like everything else the plugin does. A third-party `studio` entry runs in its own frame, but that frame is not a permission sandbox: the trust you give a plugin at install covers its tools too, and a runtime entry remains unisolated game code. See [Install a plugin](/docs/studio/plugin/install-plugin).
 
 ## What an agent can reach
 

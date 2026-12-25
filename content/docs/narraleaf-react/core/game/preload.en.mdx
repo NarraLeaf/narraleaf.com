@@ -196,3 +196,8 @@ These live on [GameConfig](/docs/narraleaf-react/core/types/GameConfig):
 - `preload` - A custom `PreloadStrategy`; unset uses the built-in bands above.
 - `imageCacheBudgetBytes` (default `256 MiB`) - Fetched image bytes the cache may retain.
 - `decodedImageBudgetBytes` (default `128 MiB`) - Decoded bitmap bytes the cache may retain.
+
+## Public preload exports
+
+- `createDefaultPreloadStrategy(game)`: returns the built-in strategy used when `GameConfig.preload` is not configured
+- `PreloadResourceType`: the preload resource type union, with the values `"image"` and `"video"`

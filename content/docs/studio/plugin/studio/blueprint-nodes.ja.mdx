@@ -42,7 +42,7 @@ description: エディター側でブループリントノードの定義と動�
 
 ## execute とノードのコンテキスト
 
-`execute(ctx)` は、狭く固定されたコンテキスト――`params`、`resolveInput`、`eventName`、`eventPayload`、`signal`、`game`――を受け取ります。`ctx.game` は能力によってゲートされたゲームサーフェスで、runtime エントリーの `setup(app)` が `app.game` として受け取るのと同じオブジェクトです。
+`execute(ctx)` は、狭く固定されたコンテキスト――`params`、`resolveInput`、`eventName`、`eventPayload`、`signal`、`game`――を受け取ります。`ctx.game` は能力によってゲートされたゲームサーフェスで、runtime エントリーの `setup(app)` が `app.game` として受け取るのと同じオブジェクトです。サードパーティのフレーム内 `studio` エントリーでは、Studio が `execute` を呼ぶ前に宣言済みのデータ入力をすべて読み取るため、`ctx.resolveInput` は先読みした値のスナップショットを返します。runtime エントリーと組み込みプラグインのページ内プレビューでは遅延評価のままです。
 
 ```ts
 execute: async ctx => {
@@ -117,7 +117,7 @@ app.services.blueprintNodes.notifyDynamicSelectOptionsChanged();
 `{ kind: "select", dynamicOptionsSource: "yourname.plugin.items" }` として宣言された検査パネルパラメーターは、このソースが返す選択肢をレンダリングします。
 
 <Callout type="info">
-配線された**データ入力ピン**を読み取るには、`execute` の中で `ctx.resolveInput?.(pinId)` を呼び出します。これは配線されたエッジに沿って遅延評価され、ピンが未配線または未宣言の場合は `undefined` を返します。カード上の静的なフィールドは、引き続き `inspectorParams` と `ctx.params` から来ます。
+配線された**データ入力ピン**を読み取るには、`execute` の中で `ctx.resolveInput?.(pinId)` を呼び出します。runtime エントリーと組み込みプラグインのページ内プレビューでは、配線されたエッジに沿って遅延評価されます。サードパーティのフレーム内 `studio` エントリーでは、Studio が `execute` を呼ぶ前に宣言済みのデータ入力をすべて先読みし、`resolveInput` は実行途中で解決するのではなく、そのスナップショットを返します。ピンが未配線または未宣言の場合は `undefined` を返します。カード上の静的なフィールドは、引き続き `inspectorParams` と `ctx.params` から来ます。
 </Callout>
 
 ## プラグインがないとき [#when-the-plugin-is-missing]

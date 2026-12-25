@@ -161,7 +161,7 @@ Format Duration（格式化时长）把一段时长渲染成时钟读数
 
 小时会持续累加，不进位成天：三十小时的游戏时长显示为 `30:00:00`
 
-输出只有数字与分隔符。`1 小时 20 分` 这类写法需要翻译，请从 `Get Duration Parts` 取出数字，再用 [`Format Text`](/zh/docs/studio/blueprint/nodes/localization#format-text) 拼装
+输出只有数字与分隔符。`1 小时 20 分` 这类写法需要翻译，应从 `Get Duration Parts` 取出数字，再使用 [`Format Text`](/zh/docs/studio/blueprint/nodes/localization#format-text) 拼装
 
 ## Get Duration Parts
 
@@ -228,7 +228,7 @@ Time Difference（时间差）计算 `to` 减 `from`，以选定的单位表示
 
 `blueprint.time.parse` · Pure
 
-Parse Time（解析时间）把写好的日期文本读回一个时刻
+Parse Time（解析时间）把写好的日期文本读取一个时刻
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -239,7 +239,7 @@ Parse Time（解析时间）把写好的日期文本读回一个时刻
 要写的格式是 ISO 8601。只有日期、没有时间的写法（如 `2026-08-14`）按本地零点读取
 
 <Callout type="warn">
-请读取 `ok`。解析失败时输出 `0`，而 `0` 同时也是 1970 年的一个有效时刻
+应读取 `ok`。解析失败时输出 `0`，而 `0` 同时也是 1970 年的一个有效时刻
 </Callout>
 
 ## To ISO String
@@ -253,7 +253,7 @@ To ISO String（转为 ISO 字符串）把一个时刻写成 **UTC** 的 ISO 860
 | `timestamp` | in · data | `float` | 支持卡片字面量|
 | `result` | out · data | `string` | |
 
-`Parse Time` 可将它读回同一个时刻
+`Parse Time` 可将它读取同一个时刻
 
 ## Is Same Day
 

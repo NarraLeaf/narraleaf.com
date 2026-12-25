@@ -1,0 +1,146 @@
+{
+  "version": "v1.5.1",
+  "headlineTop": "把视觉小说作为",
+  "headlineAccent": "原生组件",
+  "headlineBottom": "嵌入你的 React 应用",
+  "lead": "由 React DOM 与 CSS 驱动的轻量级交互叙事播放器框架，使用 TypeScript 编写，组件可替换，可直接融入现有 React 项目",
+  "start": "快速开始文档",
+  "repo": "GitHub 仓库",
+  "npm": "npm 包页面",
+  "install": "安装 NarraLeaf-React",
+  "copy": "复制安装命令",
+  "copied": "已复制",
+  "preview": "实时运行舞台",
+  "codeLabel": "编写剧情",
+  "codeStory": "import { Character, FadeIn, Image, Scene, Story } from \"narraleaf-react\";\nimport room from \"./room.jpg\";\nimport narraSprite from \"./narra.png\";\n\nconst story = new Story(\"NarraLeaf-React 介绍\");\nconst mainScene = new Scene(\"introduction_scene\", { background: \"white\" });\nconst narrator = new Character(\"旁白\");\nconst narraImage = new Image({\n  src: narraSprite.src,\n  position: { xalign: 0.5, yalign: 0.4 },\n  zoom: 0.6,\n});\n\nmainScene.action([\n  mainScene.background.char(room.src, new FadeIn({ duration: 1000 })),\n  narraImage.show({ duration: 1000 }),\n  narrator\n    .say(\"欢迎使用 NarraLeaf-React！\")\n    .say(\"这是一个轻量级且功能强大的 React 视觉小说框架\"),\n]);",
+  "scenarioTitle": "故事只是更大网页产品的一环",
+  "scenarioIntro": "把角色对话、分支选择与状态反馈放进现有前端体验，不需要跳出宿主应用",
+  "scenarios": [
+    [
+      "游戏 / IP 官网与 H5 互动活动页",
+      "在 Next.js 或现有活动站点中直接嵌入角色档案小剧场、版本预热互动剧情，无需跳出主站或打开独立游戏页面"
+    ],
+    [
+      "产品交互式引导与营销页",
+      "用带分支选择的轻量角色对话替代冗长功能说明，宿主可通过自定义 Service 或事件回调把用户操作接入业务埋点与接口"
+    ],
+    [
+      "在线教育、语言学习与情景模拟",
+      "宿主可通过自定义 Service 或 React 组件接入后端接口、答题结果、学习进度与账号体系"
+    ],
+    [
+      "AI 角色互动与 Web 叙事应用",
+      "对话逻辑与流式响应由宿主后端承载，NarraLeaf-React 提供立绘调度、历史回滚与音视频元素"
+    ]
+  ],
+  "foundationTitle": "为前端架构师准备的四个底层机制",
+  "foundationIntro": "直接放进现有 React 技术栈，不再是泛化的“可定制”描述",
+  "foundation": [
+    [
+      "原生 React DOM + CSS",
+      "主渲染直接使用 React 组件与 CSS，不依赖 Canvas 或 WebGL 渲染引擎，可沿用宿主 Tailwind CSS 与 React 组件体系，外层路由、登录态与业务状态仍由宿主掌控"
+    ],
+    [
+      "静态动作树与任意点序列化",
+      "场景动作在启动前构建为可分析的动作树，异步演出由可中断的 Awaitables 与 Timelines 统一接管，StackModel 记录执行栈，任意时点都可通过 serialize 与 deserialize 保存和恢复"
+    ],
+    [
+      "Headless 级界面控制与路由解耦",
+      "对话框、选项菜单、通知栏、NVL 等 UI 组件均可替换为自定义 React 组件，游戏内多层页面由 LayoutRouter 配合 Layout 与 Page 组织，官方文档还提供自定义字体、快捷菜单、画廊与存档方案"
+    ],
+    [
+      "Puppet 扩展口按需挂载动态角色",
+      "核心包不附带 Live2D 或 Spine 运行时，开发者通过解耦的 Puppet 后端接口接入外部渲染器，Puppet 负责舞台位置、图层、镜头与存档状态，模型由后端按其授权绘制"
+    ]
+  ],
+  "compareTitle": "用一张表完成前端架构评审",
+  "compareIntro": "下表对比两类方案的典型架构差异",
+  "compareHeaders": [
+    "评估维度",
+    "NarraLeaf-React（原生 React DOM）",
+    "Canvas 类 Web 框架（如 Pixi'VN）",
+    "独立引擎导出（iframe 嵌入）"
+  ],
+  "compareRows": [
+    [
+      "渲染底层与依赖",
+      "主渲染使用 React DOM + CSS，不依赖图形渲染引擎",
+      "依赖 PixiJS（Canvas / WebGL / WebGPU）",
+      "独立运行时黑盒"
+    ],
+    [
+      "样式与设计系统融合",
+      "可沿用宿主 Tailwind CSS、组件库与设计令牌",
+      "需要在画布之上额外叠加并同步外部 UI 层",
+      "样式完全隔离，难以统一视觉规范"
+    ],
+    [
+      "低端移动端与内置浏览器",
+      "不承担 GPU 上下文开销，兼容性取决于宿主页面",
+      "受 WebGL 性能与内存限制影响较大",
+      "加载体积偏重，首屏等待更长"
+    ],
+    [
+      "宿主状态与业务通信",
+      "同组件树可访问宿主传入的状态与 API 回调，外层路由仍由宿主管理",
+      "需要在渲染引擎与前端框架之间做状态桥接",
+      "依赖 postMessage 跨帧通信，维护成本较高"
+    ],
+    [
+      "典型适用场景",
+      "融入现有 Web / SaaS / 官网的交互叙事",
+      "偏重复杂 2D 图形特效的独立网页游戏",
+      "已有成品独立游戏做网页试玩展示"
+    ]
+  ],
+  "aiTitle": "面向 AI 辅助编程的类型安全叙事 API",
+  "aiBody": "传统视觉小说工具大多依赖私有脚本语法（DSL），大模型生成代码时容易编造不存在的指令；NarraLeaf-React 使用 TypeScript 类与链式 API，场景参数、转场类型与角色动作可由编译器和类型系统在开发时校验，让 Cursor、Claude Code 与 Codex 有明确的 API 可依，但生成结果仍需开发者审查",
+  "aiResourcesTitle": "开发者上下文接入",
+  "aiResources": [
+    [
+      "三语各 204 页文档",
+      "覆盖核心 API、播放器、元素系统、自定义 UI 与常见方案",
+      "阅读文档"
+    ],
+    [
+      "原生 LLM 索引",
+      "提供 /llms.txt 与 /llms-full.txt，支持 AI 编程工具拉取三语文档索引与文档全文",
+      "打开 /llms.txt"
+    ],
+    [
+      "Context7 收录",
+      "在 IDE 中通过 Context7 检索站点已收录的文档内容",
+      "查看 Context7"
+    ],
+    [
+      "Agent Skill",
+      "运行 npx skills add NarraLeaf/Skills -g --skill narraleaf-react 安装并接入开发环境",
+      "查看 Skill"
+    ]
+  ],
+  "faqTitle": "在开始前了解",
+  "faq": [
+    [
+      "NarraLeaf-React 是完整引擎或可视化编辑器吗？",
+      "不是，NarraLeaf-React 专注于在网页和 React 应用中播放交互叙事，不包含可视化界面编辑，也不负责打包独立的桌面端或移动端安装包；可视化创作与发布由 NarraLeaf Studio 负责"
+    ],
+    [
+      "什么时候用 NarraLeaf-React，什么时候用 NarraLeaf Studio？",
+      "当剧情需要作为现有 React 网站、营销页、在线课程或 Web 应用的一部分运行，并由前端工程师维护时，选择 NarraLeaf-React；如果目标是制作独立发行的视觉小说，或团队包含不写代码的编剧与美术，直接使用 NarraLeaf Studio 2.0，Studio 2.0 本体免费且以 MPL-2.0 开源"
+    ],
+    [
+      "游戏存档保存在哪里，能否接入自有用户系统？",
+      "NarraLeaf-React 只提供 serialize() 与 deserialize() 接口及 SavedGame 数据，不限定存储位置，也不内置账号或云同步；宿主可存入 localStorage、IndexedDB、文件或自有服务器，并接入现有用户系统，鉴权、跨设备同步与版本迁移由宿主应用负责"
+    ],
+    [
+      "支持 Live2D、Spine、自定义字体和 CG 画廊吗？",
+      "Live2D 与 Spine 不是开箱即用的内置渲染，核心包不附带运行时；需通过 Puppet 注册外部后端，Puppet 只承载舞台位置、图层、镜头与存档，模型由后端绘制且受各自授权约束；自定义字体可通过 CSS 与 Texts、Item 配置；Gallery 提供数据服务与自定义页面示例，不附带固定样式的画廊界面"
+    ]
+  ],
+  "ctaTitle": "在你的 React 项目中运行第一幕",
+  "ctaBody": "从安装、嵌入到自定义界面，文档覆盖完整接入流程，也可以直接查看源码与 npm 包",
+  "ctaDocs": "阅读文档",
+  "ctaRepo": "GitHub 仓库",
+  "ctaNpm": "npm 包页面",
+  "ecosystemTitle": "使用 Studio 进行可视化创作"
+}

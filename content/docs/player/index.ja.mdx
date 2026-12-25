@@ -1,0 +1,47 @@
+---
+title: Player の紹介
+description: Windows、macOS、Android で NarraLeaf のゲームを遊ぶためのマルチゲームランチャー
+---
+
+NarraLeaf Player は NarraLeaf のゲームを遊ぶためのランチャーです。動作するのはコンパイル済みのゲームパッケージ（`.nlgame`）だけで、Studio で編集するプロジェクトは開きません。インストールしたゲームはライブラリにタイルとして並び、セーブ、バージョン、ブースセッションもここで管理します。
+
+1 つの Player に複数の作品を入れられます。作品ごとにインストールする必要はありません。
+
+<Figure
+    src="/static/img/docs/player/en/library-overview.webp"
+    alt="Player のライブラリ。メイン領域にグループ分けされたゲームのタイルが並び、サイドバーにライブラリ、ブースモード、最近遊んだゲームがある"
+/>
+
+## 対応プラットフォーム
+
+| プラットフォーム | 最低バージョン | 備考 |
+| --- | --- | --- |
+| Windows | Windows 10 | インストーラー版とポータブル版 |
+| macOS | macOS 11 | Apple Silicon |
+| Android | Android 8.0（API 26） | ゲームごとに独立した WebView origin |
+
+現在の正式版は Windows、macOS、Android に対応し、iOS 版は提供していません。
+
+## できること
+
+- **ゲームライブラリ** — 名前付きグループのタイル。サイズ変更、ドラッグでの並べ替え、検索に対応し、パッケージをウィンドウにドロップするとインストールされます
+- **起動方法** — タイトル画面から始める、タイトル画面を飛ばす、最新のセーブから続ける
+- **セーブ管理** — キャプチャと最後のセリフ付きのスロット。インポート、エクスポート、削除
+- **ブースモード** — パスワードで終了する全画面セッション。無操作でリセットし、複数のゲームを順番に切り替えられます
+- **バージョンの切り戻し** — 最大 5 個のインストール済みバージョンを保持し、切り戻しと動作確認に使用できます
+- **発行者署名** — パッケージの署名指紋を確認して、入手元を確かめられます
+
+<Cards>
+    <Card title="インストール" description="Player を入手し、最初のゲームをインポートします" href="/ja/docs/player/installation" />
+    <Card title="ゲームライブラリ" description="ゲームのインポート、タイルの整理、起動方法の選択" href="/ja/docs/player/library" />
+</Cards>
+
+## 作者向け
+
+ゲームパッケージ形式、進行状況ドキュメント、Host API は Player と Studio の間の契約です。Studio からエクスポートした `.nlgame` はすでにこの規則に従っています。自分でパッケージを生成・検証するときに参照してください。
+
+- [ゲームパッケージ形式](/ja/docs/player/package-format)
+- [進行状況の引き継ぎ](/ja/docs/player/progress-transfer)
+- [Host API](/ja/docs/player/host-api)
+
+Studio 側の手順は[実行とパッケージ](/ja/docs/studio/getting-started/run-and-package)を参照してください。

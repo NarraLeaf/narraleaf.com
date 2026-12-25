@@ -3,7 +3,7 @@ title: 应用
 description: Surface 导航、应用窗口，以及一个 Page 对自身的认知
 ---
 
-App 节点是蓝图伸手够到它所运行的那个应用的地方：打开一个 Surface、在它上面再压一层、调整窗口大小、跳转一个链接、退出应用。Surface 模型本身——栈、层叠、游戏舞台——在 [Surfaces](/zh/docs/studio/blueprint/surfaces) 中说明
+App 节点用于访问蓝图所运行的应用，包括打开 Surface、在 Surface 上叠加一层、调整窗口大小、跳转链接与退出应用。Surface 模型（栈、层叠与游戏舞台）见 [Surfaces](/zh/docs/studio/blueprint/surfaces)
 
 <Figure
     src="/static/img/docs/studio/zh/node-app.webp"
@@ -12,67 +12,67 @@ App 节点是蓝图伸手够到它所运行的那个应用的地方：打开一�
 
 ## 约定
 
-- **其中三个是尾节点。** `Go Page`、`Replace Page` 和 `Quit Application` 根本没有 `next` 引脚。它们之后是另一个 Surface，或者根本没有应用了——这张图没有剩下什么可以继续跑
-- **type id 并不都写 `app`。** 这一组在长出窗口、叠层和应用节点之前叫 Page。id 是要存进文档的东西，所以从未改名：`blueprint.page.*`、`blueprint.frame.*`、`blueprint.layer.*` 和 `blueprint.app.*` 全都属于这同一个分类
-- **宿主。** `Get Page Props`、`Get Page Param` 和三个 `Is Surface …` 读取节点可用于 Surface、控件和 Blueprint Value 蓝图；`Emit Page Event` 可用于 Surface 和控件蓝图。它们都不存在于**应用逻辑**中——应用逻辑没有当前 Page 可问。导航、叠层、窗口、指针、截图与链接节点在除 Story Action 蓝图之外的所有蓝图中都可用，`Keep Window Open` 则只用于应用逻辑与 Surface 蓝图
-- **打开页面时传入它的参数。** `Page` 中所选页面声明了[参数](/zh/docs/studio/workspace/ui-editor#page-params)时，`Go Page`、`Replace Page`、`Show Layer` 与 `Set Frame Page` 会为每个参数长出一个以参数名命名的输入，位于 `Page props` 之前。字符串、文字、数字和布尔值参数可以在卡片上填写，列表参数接收由其行结构组成的数组。未连线且为空的输入不传值，页面读取该参数的默认值。以这种方式传入的值会替换 `Page props` 中的同名字段。`Go Page` 或 `Replace Page` 的 `Page` 输入连线时不显示参数输入：页面由连线决定，只传入 `Page props`
-- **编辑器画布没有应用可以对话。** 在作者时画布上，这里每个有副作用的节点都会以 `该节点仅在游戏运行时可用，需在开发模式中运行` 失败；纯读取节点则安静降级，`Get Page Props` 读到 `{}`，三个 `Is Surface …` 读到 `false`。在故事编辑器的游戏界面预览里，导航和退出会打到桩上什么都不做，两个全屏节点则报告在那里不可用。这些都要在开发模式中验证
+- **其中三个是尾节点。** `Go Page`、`Replace Page` 和 `Quit Application` 没有 `next` 引脚。执行后要么进入另一个 Surface，要么结束应用，当前蓝图不会继续执行
+- **type id 并不都写 `app`。** 这一组在加入窗口、叠层和应用节点之前称为 Page。由于 id 会写入文档，这些 id 从未更改：`blueprint.page.*`、`blueprint.frame.*`、`blueprint.layer.*` 和 `blueprint.app.*` 均属于同一分类
+- **宿主。** `Get Page Props`、`Get Page Param` 和三个 `Is Surface …` 读取节点可用于 Surface、控件和 Blueprint Value 蓝图；`Emit Page Event` 可用于 Surface 和控件蓝图。这些节点在**应用逻辑**中均不可用，因为应用逻辑没有当前 Page。导航、叠层、窗口、指针、截图与链接节点在除 Story Action 蓝图之外的所有蓝图中都可用，`Keep Window Open` 则仅用于应用逻辑与 Surface 蓝图
+- **打开页面时传入它的参数。** `Page` 中所选页面声明了[参数](/zh/docs/studio/workspace/ui-editor#page-params)时，`Go Page`、`Replace Page`、`Show Layer` 与 `Set Frame Page` 会为每个参数生成一个以参数名命名的输入，位于 `Page props` 之前。字符串、文字、数字和布尔值参数可以在卡片上填写，列表参数接收由其行结构组成的数组。未连线且为空的输入不会传入值，页面读取该参数的默认值。以这种方式传入的值会替换 `Page props` 中的同名字段。`Go Page` 或 `Replace Page` 的 `Page` 输入已连线时不显示参数输入：目标页面由连线决定，仅传入 `Page props`
+- **编辑器画布没有可用的应用实例。** 在作者时画布上，每个有副作用的节点都会以 `该节点仅在游戏运行时可用，需在开发模式中运行` 失败；纯读取节点则降级处理，`Get Page Props` 返回 `{}`，三个 `Is Surface …` 返回 `false`。在故事编辑器的游戏界面预览中，导航与退出节点调用占位实现且不执行操作，两个全屏节点会报告该环境不可用。上述行为需在开发模式中验证
 
 ## Go Page
 
 `blueprint.page.go` · Latent
 
-Go Page（前往页面）打开卡片上选中的 Surface，走的是运行时切换 Page 时的同一条导航路径——同样的进退场动画、同样的 Surface 生命周期、同样的控件蓝图。选择 `None` 则改为关闭第一个 Page 之上的所有 Page
+Go Page（前往页面）打开卡片上选中的 Surface，并使用与运行时切换 Page 相同的导航路径、进退场动画、Surface 生命周期与控件蓝图。选择 `None` 时，关闭第一个 Page 之上的所有 Page
 
-`Go Page` 是**替换**玩家眼前的东西。要把一页压在当前这一页**之上**并拿到一个句柄，用 [Show Layer](#show-layer)。要关掉一层，优先用 [Go back](#go-back)：导航是一个栈，对着玩家**来时的**那一页再 `Go Page`，是在已有的两页上再压上第三页，而不是回到它。带 `None` 的 `Go Page` 则关闭第一个 Page 之上的所有 Page
+`Go Page` 用于**替换**玩家当前看到的内容。若要在当前页面**之上**叠加一个页面并获得句柄，使用 [Show Layer](#show-layer)。关闭一层时优先使用 [Go back](#go-back)：导航采用栈结构，对玩家**此前所在**的页面再次执行 `Go Page` 会在现有两层之上增加第三层，而不是返回该页面。带 `None` 的 `Go Page` 则关闭第一个 Page 之上的所有 Page
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `surfaceId` | in · data | `string` | 可选。连线即在运行时决定目标；未连线时用卡片上的 `Page` 字段 |
-| `props` | in · data | `json` | 作为目标 Page 的 Page props 传入，在那边由`Get Page Props`读取。可选——未连线时为`{}`|
+| `props` | in · data | `json` | 作为目标 Page 的 Page props 传入，可在目标页面中通过 `Get Page Props` 读取。可选；未连线时为 `{}` |
 
 **卡片字段**
 
 | 字段 | 说明 |
 | --- | --- |
-| `Page` | 要打开的 Surface，从项目的 app Surface 中选择。选`None`则改为关闭第一个 Page 之上的所有 Page|
+| `Page` | 要打开的 Surface，从项目的 app Surface 中选择。选择 `None` 时，关闭第一个 Page 之上的所有 Page |
 
 卡片上还有所选页面的每个参数各一个输入，见[约定](#约定)
 
-游戏一旦跑起来，Page 栈会被藏到舞台下面。此时 `Go Page` 会把目标作为 UI 叠层打开在舞台*之上*，`None` 则关闭舞台之上的这些 Page、重新露出舞台。要离开游戏本身，请用 [Game](/zh/docs/studio/blueprint/nodes/game) 里的 `Quit Game`——它自己指定要返回的 Page
+游戏开始运行后，Page 栈会隐藏到舞台下方。此时 `Go Page` 将目标作为 UI 叠层打开在舞台*之上*，`None` 则关闭舞台之上的这些 Page 并重新显示舞台。若要退出游戏本身，应使用 [Game](/zh/docs/studio/blueprint/nodes/game) 中的 `Quit Game`，该节点会指定要返回的 Page
 
 ## Replace Page
 
 `blueprint.page.replace` · Latent
 
-Replace Page（替换页面）打开页面以代替当前页面，并关闭当前页面。用于玩家不会再回来的页面，例如启动画面或声明页面：用 `Go Page` 时，这个页面会留在下一个页面底下，`Go back` 和设为 `None` 的 `Go Page` 都会再次回到它
+Replace Page（替换页面）打开新页面替代当前页面，并关闭当前页面。适用于玩家不会再返回的页面，例如启动画面或声明页面：若使用 `Go Page`，当前页面会保留在下一页面下方，`Go back` 或设为 `None` 的 `Go Page` 都会再次返回该页面
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `surfaceId` | in · data | `string` | 可选。连线即在运行时决定目标；未连线时用卡片上的 `Page` 字段 |
-| `props` | in · data | `json` | 作为目标 Page 的 Page props 传入，在那边由`Get Page Props`读取。可选，未连线时为`{}`|
+| `props` | in · data | `json` | 作为目标 Page 的 Page props 传入，可在目标页面中通过 `Get Page Props` 读取。可选；未连线时为 `{}` |
 
 **卡片字段**
 
 | 字段 | 说明 |
 | --- | --- |
-| `Page` | 要打开的 Surface，从项目的 app Surface 中选择。没有 `None`：未选页面也未连线时，节点以 `“替换页面”：选择页面` 失败|
+| `Page` | 要打开的 Surface，从项目的 app Surface 中选择。不提供 `None`；未选择页面且未连线时，节点以 `“替换页面”：选择页面` 失败 |
 
 卡片上还有所选页面的每个参数各一个输入，见[约定](#约定)
 
-新页面与 `Go Page` 走同样的过渡动画出现，过渡完成后被替换的页面离开页面栈。替换入口页面时，新页面成为栈上的第一个页面。游戏运行中且舞台上方没有页面时，没有可替换的页面，该节点像 `Go Page` 一样把目标打开在舞台之上
+新页面通过与 `Go Page` 相同的过渡动画出现，过渡完成后被替换的页面离开页面栈。替换入口页面时，新页面成为页面栈的第一个页面。游戏运行中且舞台上方没有页面时，没有可替换的页面，该节点与 `Go Page` 一样将目标打开在舞台之上
 
 ## Go back
 
 `blueprint.page.back` · Latent
 
-关闭玩家可以关掉的最上面一层：顶上是用 [Show Layer](#show-layer) 打开的可关闭叠层时关它，否则关闭顶层 Page，回到它下面的那一层。
+关闭玩家可关闭的最上层：若最上层为通过 [Show Layer](#show-layer) 打开的可关闭叠层，则关闭该叠层；否则关闭顶层 Page，返回其下一层
 
-游戏在运行中的故事上打开的每一个页面 —— 存档、读档、设置、对话记录 —— 都需要一条出路，而 `Go Page` 不是：导航是一个栈，“去我来时那一页”会在已有的两页上再压上第三页，游戏依旧埋在底下。
+游戏在运行中的故事上打开的每个页面（存档、读档、设置、对话记录）都需要返回路径，而 `Go Page` 不提供该路径：导航采用栈结构，再次前往此前所在页面会在现有两层之上增加第三层，游戏仍被覆盖在下方
 
-关掉最后一页是空操作而不是错误。从标题界面进来的那一页就是栈底，如果在那里抛错，同一个返回按钮就会因为玩家怎么走过来的而时灵时不灵。
+关闭最后一页不会执行操作，也不会报错。从标题界面进入的页面位于栈底；若在该页面抛出错误，同一个返回按钮会因玩家的进入路径不同而表现不一致
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -83,9 +83,9 @@ Replace Page（替换页面）打开页面以代替当前页面，并关闭当�
 
 `blueprint.page.clear` · Latent
 
-把运行中的游戏身上披着的每一页都摘掉，只留下舞台 —— 在任何页面上按 Escape 都成立，图不必知道玩家现在有多深。
+移除运行中的游戏上方叠加的所有页面，仅保留舞台。该操作可在任意页面按 Escape 时使用，蓝图无需了解当前页面栈深度
 
-三种“关闭”并不能互换。`Go back` 只关一层，所以在两页深的游戏上按 Escape 只会落到下面那一页。带 `None` 的 `Go Page` 回到第一个 Page，关闭它之上的一切。`Clear Page` 只清掉一次游戏会话叠上去的那些页面，而在游戏之外它什么也不做 —— 这正是 `Clear Page → Go back` 能当作一个通用 Escape 处理的原因：读起来就是“在游戏里就离开游戏，否则退一步”。
+三种“关闭”操作不能互换。`Go back` 仅关闭一层，因此在两层页面深度下按 Escape 只会返回下一层。带 `None` 的 `Go Page` 返回第一个 Page，并关闭其上的所有页面。`Clear Page` 仅清除本次游戏会话叠加的页面，在游戏之外不执行操作。因此，`Clear Page → Go back` 可作为通用 Escape 处理：在游戏内退出游戏，否则返回上一层
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -96,35 +96,35 @@ Replace Page（替换页面）打开页面以代替当前页面，并关闭当�
 
 `blueprint.layer.show` · Latent
 
-把一页**盖在**屏幕上已有的东西之上，而不是替换掉它，并交回一个句柄指代这一次显示。
+在屏幕现有内容**之上**叠加一个页面，而不是替换现有内容，并返回用于引用本次显示的句柄
 
-叠层的深度是没法寻址的。叠放次序就是挂载次序，而唯一能指代某一层的东西就是那个句柄 —— 对任何没拿到它的图来说毫无意义。这是刻意的：一个界面无法被写成依赖于“自己在从上往下第三层”，于是第一个想在暂停菜单之上再加一层的项目，不会把整套合成变成一个谁也改不动的编号方案。
+叠层深度不可寻址。叠放次序与挂载次序一致，而句柄是唯一能引用某一层的对象，对未持有该句柄的蓝图没有意义。这一设计是有意为之：界面无法依赖“自身位于从上往下第三层”，因此在暂停菜单之上再叠加一层的项目不会把整套组合变成无法修改的固定编号方案
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `next` | out · exec | — | |
 | `props` | in · data | `json` | 这一层的 Page props，在里面由 `Get Page Props` 读取。可选 |
-| `modal` | in · data | `boolean` | 挡住与下面的交互。可填字面量。未连线读作 `false` |
-| `dismissible` | in · data | `boolean` | 玩家能否不靠图自己把它关掉。可填字面量。**未连线读作 `true`** —— 玩家出不来的一层是一个决定，没动过的引脚不该替人做这个决定 |
-| `group` | in · data | `string` | 可选。声明同一分组的层会互相排队，而不是叠在一起。可填字面量 |
+| `modal` | in · data | `boolean` | 阻止与下方内容的交互。可填字面量；未连线时按 `false` 处理 |
+| `dismissible` | in · data | `boolean` | 玩家是否可在不依赖蓝图的情况下关闭该叠层。可填字面量；**未连线时按 `true` 处理**。是否允许玩家关闭叠层应由设计明确决定，未连接的引脚不应代为决定 |
+| `group` | in · data | `string` | 可选。声明同一分组的叠层会依次排队，而不是同时叠加。可填字面量 |
 | `layer` | out · data | `string` | 句柄。交给 `Hide Layer`、`Wait For Layer` 或 `Is Layer Mounted` |
 
 **卡片字段**
 
 | 字段 | 说明 |
 | --- | --- |
-| `Page` | 要显示的 Surface，与 `Go Page` 选的是同一份列表。一层**就是**一页；给两份不同的列表会暗示它们不是一回事 |
+| `Page` | 要显示的 Surface，与 `Go Page` 使用同一份列表。一个叠层**就是**一个页面，提供两份不同的列表会暗示二者并非同一对象 |
 
 卡片上还有所选页面的每个参数各一个输入，见[约定](#约定)
 
-指向项目里没有的 Page 时，节点会带着宿主自己那句话失败，于是失败落在你能改的那一行上。
+指向项目中不存在的 Page 时，节点会以宿主返回的错误失败，使错误定位到作者可修改的蓝图行
 
 ## Hide Layer
 
 `blueprint.layer.hide` · Latent
 
-关掉句柄指代的那一层。
+关闭句柄引用的叠层
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -132,53 +132,53 @@ Replace Page（替换页面）打开页面以代替当前页面，并关闭当�
 | `next` | out · exec | — | |
 | `layer` | in · data | `string` | 来自 `Show Layer` 的句柄 |
 
-指向不存在的句柄 —— 从未设置过、或者已经关掉了 —— 是空操作而不是错误，和 `Go back` 在栈底做的是同一笔交易：那一层已经不在了，本来就是这个节点被要求达成的结果。
+指向不存在的句柄（从未设置或已关闭）不会执行操作，也不会报错，与 `Go back` 在栈底的行为一致：该叠层已不存在，这正是该节点需要达成的结果
 
 ## Wait For Layer
 
 `blueprint.layer.wait` · Latent
 
-挂起，直到那一层关闭，然后带着它关闭时给出的东西继续。
+挂起，直到该叠层关闭，然后携带其关闭时返回的值继续
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `next` | out · exec | — | |
 | `layer` | in · data | `string` | 来自 `Show Layer` 的句柄 |
-| `result` | out · data | `json` | `Close This Layer` 收到的东西。被玩家关掉、或者关闭时什么都没给，都是 `null` |
+| `result` | out · data | `json` | `Close This Layer` 接收的值。由玩家关闭或关闭时未提供值时均为 `null` |
 
 ## Close This Layer
 
 `blueprint.layer.closeSelf` · Latent
 
-关掉当前蓝图**所在**的那一层，并可以给等着它的人一个答复。这是 `Wait For Layer` 的另一半：被显示出来的那一页自己报告结果，而不是打开它的人伸手进去读。
+关闭当前蓝图**所在**的叠层，并可向等待该叠层的蓝图返回结果。这是 `Wait For Layer` 的另一部分：被显示的页面自行报告结果，而不是由打开它的蓝图直接读取
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `next` | out · exec | — | |
-| `result` | in · data | `json` | 可选。未连线时这一层以 `null` 关闭 |
+| `result` | in · data | `json` | 可选。未连线时该叠层以 `null` 关闭 |
 
 ## Is Layer Mounted
 
 `blueprint.layer.isMounted` · Pure
 
-句柄指代的那一层是否还在屏幕上。蓝图值中不提供它。
+句柄引用的叠层是否仍在屏幕上。该节点不适用于 Blueprint Value
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `layer` | in · data | `string` | 来自 `Show Layer` 的句柄 |
-| `mounted` | out · data | `boolean` | 空句柄或未知句柄都读作 `false` |
+| `mounted` | out · data | `boolean` | 空句柄或未知句柄均返回 `false` |
 
 ## Show Confirm
 
 `blueprint.layer.confirm` · Latent
 
-用你自己的一页去问一个问题，并从玩家按下的那个按钮走出去。
+使用项目中的页面显示确认问题，并根据玩家选择的按钮继续执行
 
-该节点把选中的 Page 作为模态、可关闭、归在 `confirm` 分组的叠层显示，因此第二个问题排在第一个之后，而不是压在它上面。它向该页面传入两个[参数](/zh/docs/studio/workspace/ui-editor#page-params)：问题 `message`，以及 `buttons`，即由**确认按钮**行组成的列表，字段为 `id`、`text`、`index` 和 `disabled`。骨架模板的**确认**页面声明了这两个参数：`message` 是由消息文本显示的文字参数，`buttons` 是**行结构**为**确认按钮**的列表参数，由按钮列表绘制。为 `Show Confirm` 自建的页面也声明这两个参数
+该节点将选中的 Page 作为模态、可关闭且属于 `confirm` 分组的叠层显示，因此第二个问题会排在第一个之后，而不是叠加在第一个之上。该节点向页面传入两个[参数](/zh/docs/studio/workspace/ui-editor#page-params)：问题 `message`，以及由**确认按钮**行组成的列表 `buttons`，字段为 `id`、`text`、`index` 和 `disabled`。骨架模板的**确认**页面声明了这两个参数：`message` 是由消息文本显示的文字参数，`buttons` 是**行结构**为**确认按钮**的列表参数，由按钮列表绘制。为 `Show Confirm` 自建的页面也需声明这两个参数
 
-`message` 按传入的原样显示。要以玩家的语言显示问题，把 `Translation Key Text`（翻译键文本）连到 `message`
+`message` 按传入内容原样显示。若需以玩家语言显示问题，应将 `Translation Key Text`（翻译键文本）连接到 `message`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -186,9 +186,9 @@ Replace Page（替换页面）打开页面以代替当前页面，并关闭当�
 | `message` | in · data | `string` | 问题本身。可填字面量 |
 | `tag` | in · data | `string` | 可选。原样传给页面，供一页回答多个问题时区分。可填字面量 |
 | `data` | in · data | `json` | 可选。原样传给页面 |
-| `dismissed` | out · exec | — | 玩家没有作答就关掉了问题时走这里 |
-| `index` | out · data | `integer` | 按钮的位置；走 `dismissed` 时为 `-1` |
-| `label` | out · data | `string` | 按钮的文字；走 `dismissed` 时为 `""` |
+| `dismissed` | out · exec | — | 玩家未作答即关闭问题时进入此分支 |
+| `index` | out · data | `integer` | 按钮的位置；进入 `dismissed` 时为 `-1` |
+| `label` | out · data | `string` | 按钮文本；进入 `dismissed` 时为 `""` |
 
 **卡片字段**
 
@@ -196,17 +196,17 @@ Replace Page（替换页面）打开页面以代替当前页面，并关闭当�
 | --- | --- |
 | `Page` | 画出这个问题的 Surface |
 
-卡片上的 **Add Button** 会追加一个 `string` 输入 `button_N_label` 和与它配对的 exec 输出 `button_N_pressed`，插在固定的 `dismissed` 之上。配对按 id 而不是按位置，所以从中间删掉一个按钮不会让编号错位，也不会把分支接错。页面用 `Close This Layer` 关闭自己来报告答案 —— 直接给一个下标，或者给一个带 `index` 字段的对象。其它任何东西，包括关闭时什么都不给，都走 `dismissed`。
+卡片上的 **Add Button** 用于追加一个 `string` 输入 `button_N_label` 和与其配对的 exec 输出 `button_N_pressed`，插入到固定的 `dismissed` 之上。配对依据 id 而非位置，因此删除中间按钮不会导致编号错位或分支连接错误。页面通过 `Close This Layer` 关闭当前页面并返回结果：可直接返回下标，也可返回带 `index` 字段的对象。其他任何值（包括关闭时未提供值）均进入 `dismissed` 分支
 
 ## Keep Window Open
 
 `blueprint.app.keepWindowOpen`
 
-把当前这一次窗口关闭请求挂住，让游戏来决定，而不是窗口在它脚下关掉。想问一句“真的要退出吗”的游戏先跑它，显示自己的询问，玩家确认后再调 `Quit Application`。
+挂起当前窗口关闭请求，由游戏决定是否关闭，而不是立即关闭窗口。若游戏需要显示“是否退出”的确认提示，应先执行该节点显示询问，并在玩家确认后调用 `Quit Application`
 
-它不阻止任何其它东西。它不是用来吃掉一个按键、关掉一个页面或者阻断某个元素的事件的 —— 而且在关闭请求之外它根本无物可作用，那是一个**执行错误**而不是静默空操作，因为把它放在那里的图是在索要一个没人给它的保证。
+该节点不会阻止其他操作，也不用于拦截按键、关闭页面或阻断元素事件。在窗口关闭请求之外执行时，它没有任何作用对象，因此会产生**执行错误**，而非静默空操作，因为该蓝图要求了一项无人提供的保证
 
-只能用于应用逻辑与 Surface 的图。
+仅可用于应用逻辑与 Surface 蓝图
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -217,13 +217,13 @@ Replace Page（替换页面）打开页面以代替当前页面，并关闭当�
 
 `blueprint.page.quit` · Latent
 
-Quit Application（退出应用程序）请求运行时干净地关闭应用——给状态保存、崩溃上报留出余地——而不是直接杀进程。在开发模式中，它结束当前开发模式会话并把你送回 Studio；它不会关闭 Studio 本身
+Quit Application（退出应用程序）请求运行时正常关闭应用，为状态保存与崩溃上报保留处理时间，而非直接终止进程。在开发模式中，该节点结束当前开发模式会话并返回 Studio，不会关闭 Studio 本身
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 
-这是运行时发起的退出，因此它刻意**不**触发 `On Window Close Requested`。那个事件是为玩家关闭窗口而存在的，挂在它上面的确认处理不应该被一个已经决定要退出的节点触发
+这是运行时发起的退出，因此**不会**触发 `On Window Close Requested`。该事件用于玩家关闭窗口的情况，不应由已经决定退出的节点触发其确认处理
 
 ## Set Fullscreen
 
@@ -240,9 +240,9 @@ Set Fullscreen（设置全屏状态）让应用窗口进入或退出全屏
 
 | 字段 | 说明 |
 | --- | --- |
-| `Mode` | `Enter Fullscreen`、`Exit Fullscreen` 或 `Toggle Fullscreen`。下拉未设置时按 toggle 处理——这是全屏按钮最有用的默认值|
+| `Mode` | `Enter Fullscreen`、`Exit Fullscreen` 或 `Toggle Fullscreen`。下拉未设置时按 toggle 处理，这是全屏按钮最合适的默认行为 |
 
-`Toggle Fullscreen` 会先读当前窗口状态再取反，所以一个按钮就能覆盖两个方向，你不必自己记录状态
+`Toggle Fullscreen` 会先读取当前窗口状态再取反，因此单个按钮即可覆盖进入与退出两个方向，作者无需自行记录状态
 
 ## Get Fullscreen
 
@@ -256,13 +256,13 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 | `next` | out · exec | — | |
 | `isFullscreen` | out · data | `boolean` | |
 
-它是 latent 而不是 pure，因为答案来自窗口而不是来自图——这也意味着它无法支撑 Blueprint Value。请改在事件图里驱动全屏指示
+该节点是 latent 而非 pure，因为结果来自窗口而不是蓝图，因此无法用于 Blueprint Value。全屏状态指示应在事件蓝图中驱动
 
 ## Get Window Size
 
 `blueprint.app.getWindowSize` · Latent
 
-舞台当前的像素尺寸，无论窗口处在什么状态。
+返回舞台当前的像素尺寸，不受窗口状态影响
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -275,11 +275,11 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 
 `blueprint.app.setWindowSize` · Latent
 
-把舞台调整到指定的像素尺寸。
+将舞台调整为指定的像素尺寸
 
-尺寸可以来自任何地方：游戏记住的值、量到的显示器、玩家自己填的数。它做不到的是跑出屏幕：尺寸会被收进显示器的工作区，并受窗口自身最小值约束，因为比桌面还大的窗口谁也用不了。
+尺寸可来自游戏保存的值、测量得到的显示器尺寸或玩家输入。窗口尺寸不会超出屏幕：尺寸会被限制在显示器工作区内，并受窗口最小值约束，因为大于桌面的窗口无法使用
 
-全屏与最大化会先被退出，理由和 `Set Window Scale` 一样：两者都是同一个问题的答案，在它们底下改出来的尺寸，玩家一退出就会弹回去。
+设置尺寸前会先退出全屏与最大化，原因与 `Set Window Scale` 相同：二者都会决定窗口尺寸，若在其状态下修改尺寸，玩家退出该状态后尺寸会恢复
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -292,7 +292,7 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 
 `blueprint.app.getWindowScale` · Latent
 
-窗口当前的大小，写成设计尺寸的倍数。
+返回窗口当前大小相对于设计尺寸的倍率
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -304,9 +304,9 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 
 `blueprint.app.setWindowScale` · Latent
 
-把窗口调整到设计尺寸的某个倍数。
+将窗口调整为设计尺寸的指定倍率
 
-任何有限的正数都会原样生效——`0.8` 就是把窗口设成设计尺寸的 80%——只受显示器工作区与窗口最小尺寸约束；没有可吸附的项目档位。全屏与最大化会先被退出。
+任何有限正数都会按原值生效（例如 `0.8` 表示设计尺寸的 80%），仅受显示器工作区与窗口最小尺寸约束，不会吸附到预设档位。设置前会先退出全屏与最大化
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -318,7 +318,7 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 
 `blueprint.app.getWindowScaleOptions` · Latent
 
-适合当前玩家显示器的倍率档位。列表由固定档位值和窗口所在屏幕的工作区推导出来；项目并不保存自己的列表。把 List 绑到它上面，即可提供确定能放下的尺寸。
+返回适合当前玩家显示器的倍率档位。列表由固定档位值与窗口所在屏幕的工作区计算得出，项目不保存自身列表。将该列表绑定到 List，可提供保证可放入屏幕的尺寸选项
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -327,26 +327,26 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 | `scales` | out · data | `array<float>` | 设计尺寸的倍数 |
 
 <Callout type="info">
-**空是一个答案，不是失败。** 没有可调桌面窗口的宿主——Player 与 Web 导出——在这里什么也不返回，据此搭出来的那一行在那里也就什么都不画。开发模式会返回适合其预览窗口的档位，故事预览则什么都不画。一个动不了窗口的尺寸控件比没有更糟。
+**空结果也是有效结果，不是失败。** 对于没有可调整桌面窗口的宿主（Player 与 Web 导出），该节点不返回任何内容，据此构建的界面行也不会绘制任何内容。开发模式会返回适合预览窗口的档位，故事预览则不绘制任何内容。无法调整窗口的尺寸控件比没有该控件更糟
 </Callout>
 
 ## Is Window Focused
 
 `blueprint.app.isWindowFocused` · Latent
 
-游戏窗口是否就是玩家当前正在使用的那个窗口。[`On Window Focus Changed`](/zh/docs/studio/blueprint/nodes/events#on-window-focus-changed) 在它变化时运行；这个节点读取的是当前状态，供因别的原因运行的图使用，或者供玩家已经切到别的窗口之后才打开的 Page 使用。
+游戏窗口是否就是玩家当前正在使用的那个窗口。[`On Window Focus Changed`](/zh/docs/studio/blueprint/nodes/events#on-window-focus-changed) 在它变化时运行；这个节点读取的是当前状态，供因别的原因运行的图使用，或者供玩家已经切到别的窗口之后才打开的 Page 使用
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `next` | out · exec | — | |
-| `isFocused` | out · data | `boolean` | 在没有自己窗口的宿主里为 `true`，例如故事编辑器的游戏界面预览 |
+| `isFocused` | out · data | `boolean` | 在没有独立窗口的宿主中为 `true`，例如故事编辑器的游戏界面预览 |
 
 ## Save Screenshot
 
 `blueprint.app.saveScreenshot` · Latent
 
-截下玩家眼前的画面，写成一个 PNG 文件。这个节点不接收文件夹或文件名，返回它写入的那个文件的路径。
+截取玩家当前画面并写入 PNG 文件。该节点不接收文件夹或文件名，返回写入文件的路径
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -356,15 +356,15 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 | `path` | out · data | `string` | 写入的文件。走 `failed` 时为空 |
 | `error` | out · data | `string` | 没有写入的原因 |
 
-桌面构建写入玩家存档旁边的 `screenshots` 文件夹。开发模式写入 Studio 自己的数据目录，每个项目一个文件夹，因此测试时截的图不会落进项目目录。每个文件按截图时间命名，精确到毫秒。
+桌面构建将文件写入玩家存档旁的 `screenshots` 文件夹。开发模式写入 Studio 自身的数据目录，每个项目使用一个文件夹，因此测试截图不会写入项目目录。每个文件按截图时间命名，精确到毫秒
 
-`failed` 同时覆盖“这个平台没有截图功能”（Web 导出、移动端构建、故事编辑器的游戏界面预览）和“截取或写入没有成功”，`error` 说明是哪一种。与 `Move Mouse To` 一样，含有这个节点的项目被导出到非桌面目标时，构建控制台会给出警告。
+`failed` 同时涵盖“平台不支持截图”（Web 导出、移动端构建、故事编辑器的游戏界面预览）与“截取或写入失败”两种情况，`error` 说明具体原因。与 `Move Mouse To` 相同，含有该节点的项目导出到非桌面目标时，构建控制台会给出警告
 
 ## Open Screenshots Folder
 
 `blueprint.app.openScreenshotsFolder` · Latent
 
-在玩家的文件管理器里打开 `Save Screenshot` 写入的那个文件夹。文件夹不存在时会先创建，所以设置界面可以在玩家还没截过图时就提供这一项。
+在玩家的文件管理器中打开 `Save Screenshot` 写入的文件夹。文件夹不存在时会先创建，因此设置界面可在玩家尚未截图时提供该功能
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -374,15 +374,15 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 | `path` | out · data | `string` | 打开的文件夹。走 `failed` 时为空 |
 | `error` | out · data | `string` | 没有打开的原因 |
 
-在 `Save Screenshot` 走 `failed` 的那些平台上，它同样走 `failed`。
+在 `Save Screenshot` 走 `failed` 的那些平台上，它同样走 `failed`
 
 ## Open Link
 
 `blueprint.app.openExternal` · Latent
 
-把一个地址交给玩家本来就在用的浏览器：商店页、更新说明、支持表单。
+在玩家当前使用的浏览器中打开地址，例如商店页、更新说明或支持表单
 
-别处没有任何要声明的东西。图是作者写的，所以图里的地址就是作者的决定。宿主检查的是**协议**，而且只在真正要打开页面的那个进程里检查、绝不在渲染进程里 —— 能到达的只有 `http:`、`https:` 与 `mailto:`。这是一份允许清单，而不是把已知有害的那几个列出来禁掉：`shell.openExternal` 会把地址交给操作系统为它登记的任何程序，而玩家装的任何软件都能登记一个新协议。清单之外的协议 —— 最常被问到的是 `steam:` —— 要通过插件到达，那条路上模式写在 manifest 里，安装时逐条具名批准。
+无需在其他位置声明内容。蓝图中的地址由作者决定。宿主检查的是**协议**，且仅在实际打开页面的进程中检查，绝不在渲染进程中检查。允许的协议只有 `http:`、`https:` 与 `mailto:`。这是允许清单，而不是禁用已知有害协议：`shell.openExternal` 会将地址交给操作系统注册的任意程序，而玩家安装的任意软件都可注册新协议。清单之外的协议（最常见的是 `steam:`）需通过插件处理，对应模式在 manifest 中声明，并在安装时逐项批准
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -398,17 +398,17 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 | --- | --- |
 | `URL` | 直接填写的地址。`url` 引脚未连线时用它 |
 
-`failed` 同时覆盖“这个节点打不开的协议”和“浏览器没能打开这一页”。它们共用一个引脚，因为作者对两者的应对是同一个 —— 玩家没拿到这一页，那就给他看点别的。
+`failed` 同时涵盖“协议不受支持”与“浏览器无法打开页面”两种情况。二者共用一个引脚，因为处理方式相同：玩家未能打开目标页面时，应显示替代内容
 
-它**不是网络权限**。这里不发请求，也没有任何字节回到游戏里，所以它不受项目网络设置的约束，把网络关掉也不会禁用它。见[安全](/zh/docs/studio/security)。
+该节点**不是网络权限**。它不发起请求，也没有任何数据返回游戏，因此不受项目网络设置约束，关闭网络也不会禁用它。见[安全](/zh/docs/studio/security)
 
 ## Move Mouse To
 
 `blueprint.app.movePointerTo` · Latent
 
-把玩家真正的光标放到 Surface 上的某个点。这与 Windows 在“自动移到默认按钮”打开时替你做的是同一件事，也是对手柄友好的菜单需要、而只认鼠标的菜单假装不出来的东西。
+将实际光标移动到 Surface 上的指定点。该操作与 Windows 在启用“自动移到默认按钮”时执行的默认操作相同，也是手柄友好菜单需要而仅支持鼠标的菜单无法模拟的能力
 
-坐标是 Surface 的设计坐标 —— 和 `Get Measured Rect`、`Get Bounds` 以及每个鼠标事件的 `x` / `y` 是同一套。作者看不见窗口，也不该被要求去想它。
+坐标使用 Surface 的设计坐标系，与 `Get Measured Rect`、`Get Bounds` 及鼠标事件的 `x` / `y` 一致。作者无需关注窗口位置
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -422,18 +422,18 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 
 | 字段 | 说明 |
 | --- | --- |
-| `Duration (s)` | `0` 是立刻放过去；任何正值都会让它走过去 |
+| `Duration (s)` | `0` 表示立即移动；任何正值都会按该时长移动 |
 | `Easing` | `linear`、`easeIn`、`easeOut` 或 `easeInOut` |
 
-**只在桌面构建与开发模式下有效。** Web 导出无法摆布系统指针，节点在那里走 `failed`；而当一个含有这些节点的项目被导出到非桌面目标时，构建控制台会给出警告 —— 作者该从构建里知道这件事，而不是从玩家那里。
+**仅在桌面构建与开发模式下有效。** Web 导出无法控制系统指针，该节点会进入 `failed`；含有该节点的项目导出到非桌面目标时，构建控制台会给出警告，使作者在构建阶段获知该限制，而不是由玩家发现
 
 ## Move Mouse To Element
 
 `blueprint.app.movePointerToElement` · Latent
 
-同一件事，但瞄准某个控件的中心，而且是量出来的，不是从文档里算出来的。
+与 `Move Mouse To` 作用相同，但目标为某个控件的中心，且使用实际测量结果，而不是从文档计算
 
-它是一个独立的节点，而不是 `Get Element Measured Rect` 接 `Move Mouse To`，因为两半必须对“这个控件最后被画在哪个 Surface 上”达成一致。组件实例是被放到哪里就在哪里渲染内容的，那未必是这个元素被写下时所属的 Surface。
+该节点是独立节点，而不是 `Get Element Measured Rect` 接 `Move Mouse To`，因为两部分必须对“该控件最终绘制在哪个 Surface 上”保持一致。组件实例在放置位置渲染内容，该位置未必是该元素定义时所属的 Surface
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -450,13 +450,13 @@ Get Fullscreen（获取全屏状态）读取应用窗口当前是否处于全屏
 | `Duration (s)` | 同上 |
 | `Easing` | 同上 |
 
-与 [Element](/zh/docs/studio/blueprint/nodes/element) 里的节点一样，只有当图中已经有一个绑定到同一 Surface（在组件自己的蓝图里则是同一组件）上某个控件的 `Element` 字面量，或 `Element Flush` / `Element Click` 事件 Head 时，创建浮窗才会提供它。这样的绑定恰好只有一个时，放置节点会自动把 `element` 接到它上面。
+与 [Element](/zh/docs/studio/blueprint/nodes/element) 中的节点相同，只有当蓝图中已存在绑定到同一 Surface（在组件蓝图中则为同一组件）某个控件的 `Element` 字面量，或 `Element Flush` / `Element Click` 事件 Head 时，创建浮窗才会提供该节点。若此类绑定恰好只有一个，放置节点时会自动将 `element` 连接到该绑定
 
 ## Get Page Props
 
 `blueprint.page.getProps` · Pure
 
-Get Page Props（获取页面属性）读取当前蓝图所在 Page 的完整 props 对象。由 `Go Page` 打开的 Page 读到的是该节点的 `props` 输入及其传入的参数；被 `nl.frame` 嵌入的 Page 读到的是 Frame 的 `params`。页面声明的每个参数都在其中，未传入的取默认值。它永远不为 null：未声明参数、什么都没传就打开的 Page 读到 `{}`
+Get Page Props（获取页面属性）读取当前蓝图所在 Page 的完整 props 对象。由 `Go Page` 打开的 Page 读取该节点的 `props` 输入及其传入的参数；被 `nl.frame` 嵌入的 Page 读取 Frame 的 `params`。页面声明的每个参数都会包含在内，未传入的参数使用默认值。该节点不会返回 null：未声明参数且未传入任何值时，页面读取到 `{}`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -468,7 +468,7 @@ Get Page Props（获取页面属性）读取当前蓝图所在 Page 的完整 pr
 
 `blueprint.frame.getParam` · Pure
 
-Get Page Param（获取页面参数）读取打开页面时为某个[参数](/zh/docs/studio/workspace/ui-editor#page-params)传入的值，未传入时为该参数的默认值。在卡片的 `Parameter` 中选择参数，可选的是蓝图所属页面的参数
+Get Page Param（获取页面参数）读取打开页面时为某个[参数](/zh/docs/studio/workspace/ui-editor#page-params)传入的值，未传入时为该参数的默认值。在卡片的 `Parameter` 中选择参数，可选范围为蓝图所属页面的参数
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -480,7 +480,7 @@ Get Page Param（获取页面参数）读取打开页面时为某个[参数](/zh
 | --- | --- |
 | `Parameter` | 该蓝图所属页面的一个参数 |
 
-- **可用位置。** 页面自己的蓝图、页面上控件的蓝图，以及这些控件的 Blueprint Value。在页面控件中显示的页面上，读取的是该控件传入的值
+- **可用位置。** 页面自身的蓝图、页面上控件的蓝图，以及这些控件的 Blueprint Value。在页面控件中显示的页面上，读取的是该控件传入的值
 - **文字参数**得到传入的文字，未传入时为源语言的默认值。要以玩家的语言显示文字参数，在文本或按钮上的**页面参数**中选择它
 - **页面已不再声明的参数**在画布上显示警告，项目检查报告**缺失的页面参数**（`blueprint/page-param-missing`），节点读不到值
 - **未选择参数时**，卡片显示 `key` 输入（`string`，可在节点卡上直接填字面量），按该名称读取 Page prop，不存在时为 `null`。早期版本的图中的该节点是这种形式
@@ -489,7 +489,7 @@ Get Page Param（获取页面参数）读取打开页面时为某个[参数](/zh
 
 `blueprint.frame.emit` · Latent
 
-Emit Page Event（触发页面事件）把事件从被嵌入的 Page 向上发给嵌入它的那个 `nl.frame` 元素。Frame 自己的蓝图通过 [Events](/zh/docs/studio/blueprint/nodes/events) 里的 `Page Event` 事件 Head 接收，并原样拿到同一个名字和载荷
+Emit Page Event（触发页面事件）将事件从被嵌入的 Page 向上发送到嵌入它的 `nl.frame` 元素。Frame 自身的蓝图通过 [Events](/zh/docs/studio/blueprint/nodes/events) 中的 `Page Event` 事件 Head 接收，并原样获得相同的事件名与载荷
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -499,28 +499,28 @@ Emit Page Event（触发页面事件）把事件从被嵌入的 Page 向上发�
 | `data` | in · data | `json` | 交给处理方的载荷|
 
 <Callout type="warn">
-顶层 Page 没有父级 Frame。节点仍会正常完成、执行也会继续从 `next` 出去——只是这个事件没有任何人能收到，而且没有任何提示。空事件名则相反：那是执行错误，不是静默的 no-op
+顶层 Page 没有父级 Frame。节点仍会正常完成，执行也会继续从 `next` 继续，但该事件不会送达任何接收方，也不会给出提示。空事件名则相反：它会产生执行错误，而不是静默 no-op
 </Callout>
 
 ## Is Surface Entering
 
 `blueprint.page.isSurfaceEntering` · Pure
 
-Is Surface Entering（画面是否进入中）：从该 Surface 的 runtime scope 挂载那一刻起，直到它的进入动画结束为止，返回 true
+Is Surface Entering（画面是否进入中）：自 Surface 的 runtime scope 挂载起，至其进入动画结束为止，返回 true
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `isEntering` | out · data | `boolean` | |
 
 <Callout type="info">
-这个标记会在 `After Surface Enter` 触发*之前*被清掉，所以在该事件里读它会得到 `false`。这是刻意的：事件跑起来的时候，Surface 已经进入完成了
+该标记会在 `After Surface Enter` 触发*之前*清除，因此在该事件中读取会得到 `false`。这是有意设计：事件执行时，Surface 已完成进入
 </Callout>
 
 ## Is Surface Exiting
 
 `blueprint.page.isSurfaceExiting` · Pure
 
-Is Surface Exiting（画面是否退出中）：从 `Before Surface Exit` 触发、退出动画开始那一刻起，直到 Surface 卸载为止，返回 true。可以用它拒绝一个正在离开的界面上的输入
+Is Surface Exiting（画面是否退出中）：自 `Before Surface Exit` 触发且退出动画开始起，至 Surface 卸载为止，返回 true。可用它拒绝正在离开的界面上的输入
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -530,7 +530,7 @@ Is Surface Exiting（画面是否退出中）：从 `Before Surface Exit` 触发
 
 `blueprint.page.isSurfaceTransitioning` · Pure
 
-Is Surface Transitioning（画面是否过渡中）：上面两者任一为 true 时它就为 true——用一次读取回答这个界面是否还没稳定下来
+Is Surface Transitioning（画面是否过渡中）：上述两者任一为 true 时返回 true，可通过一次读取判断该界面是否仍处于过渡状态
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |

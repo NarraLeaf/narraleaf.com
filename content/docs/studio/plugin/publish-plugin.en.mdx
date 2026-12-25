@@ -145,7 +145,7 @@ node scripts/generate-index.mjs                   # after editing plugin.json
 
 ### Open the pull request
 
-Commit `plugins/yourname.hello/` and `index.json`, open a pull request against `master`, and fill in the template. **Give a reason for every permission** — plugins are not sandboxed, so an approved permission is real trust, and requests without a reason are sent back.
+Commit `plugins/yourname.hello/` and `index.json`, open a pull request against `master`, and fill in the template. **Give a reason for every permission** — a third-party `studio` entry runs in its own frame, but that frame is not a permission sandbox; approved permissions and the unisolated `runtime` entry are real trust in the plugin's code, and requests without a reason are sent back.
 
 </Step>
 </Steps>

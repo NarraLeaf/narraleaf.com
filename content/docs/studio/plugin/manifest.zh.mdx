@@ -1,9 +1,9 @@
 ---
 title: 清单
-description: manifest.json 中的每一个字段——入口、完整的 contributes 接口，以及为什么大多数权限是派生出来的、而不是手写的
+description: manifest.json 中的每个字段，包括入口、完整的 contributes 接口，以及多数权限为何由系统派生而非手动声明
 ---
 
-`manifest.json` 是 Studio 唯一会在不执行你的代码的情况下读取的文件。它声明插件提供了什么，而安装提示中显示的一切都由它计算得出
+`manifest.json` 是 Studio 唯一无需执行作者代码即可读取的文件。它声明插件提供的能力，安装提示中显示的全部内容均由它计算得出
 
 ```json
 {
@@ -29,7 +29,7 @@ description: manifest.json 中的每一个字段——入口、完整的 contrib
 | `manifestVersion` | 是 | 始终为 `2`。版本 1 会被拒绝|
 | `id` | 是 | 带命名空间：`publisher.plugin-name`，全小写，至少一个点|
 | `name` | 是 | 显示名称|
-| `version` | 是 | 语义化版本（`1.0.0`），可带预发布或构建后缀|
+| `version` | 是 | 语义化版本（`1.0.0`），可带附加标识或构建后缀|
 | `publisher` | 否 | 显示在插件列表中|
 | `localized` | 否 | `name` 与 `description` 的译文，按 Studio 的语言代码索引。普通字段始终是插件的身份——工程文件、命令行与构建出的游戏都用它们称呼插件|
 | `icon` | 否 | 启动器列表中显示在插件名旁的缩略图，相对于包的图片路径：正方形，至少 64×64、最长边不超过 512 像素，最大 512 KB，`png`、`webp`、`jpg` 或 `jpeg`。没有时绘制名称首字母|
@@ -42,7 +42,7 @@ description: manifest.json 中的每一个字段——入口、完整的 contrib
 
 ## contributes
 
-`contributes` 是插件能做什么的**唯一真相来源**。Studio 无需运行插件代码就能据此校验一个项目，安装时的权限集合也由它派生而来
+`contributes` 是插件能力范围的**唯一权威声明**。Studio 无需运行插件代码就能据此校验一个项目，安装时的权限集合也由它派生而来
 
 | 键 | 类型 | 声明了什么 |
 | --- | --- | --- |
@@ -64,11 +64,11 @@ description: manifest.json 中的每一个字段——入口、完整的 contrib
 | `agentTools` | object[] | studio 入口向 AI Agent 提供的工具，每项为 `{ name, write }`，见 [Agent 工具](/zh/docs/studio/plugin/studio/agent-tools)|
 | `agentGuide` | `string` | 包内的一个 Markdown 文件，作为本插件的指南章节提供给 Agent|
 
-每一个节点类型、控件类型、存储命名空间、sidecar id、构建时依赖 id、保留存档 id 和结构 id 都必须以你的插件 id 为前缀。`contributes` 下出现未知的键会被拒绝，而不是被忽略
+每一个节点类型、控件类型、存储命名空间、sidecar id、构建时依赖 id、保留存档 id 和结构 id 都必须以插件 id 为前缀。`contributes` 下出现未知的键会被拒绝，而不是被忽略
 
 ### blueprintNodes 与 widgets
 
-注册一个你没有声明的类型会在加载时抛错，两个入口都是如此。正是这份声明，让 Studio 能在构建*之前*就告诉作者：项目里用到的某个节点没有 runtime 提供方——而不是发布一个带着无效节点的游戏
+注册未声明的类型会在加载时抛出错误，两个入口都是如此。正是这份声明，让 Studio 能在构建*之前*就向作者说明：项目里用到的某个节点没有 runtime 提供方——而不是发布一个带着无效节点的游戏
 
 ### inlineTextEffects
 
@@ -84,7 +84,7 @@ description: manifest.json 中的每一个字段——入口、完整的 contrib
 
 只要有已加载的插件提供效果，对白文字工具栏就会出现**效果**控件。作者选中文字、选择效果并设置数字参数。效果按文字段保存，导出再导入不会丢失，只在游戏中绘制；编辑器里会在选中该段时显示虚线下划线
 
-任一入口注册未声明的 id 都会抛错。插件缺失时这段文字按普通文字显示，项目检查会报告未知效果，依赖表会把提供它的插件留在构建中
+任一入口注册未声明的 id 都会抛出错误。插件缺失时这段文字按普通文字显示，项目检查会报告未知效果，依赖表会把提供它的插件留在构建中
 
 ### widgetText
 
@@ -112,23 +112,23 @@ description: manifest.json 中的每一个字段——入口、完整的 contrib
 | `localized` | 按编辑器语言给出的 `label`，以编辑器的语言代码为键，例如 `zh` 或 `ja`|
 | `multiline` | 文字能否换行。缺省为单行|
 
-Studio 像对待自己的文本与按钮控件的文字那样处理每个声明的属性：属性面板在**内容**一节中提供**直接输入**或**翻译键**的选择，画布绘制键的文字，这些文字进入翻译表与导出，项目检查报告缺少的译文或键，字形检查也会读取它们。在游戏中，`render` 收到的属性已是玩家语言中的文字，控件自己从不解析键
+Studio 像对待自身的文本与按钮控件的文字那样处理每个声明的属性：属性面板在**内容**一节中提供**直接输入**或**翻译键**的选择，画布绘制键的文字，这些文字进入翻译表与导出，项目检查报告缺少的译文或键，字形检查也会读取它们。在游戏中，`render` 收到的属性已是玩家语言中的文字，控件自己从不解析键
 
 两个入口都读取这份声明：studio 入口的控件按它编辑，runtime 入口的控件按它绘制。这里列出的每个类型也必须在 `contributes.widgets` 中，且至少有一项。`prop` 与 `keyProp` 须是标识符，不能是 `runtimeTextOrigin` 或 `runtimeTextUnit`，同一控件内名称不能重复。`widgetText` 不派生任何安装权限
 
 ### runtimeData
 
-插件存储位于项目的编辑器目录下，而那个目录永远不会被打包。如果你的 runtime 入口需要作者在 Studio 中编写的数据——一份目录表、一张查找表——就把这些命名空间列在这里，并用 `app.game.data.readJson(namespace)` 读取
+插件存储位于项目的编辑器目录下，而那个目录始终不会被打包。如果作者的 runtime 入口需要作者在 Studio 中编写的数据——一份目录表、一张查找表——就把这些命名空间列在这里，并用 `app.game.data.readJson(namespace)` 读取
 
 ```json
 { "contributes": { "runtimeData": ["yourname.hello.catalog"] } }
 ```
 
-这个列表是一份显式白名单，这样纯编辑器的插件状态就不会意外泄漏进发布的游戏。`readJson` 是**同步**的——数据随包一起分发——当命名空间未被声明、项目从未写入过，或游戏早于该数据被发布时，它返回 `null`。请优雅降级；不要假定作者数据一定存在
+这个列表是一份显式白名单，这样纯编辑器的插件状态就不会意外泄漏进发布的游戏。`readJson` 是**同步**的——数据随包一起分发——当命名空间未被声明、项目从未写入过，或游戏早于该数据被发布时，它返回 `null`。应进行降级处理；不得假定作者数据一定存在
 
 ### runtimeCapabilities
 
-十三个能力域，每一个对应 `app.game` 的一个命名空间。未声明的域**在对象上根本不存在**，而不是一个会抛错的方法。声明了它却没有 `entries.runtime` 是清单错误
+十三个能力域，每一个对应 `app.game` 的一个命名空间。未声明的域**不会出现在对象上**，而非一个会抛出错误的方法。声明了它却没有 `entries.runtime` 是清单错误
 
 ```json
 { "contributes": { "runtimeCapabilities": ["store", "events", "state.read"] } }
@@ -144,17 +144,17 @@ Studio 像对待自己的文本与按钮控件的文字那样处理每个声明�
 
 ### locales
 
-一个 Studio 语言包——插件新增的语言，或它为内置语言补上的缺口。参见 [创建第一个插件](/zh/docs/studio/plugin/create-first-plugin#ship-a-studio-language-pack)。语言包仍然是插件：每份清单都必须至少声明 `entries.studio` 或 `entries.runtime` 之一，因此只含 `contributes.locales` 的清单会在安装时被拒绝。一个 `setup` 什么都不做的入口即可
+一个 Studio 语言包——插件新增的语言，或它为内置语言补上的缺口。参见 [创建第一个插件](/zh/docs/studio/plugin/create-first-plugin#ship-a-studio-language-pack)。语言包仍然是插件：每份清单都必须至少声明 `entries.studio` 或 `entries.runtime` 之一，因此只含 `contributes.locales` 的清单会在安装时被拒绝。一个 `setup` 不执行操作的入口即可
 
 ### reservedSaveIds
 
-插件以自己的 id 写下的存档（例如快速存档位、检查点）和玩家的存档放在同一个存档库里。把这些 id 列在这里，它们就不会出现在玩家的存档列表里：[`List Saves`](/zh/docs/studio/blueprint/nodes/game#list-saves)、所有基于它的存档界面以及 Dev Mode 的存档面板都会略过它们，和略过自动存档一样。其余途径照常能用到它们：插件自己的 [`app.game.saves`](/zh/docs/studio/plugin/runtime/saves)（它的 `listIds` 原样返回存档库），以及接收 id 的存档节点，例如 `Load Save`、`Delete Save` 和各个存档读取节点
+插件以自身的 id 写下的存档（例如快速存档位、检查点）和玩家的存档放在同一个存档库里。把这些 id 列在这里，它们就不会出现在玩家的存档列表里：[`List Saves`](/zh/docs/studio/blueprint/nodes/game#list-saves)、所有基于它的存档界面以及 Dev Mode 的存档面板都会略过它们，和略过自动存档一样。其余途径仍可访问它们：插件自身的 [`app.game.saves`](/zh/docs/studio/plugin/runtime/saves)（它的 `listIds` 原样返回存档库），以及接收 id 的存档节点，例如 `Load Save`、`Delete Save` 和各个存档读取节点
 
 ```json
 { "contributes": { "reservedSaveIds": ["yourname.quicksave.slot"] } }
 ```
 
-每个 id 都必须以你的插件 id 开头，所以插件藏不掉作者自己用 `Save Game` 写下的存档位。只有插件在游戏里运行时这些 id 才是保留的；在不运行该插件的游戏里，这些存档会和其他存档一样被列出
+每个 id 都必须以插件 id 开头，所以插件无法隐藏作者通过 `Save Game` 写入的存档位。只有插件在游戏里运行时这些 id 才是保留的；在不运行该插件的游戏里，这些存档会和其他存档一样被列出
 
 ### structs
 
@@ -193,9 +193,9 @@ Studio 像对待自己的文本与按钮控件的文字那样处理每个声明�
 | `localized` | 各编辑器语言的 `name`，按编辑器语言代码（如 `zh`、`ja`）为键 |
 | `fields` | 必填，至少一项。每个字段写作 `{ key, type }`，顺序即列表中显示的顺序。`type` 为 `string`、`number`、`boolean`、`image`、`color` 或 `json`。同一个 `key` 不能出现两次 |
 
-声明的结构与引擎自己的结构（例如结局、存档条目）同等对待：
+声明的结构与引擎自身的结构（例如结局、存档条目）同等对待：
 
-- 列表可以在**编辑内容**中把它选作**结构**。字段由插件提供，不能编辑，作者不必照着你的文档抄写字段名
+- 列表可以在**编辑内容**中把它选作**结构**。字段由插件提供，不能编辑，作者无需根据插件文档重复填写字段名
 - 从该引脚拖出连线时，添加节点菜单列出每个字段；`Get Field` 按名称读取字段，输出带有字段的类型
 - 连入 `Set List Content` 的行缺少列表结构的字段时，画布上和项目检查中都会报告
 
@@ -203,15 +203,15 @@ Studio 像对待自己的文本与按钮控件的文字那样处理每个声明�
 
 ## 权限是派生的 [#permissions-are-derived]
 
-安装权限分为两类，这个划分正是重点所在
+安装权限分为两类，这一划分是权限模型的核心
 
-**作者声明的**——由你写在 `permissions[]` 里。它们是与 `contributes` 无关的 Studio 提权控制项：
+**作者声明的**——由作者写在 `permissions[]` 里。它们是与 `contributes` 无关的 Studio 提权控制项：
 
 ```json
 {
   "permissions": [
     { "kind": "filesystem", "path": "/absolute/path", "mode": "readwrite", "recursive": true },
-    { "kind": "api", "capability": "bash.execute" }
+    { "kind": "api", "capability": "storage.use" }
   ]
 }
 ```
@@ -219,26 +219,34 @@ Studio 像对待自己的文本与按钮控件的文字那样处理每个声明�
 | 类别 | 形状 |
 | --- | --- |
 | `filesystem` | `{ path, mode: "read" \| "write" \| "readwrite", recursive }`——一个真实的路径字符串|
-| `api` | `{ capability }`——目前插件只能使用 `bash.execute`|
+| `api` | `{ capability }`——可取 `bash.execute`、`network.request`、`secrets.use`、`agentTools.call` 或 `storage.use`|
+
+`api` capability 的含义如下：
+
+- `bash.execute`：授权检查已接入；当前主进程处理器尚未实现该能力
+- `network.request`：由主进程向作者允许的地址发送请求；凭据由主进程封存并作为请求头注入
+- `secrets.use`：在主进程封存凭据；插件只能查询是否已保存，不能读取凭据值
+- `agentTools.call`：调用 Studio 的 Agent 工具；修改项目的调用由 Studio 在主窗口中逐条向作者确认
+- `storage.use`：在当前机器的本地存储中保存插件的 JSON 文档，不写入项目或版本库，并按当前项目与插件隔离
 
 这些只影响 **studio** 入口。授权按 `pluginId@version` 记录：扩大已授权集合的更新会再次征求作者同意，而没有扩大的更新继承已有授权
 
-**派生的**——由 Studio 从 `contributes` 计算得出，绝不由你手写：
+**派生的**：由 Studio 从 `contributes` 计算得出，不得由作者手动声明：
 
 | 类别 | 派生自 |
 | --- | --- |
 | `runtime` | `contributes.runtimeCapabilities` 中的每一项|
 | `sidecar` | 每个 `contributes.sidecars` 条目，以及它所发布的平台键|
 | `buildDependency` | 每个 `contributes.buildDependencies` 条目，以及它下载所用的主机名|
-| `externalLink` | `contributes.externalLinks`，用作者自己写的模式原样列出 —— 不改写，好让提示与清单是同一份文件|
-| `network` | `contributes.network`。与 `externalLink` 是两个问题，永远不合并：打开一个页面只是把地址交给浏览器、什么都不会回来，而这个是取字节，取回来的东西会在游戏里跑|
+| `externalLink` | `contributes.externalLinks`，按作者提供的模式原样列出 —— 不改写，以便提示与清单是同一份文件|
+| `network` | `contributes.network`。与 `externalLink` 是两个独立问题，始终不合并：打开页面只是把地址交给浏览器且不返回内容，而该权限用于获取字节，返回的内容会在游戏中运行|
 | `agentTools` | `contributes.agentTools`：全部工具，以及其中修改项目的工具。新增工具，或把只读工具改为写入工具，会再次询问|
 
 <Callout type="warn">
-手写 `runtime`、`sidecar`、`buildDependency`、`externalLink`、`network` 或 `agentTools` 权限是**清单错误**——插件会安装失败，并提示 *"permission kind … is derived from contributes and must not be declared by hand."*。在 `contributes` 中把能力声明一次，权限自然随之而来
+手写 `runtime`、`sidecar`、`buildDependency`、`externalLink`、`network` 或 `agentTools` 权限是**清单错误**——插件会安装失败，并提示 *"permission kind … is derived from contributes and must not be declared by hand."*。在 `contributes` 中声明一次能力后，权限会自动生成
 </Callout>
 
-这正是安装提示能保持诚实的原因：一项能力只在一个地方声明，因此提示列出的内容与插件真正能触及的内容不可能漂移开来。它也让更新的行为变得正常——新增一项能力会扩大派生出的权限集，于是自动重新向作者索取批准；而没有扩大任何范围的版本则沿用已有的授权
+因此安装提示能够保持准确：能力仅在一处声明，提示列出的内容与插件实际可访问的范围不会发生偏离。版本更新行为也保持一致：新增能力会扩大派生权限集，从而自动再次请求作者批准；未扩大范围的版本则沿用已有授权
 
 ## 校验失败
 
@@ -246,14 +254,14 @@ Studio 像对待自己的文本与按钮控件的文字那样处理每个声明�
 | --- | --- |
 | 安装被拒绝 | `manifest.json` 不是合法 JSON，或 `id` / `version` / `entries` 未通过校验|
 | "requires a runtime entry" | 声明了 `runtimeCapabilities` 或 `sidecars`，却没有 `entries.runtime`|
-| "must not be declared by hand" | 把某个派生类别的权限写进了 `permissions[]`|
+| "must not be declared by hand" | 把某个派生类别的权限写入了 `permissions[]`|
 | "Unknown plugin runtime capability" | `runtimeCapabilities` 里有拼写错误。这个列表是封闭的|
-| 加载时注册抛错 | 某个节点或控件类型不在 `contributes` 中，或没有以插件 id 为前缀|
+| 加载时注册抛出错误 | 某个节点或控件类型不在 `contributes` 中，或没有以插件 id 为前缀|
 | 预览报 "Plugin validation failed" | 项目用到的某个节点或控件没有 runtime 提供方——插件被禁用、缺失、没有 `entries.runtime`，或该类型未被声明|
 | 打包时摘要不匹配 | 某个 sidecar 文件的字节与它的 `sha256` 不符。安装时不会对 sidecar 计算摘要，这项检查在打包游戏时运行|
 
 ### 不派生任何权限的贡献
 
-`tests`、`buildConfig`、`reservedSaveIds` 和 `structs` 是不会产生安装权限的贡献，且每一种都是**裁定而不是漏掉**。
+`tests`、`buildConfig`、`reservedSaveIds` 和 `structs` 是不会产生安装权限的贡献，且每一种都是**裁定而不是漏掉**
 
-其余每一种带代码的贡献，在插件装载那一刻就拿到了一项能力。而**测试**只有在作者打开 Run > Test、在对话框里挑中它、再按下 Start 时才会跑；安装时根本没有一项“环境里一直在”的能力需要同意，而测试跑起来之后能碰什么，由它自己的 `requires` 单独把关。而**构建配置字段**只是一个留给作者填的空，填了也不会让插件多碰到任何东西。而**保留存档 id** 只是把插件自己命名空间里的 id 从玩家的存档列表里拿掉。**结构**只描述插件节点本来就会给出的行有哪些字段。
+其余每种带代码的贡献在插件加载时即获得一项能力。**测试**仅在作者打开 Run > Test、在对话框中选择测试并按下 Start 时运行；安装时不存在需要持续授权的环境能力，测试运行后可访问的内容由其自身的 `requires` 单独约束。**构建配置字段**仅为作者填写的配置项，填写后也不会为插件增加任何可访问内容。**保留存档 id** 仅将插件命名空间中的 id 从玩家存档列表中移除。**结构**仅描述插件节点原本输出的行字段

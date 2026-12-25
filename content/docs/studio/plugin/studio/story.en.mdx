@@ -38,7 +38,7 @@ type StoryPluginActionRegistration = {
 };
 ```
 
-`createBlock` receives `generateId()` — use it for any ids the block needs — and `initialText`, the text the author typed after the command. Return a `StoryBlock`.
+`createBlock` receives `generateId()` — use it for any ids the block needs — and `initialText`, the text the author typed after the command. Return a `StoryBlock`. In a third-party framed `studio` entry, `createBlock` crosses a message boundary, so the row is inserted a moment after the author commits the action rather than synchronously.
 
 An author reaches the action two ways: by picking it from the command menu, or by typing its command word and pressing Enter. A command word is one of `keywords` or the start of one, or a word the label or the id starts with. `/rock rpsResult` inserts an action labelled **Rock, Paper, Scissors** with `initialText` set to `rpsResult`. A translated label changes with the author's interface language and `keywords` do not, so a command meant to work in every language goes in `keywords`. A word that is a built-in command's name always means the built-in command, and a keyword that is not a single word is refused at registration.
 
@@ -80,7 +80,7 @@ createBlock: ({ generateId, initialText }) => ({
 - The row does nothing in the editor. In the game, the runtime entry's [`app.game.storyActions`](/docs/studio/plugin/api-reference#gamestoryactions) registration with the same `actionId` runs it, and the story waits until it finishes.
 - While a scene contains the row, the project depends on your plugin, and every run and build includes it. Without the plugin the row does nothing and the project reports the missing plugin.
 
-`describe` is the text the row shows in the scene editor, from its own `params`. Without it, or when it returns nothing or throws, the row shows `label`. Use it when the params change what the row does, so the author can read them:
+`describe` is the text the row shows in the scene editor, from its own `params`. Without it, or when it returns nothing or throws, the row shows `label`. In a framed entry, Studio shows the action's `label` until the plugin's first answer arrives, then refreshes the row when the answer changes. Use it when the params change what the row does, so the author can read them:
 
 ```ts
 describe: params => `Rock, Paper, Scissors → ${String(params.variable ?? "")}`,

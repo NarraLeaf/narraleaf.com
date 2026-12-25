@@ -1,0 +1,125 @@
+.ppl-inner {
+  min-width: 0;
+}
+
+.ppl-title-keep {
+  white-space: nowrap;
+}
+
+.leaf-home .ppl-band .ppl-lede code,
+.leaf-home .ppl-band .ppl-detail code {
+  color: #9eeaff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 0.92em;
+}
+
+.ppl-head-links {
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.ppl-stage-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1800 / 1190;
+  margin-top: 48px;
+}
+
+.ppl-stage-slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  background: #08151b;
+  opacity: 0;
+  pointer-events: none;
+  cursor: zoom-in;
+  transition: opacity 180ms ease;
+}
+
+.ppl-stage-slide[data-active='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ppl-stage-slide img {
+  object-fit: cover;
+}
+
+.leaf-home .ppl-detail {
+  display: flex;
+  min-height: 124px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.leaf-home .ppl-detail h3 {
+  margin: 0;
+  color: #f8fbfc;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.leaf-home .ppl-detail p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.leaf-home .ppl-mode-card {
+  display: flex;
+  min-width: 0;
+  min-height: 124px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 16px;
+  color: var(--muted);
+}
+
+.leaf-home .ppl-mode-card[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #1b3442;
+  color: #f8fbfc;
+}
+
+.ppl-mode-index {
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 11px;
+}
+
+.ppl-mode-card strong {
+  color: #f8fbfc;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ppl-mode-card > span:last-child {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@media (max-width: 720px) {
+  .ppl-stage-frame {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ppl-title-keep {
+    white-space: normal;
+  }
+}

@@ -3,7 +3,7 @@ title: state
 description: 读取、写入并观察当前游玩进程的故事变量
 ---
 
-`app.game.state` 触及作者在 Studio 中声明的故事变量——场景局部变量、存档变量和持久变量。把一次游玩进程读出来，和把它重写掉，是完全不同的两件事，所以它们是两项能力：
+`app.game.state` 触及作者在 Studio 中声明的故事变量——场景局部变量、存档变量和持久变量。读取与重写一次游玩进度属于两种不同操作，因此对应两项能力：
 
 ```json
 {
@@ -13,7 +13,7 @@ description: 读取、写入并观察当前游玩进程的故事变量
 }
 ```
 
-`state.read` 授予 `get` 和 `onChange`。`state.write` 额外授予 `set`——并且**隐含** `state.read`，所以你只声明 `write` 时，Studio 会替你补上读的那一半
+`state.read` 授予 `get` 和 `onChange`。`state.write` 额外授予 `set`——并且**隐含** `state.read`，所以作者只声明 `write` 时，Studio 会为作者补充读取部分
 
 ## 方法
 
@@ -23,7 +23,7 @@ description: 读取、写入并观察当前游玩进程的故事变量
 | `onChange` | `(listener: (change) => void) => RuntimePluginCleanup` | `state.read` |
 | `set` | `(scope, key: string, value: unknown) => void` | `state.write` |
 
-`get` 和 `set` 是**同步**的——变量表就在内存里。没有 `state.write` 时 `set` 会从对象上彻底消失，所以如果你的插件在两种声明下都能运行，请写成 `app.game.state.set?.(...)`
+`get` 和 `set` 是**同步**的——变量表就在内存里。没有 `state.write` 时 `set` 会从对象上彻底消失，因此若插件需在两种声明下均可运行，应写成 `app.game.state.set?.(...)`
 
 ## 作用域
 
@@ -55,12 +55,12 @@ const stop = app.game.state?.onChange(change => {
 });
 ```
 
-`onChange` 对来自故事、来自其他插件，以及来自你自己 `set` 的写入都会触发。它返回一个清理函数
+`onChange` 对来自故事、来自其他插件，以及来自作者自身 `set` 的写入都会触发。它返回一个清理函数
 
 <Callout type="info">
-持久变量是被精确观察的——变化与写入在同一帧抵达。场景变量和存档变量则是在故事可能写过它们的那些时点（一次动作变更、一句台词结束、场景挂载或卸载、存档被恢复，以及你自己的 `set`）与快照比对得出的，而且只在确实有人监听时才比对。实际用起来你能看到每一次变化；不能依赖的是场景或存档变化在一帧之内被报告的*确切时刻*
+持久变量是被精确观察的——变化与写入在同一帧抵达。场景变量和存档变量则是在故事可能写过它们的那些时点（一次动作变更、一句台词结束、场景挂载或卸载、存档被恢复，以及插件自身的 `set`）与快照比对得出的，而且只在确实有人监听时才比对。实际用起来作者能看到每一次变化；不能依赖的是场景或存档变化在一帧之内被报告的*确切时刻*
 </Callout>
 
 ## 这不是插件 store
 
-`state` 是**作者的**数据：他们在 Studio 中声明并接进故事里的变量。[`app.game.store`](/zh/docs/studio/plugin/runtime/store) 是**你插件的**数据，在自己的命名空间里，对故事不可见。用 `state` 参与作者的剧本；用 `store` 记住属于你自己的东西
+`state` 是**作者的**数据：他们在 Studio 中声明并接进故事里的变量。[`app.game.store`](/zh/docs/studio/plugin/runtime/store) 是**插件的**数据，在自身的命名空间里，对故事不可见。用 `state` 参与作者的剧本；用 `store` 保存插件自身的数据

@@ -3,7 +3,7 @@ title: List、Slider、Image
 description: 列表内容、选中项、滚动位置与条目字段、滑块数值与范围、图片资源、填充模式与裁剪——全部作用于连入的元素
 ---
 
-三种自己持有状态的控件——List 的条目、Slider 的值、Image 的资源——在这里通过连入的引用操作，而不是从控件内部操作。所有 Element 节点共通的规则见 [Element](/zh/docs/studio/blueprint/nodes/element)
+三种自身持有状态的控件（List 条目、Slider 值与 Image 资源）在此通过连入的引用操作，而不是从控件内部操作。所有 Element 节点的共同规则见 [Element](/zh/docs/studio/blueprint/nodes/element)
 
 <Figure
     src="/static/img/docs/studio/zh/node-element-content.webp"
@@ -12,9 +12,9 @@ description: 列表内容、选中项、滚动位置与条目字段、滑块数�
 
 ## List
 
-List 节点带 `list` 引脚，类型是 `element:nl.list`。它们操作的是 List 实例的运行时 items，而这些 items 只存在于该实例中：完全卸载后就没了，也不会自动恢复，需要作者自己从变量或其它数据源重新写入。`itemsBinding` 只在没有运行时 items 时作为读取 fallback
+List 节点带 `list` 引脚，类型为 `element:nl.list`。它们操作 List 实例的运行时 items，而这些 items 只存在于该实例中：完全卸载后会丢失，也不会自动恢复，需要从变量或其他数据源重新写入。`itemsBinding` 仅在不存在运行时 items 时作为读取 fallback
 
-条目上下文读取节点——index、count、key、props——根本不是 Element 节点；它们读的是自己所在条目的模板作用域，和 Self 形态一起放在 [List](/zh/docs/studio/blueprint/nodes/list)。这些节点接收和给出的行带有连入 `list` 的 List 的结构，缺少其字段的行会被报告，见 [List](/zh/docs/studio/blueprint/nodes/list#约定)
+条目上下文读取节点（index、count、key、props）并非 Element 节点；它们读取所在条目的模板作用域，与 Self 形态一同列于 [List](/zh/docs/studio/blueprint/nodes/list)。这些节点接收和给出的行带有连入 `list` 的 List 结构，缺少字段的行会被报告，见 [List](/zh/docs/studio/blueprint/nodes/list#约定)
 
 ### Get List Content
 
@@ -247,7 +247,7 @@ List 节点带 `list` 引脚，类型是 `element:nl.list`。它们操作的是 
 
 `blueprint.element.list.setItemFieldAt` · Latent
 
-写一行里的一个字段，这一行的其余部分不动。行不存在时是安静的空操作
+写入行的单个字段，该行其余部分保持不变。行不存在时执行静默 no-op
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -261,13 +261,13 @@ List 节点带 `list` 引脚，类型是 `element:nl.list`。它们操作的是 
 
 | 字段 | 说明 |
 | --- | --- |
-| `Field` | 要写哪个条目字段。必填——没选就拒绝运行 |
+| `Field` | 要写入的条目字段。必填；未选择时拒绝运行 |
 
 ### Sort List By Field
 
 `blueprint.element.list.sortByField` · Latent
 
-按条目的某个字段重排运行时条目并写回。排序规则与 [Data](/zh/docs/studio/blueprint/nodes/data) 里的 `Array Sort By Key` 相同
+按条目字段重排运行时条目并写回。排序规则与 [Data](/zh/docs/studio/blueprint/nodes/data) 中的 `Array Sort By Key` 相同
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -279,14 +279,14 @@ List 节点带 `list` 引脚，类型是 `element:nl.list`。它们操作的是 
 
 | 字段 | 说明 |
 | --- | --- |
-| `Field` | 按哪个条目字段排。必填 |
+| `Field` | 用于排序的条目字段。必填 |
 | `Direction` | `Ascending` 或 `Descending` |
 
 ### Get Scroll Progress
 
 `blueprint.element.list.getScrollProgress` · Pure
 
-List 滚到了哪里，取值 `0`–`1`。`Scroll` 事件头说列表动了，这四个说它停在哪——列表之外的控件只能自己问，没人会通知它
+List 的滚动位置，取值范围为 `0`–`1`。`Scroll` 事件 Head 表示列表发生了滚动，这四个节点表示当前滚动位置；列表之外的控件只能主动查询，不会收到通知
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -301,7 +301,7 @@ List 滚到了哪里，取值 `0`–`1`。`Scroll` 事件头说列表动了，�
 | --- | --- | --- | --- |
 | `list` | in · data | `element:nl.list` |  |
 | `offset` | out · data | `float` | 像素 |
-| `maxOffset` | out · data | `float` | 内容装得下时为 `0` |
+| `maxOffset` | out · data | `float` | 内容完全容纳时为 `0` |
 
 ### Is Scrolled To Start
 
@@ -310,7 +310,7 @@ List 滚到了哪里，取值 `0`–`1`。`Scroll` 事件头说列表动了，�
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `list` | in · data | `element:nl.list` |  |
-| `atStart` | out · data | `boolean` | 距近端一个像素以内。内容装得下时为 `true` |
+| `atStart` | out · data | `boolean` | 距近端一个像素以内。内容完全容纳时为 `true` |
 
 ### Is Scrolled To End
 
@@ -319,7 +319,7 @@ List 滚到了哪里，取值 `0`–`1`。`Scroll` 事件头说列表动了，�
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `list` | in · data | `element:nl.list` |  |
-| `atEnd` | out · data | `boolean` | 距远端一个像素以内。内容装得下时为 `true` |
+| `atEnd` | out · data | `boolean` | 距远端一个像素以内。内容完全容纳时为 `true` |
 
 ## Slider
 

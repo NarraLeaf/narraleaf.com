@@ -308,3 +308,12 @@ token.cancel();
 これは「これ以上減衰させない」ことを意味します。
 
 内蔵の 3 本はプリファレンス経由で操作し、ホストが宣言したバスには `game.audioBuses` を使ってください。
+
+## 公開定数とヘルパー
+
+- `DefaultAudioBusIds`: 3 つの組み込みバスの id（`bgm`、`sound`、`voice`）
+- `MaxAudioBusDepth`: 宣言できるバスツリーの最大深さで、値は `8` です
+- `AudioBusAlias`: 外部ストレージが実装するバス音量インターフェースで、`get()`、`set()`、`subscribe()` を持ちます
+- `SeededBusPreferenceKeys`: 3 つの組み込みバスと `GamePreference` の音量キーの対応です
+- `getActiveAudioBusTree()`: ミキサーが最後に解決したバスツリーを返します
+- `acceptsAudioBus(busId, ancestorIds)`: 指定したバスが渡された祖先バスの配下にあるかを判定します

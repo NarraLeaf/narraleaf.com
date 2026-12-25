@@ -1,4 +1,4 @@
-import { getPageImage, getPageMarkdownUrl, source, translatedLocales } from '@/lib/source';
+import { getPageImage, getPageMarkdownUrl, loadPageData, source, translatedLocales } from '@/lib/source';
 import {
   DocsBody,
   DocsDescription,
@@ -16,7 +16,13 @@ import { alternatesFor, jsonLdScript, keywordsFor, socialMetadataFor } from '@/l
 import { breadcrumbJsonLd, type BreadcrumbEntry, techArticleJsonLd } from '@/lib/structured-data';
 import type { Metadata } from 'next';
 
-export type DocsProductSegment = 'narraleaf' | 'studio' | 'team' | 'narraleaf-react';
+export type DocsProductSegment =
+  | 'narraleaf'
+  | 'narraleaf-project'
+  | 'studio'
+  | 'player'
+  | 'team'
+  | 'narraleaf-react';
 
 /**
  * What each documentation tab is called in a result line.
@@ -27,7 +33,9 @@ export type DocsProductSegment = 'narraleaf' | 'studio' | 'team' | 'narraleaf-re
  * not say which of them it installs.
  */
 const PRODUCT_NAMES: Record<DocsProductSegment, string> = {
+  'narraleaf-project': 'NarraLeaf Project',
   studio: 'NarraLeaf Studio',
+  player: 'NarraLeaf Player',
   team: 'NarraLeaf Team',
   narraleaf: 'NarraLeaf Desktop',
   'narraleaf-react': 'NarraLeaf-React',
@@ -35,7 +43,9 @@ const PRODUCT_NAMES: Record<DocsProductSegment, string> = {
 
 /** The path a product tab's trail starts at, `narraleaf` redirecting to its library. */
 const PRODUCT_ROOTS: Record<DocsProductSegment, string> = {
+  'narraleaf-project': `${docsRoute}/narraleaf-project`,
   studio: `${docsRoute}/studio`,
+  player: `${docsRoute}/player`,
   team: `${docsRoute}/team`,
   narraleaf: `${docsRoute}/narraleaf/library`,
   'narraleaf-react': `${docsRoute}/narraleaf-react`,
@@ -109,12 +119,13 @@ export async function DocumentationEntryPage(props: {
   const page = source.getPage(slugs, locale);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  const data = await loadPageData(page.data);
+  const MDX = data.body;
   const markdownUrl = getPageMarkdownUrl(page).url;
   const path = pagePath(slugs);
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage toc={data.toc} full={data.full}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(
@@ -135,7 +146,7 @@ export async function DocumentationEntryPage(props: {
       />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b pb-6">
+      <div className="docs-page-actions flex flex-row gap-2 items-center border-b pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
           markdownUrl={markdownUrl}

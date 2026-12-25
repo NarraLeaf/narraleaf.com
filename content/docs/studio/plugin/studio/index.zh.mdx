@@ -1,11 +1,35 @@
 ---
 title: Studio API
-description: 插件在编辑器中能触碰到的一切——definePlugin 入口、app 对象、服务、ui 套件与提权能力
+description: 插件在编辑器中能触碰到的一切——Studio 入口如何运行、app 对象、服务、ui 套件与提权能力
 ---
 
-Studio API 是 `narraleaf-studio/plugin` 接口：插件在**编辑器进程**（工作区窗口）中能触碰到的一切。它是插件向 Studio 本身贡献内容的地方——面板、操作、快捷键、蓝图节点元数据、控件、语言包——也是它读取项目资源和自身存储的地方
+Studio API 是 `narraleaf-studio/plugin` 接口：插件在**编辑器进程**（工作区窗口）中能触碰到的一切。它是插件向 Studio 本身贡献内容的地方——面板、操作、快捷键、蓝图节点元数据、语言包（内建插件还可以贡献 UI 编辑器的控件）——也是它读取项目资源和自身存储的地方
 
 它是 [运行时接口](/zh/docs/studio/plugin/runtime) 的编辑器侧对应物，后者作用于运行中的游戏。插件的 `studio` 入口对接 Studio API，`runtime` 入口对接游戏。参见 [两个入口](/zh/docs/studio/plugin/create-first-plugin)
+
+## Studio 入口如何运行 [#how-a-studio-entry-runs]
+
+第三方插件的 `studio` 入口不在工作区页面里运行。每个插件都会在 `app://pf-<插件 ID 的摘要>` 上得到一个隐藏 iframe，带有 `sandbox="allow-scripts allow-same-origin"`，Studio 在该帧内 `import()` 入口。该帧无法访问工作区的 `window`、DOM、React 树、Studio 模块、其他插件、`app://windows/*` 或 `app://fs/*`；主进程会按发起请求的帧拒绝它们。`app.services` 与 `app.privileged` 是跨帧传递消息的等价物，实际调用由工作区页面中的真实 API 执行。内建插件仍在工作区页面中运行，只有菜单栏作为样板也在帧中运行。**`runtime` 入口不隔离**：它是游戏代码，以游戏本身的权限运行
+
+帧隔离不是权限沙箱。安装时的信任、作者通过 `app.privileged` 授予的权限，以及不隔离的 `runtime` 入口仍然是信任边界
+
+面板、编辑器标签页和文本预览画在插件同源、不带脚本的**视图帧**中（`sandbox="allow-same-origin"`），放在视图应在的位置。插件用 Studio 的样式表和主题渲染到该帧中，视图无法越出自身的矩形；视图文档应使用 `ref.current.ownerDocument`。下拉列表、右键菜单、对话框、资产选择器、词条框与 `data-tip` tooltip 等覆盖层由 Studio 在自身的页面中按插件提供的数据绘制，见 [ui 套件](/zh/docs/studio/plugin/studio/ui-kit)
+
+第三方帧中的差异：
+
+| 工作区页面中 | 帧中的 `studio` 入口 |
+| --- | --- |
+| 读写工作区的 `document` 或 `window` | 不行。视图文档是 `ref.current.ownerDocument`；也收不到工作区窗口的键盘、鼠标监听。 |
+| 给 `when` 传函数 | 只接受字符串表达式；传函数会在注册时抛出错误。用 `app.services.ui.context.set` 设置键，见 [when 与上下文键](/zh/docs/studio/plugin/studio/ui#when-and-context)。 |
+| `app.services.widgets.register` / `registerMany` | 调用即抛出错误。编辑器控件只能由内建插件注册；`get` / `list` / `has` 仍可用。runtime 侧的 `app.game.widgets` 不变。 |
+| 使用 `onClick(workspace)` 的 workspace 参数，或快捷键 `handler` 的焦点上下文 | `onClick` 收到不可用的占位对象，其 `getContext()` 会抛出错误；快捷键处理函数无法获取真实焦点上下文。把门控写入 `when`。 |
+| 读写剪贴板 | 只有 `navigator.clipboard.writeText`，且仅限作者刚操作过本插件 UI 之后几秒内；不能读剪贴板。 |
+| 使用 `localStorage` | 可用，但属于插件自身的源；插件此前在工作区页面中保存的值不会迁移。 |
+| 用 `fetch` 直接访问外网 | 被阻止。 |
+| 注册测试并依赖 `checkAvailability` 或下拉参数的 `options` | 不调用 `checkAvailability`，下拉参数没有选项。 |
+| 在 `execute` 中惰性读取输入 | Studio 先读取所有已声明的数据输入，再调用 `execute`；`ctx.resolveInput` 返回该快照。runtime 与页面内预览仍然惰性求值。 |
+| 提交故事动作后立即读取 `describe` | 行在提交后片刻才插入；首次答复到达前，`describe` 显示动作的 `label`。 |
+| 向 `AssetSelector` 传 `virtualGroups` / `resolveAssetPreviewUrl`，或给 `useFreezeGuard(scope)` 传 scope | 这些选项与 scope 会被忽略。 |
 
 ## definePlugin
 
@@ -20,7 +44,7 @@ export default definePlugin({
 });
 ```
 
-`setup(app)` 在工作区窗口加载插件时运行。它可以是异步的。返回一个在卸载时运行的清理函数——不返回也行，因为宿主本来就会追踪每次注册
+`setup(app)` 在工作区将插件加载进其执行环境时运行：第三方插件在独立帧中，内建插件在工作区页面中。它可以是异步的。返回一个在卸载时运行的清理函数；也可以不返回，因为宿主会追踪每次注册
 
 ## `app` 对象
 
@@ -28,17 +52,17 @@ export default definePlugin({
 | --- | --- | --- |
 | `app.plugin` | `PluginIdentity` | 身份信息：`id`、`name`、`version`、`publisher`|
 | `app.manifest` | `NormalizedPluginManifestV2` | 规范化后的清单|
-| `app.services` | `PluginServices` | 精选的编辑器 API——下方的各个服务族|
-| `app.privileged` | `BoundPrivilegedFacade` | 由清单权限控制的提权能力（文件系统、bash）|
+| `app.services` | `PluginServices` | 精选编辑器 API，即下方各服务族|
+| `app.privileged` | `BoundPrivilegedFacade` | 由清单权限控制的提权能力（文件系统、bash 与插件自带 Agent 的工具）|
 
 ## 服务
 
 <Cards>
   <Card title="storage" href="/zh/docs/studio/plugin/studio/storage" description="按插件划分、作用于项目的 JSON 存储" />
   <Card title="assets" href="/zh/docs/studio/plugin/studio/assets" description="读取项目资源，并转成对象 URL" />
-  <Card title="i18n" href="/zh/docs/studio/plugin/studio/i18n" description="编辑器语言，用于本地化你自己的字符串" />
-  <Card title="ui" href="/zh/docs/studio/plugin/studio/ui" description="贡献面板、操作、编辑器标签、快捷键与通知" />
-  <Card title="widgets" href="/zh/docs/studio/plugin/studio/widgets" description="注册 UI 编辑器的控件模块" />
+  <Card title="i18n" href="/zh/docs/studio/plugin/studio/i18n" description="编辑器语言，用于本地化插件自身的字符串" />
+  <Card title="ui" href="/zh/docs/studio/plugin/studio/ui" description="贡献面板、操作、编辑器标签、快捷键、上下文键与通知" />
+  <Card title="widgets" href="/zh/docs/studio/plugin/studio/widgets" description="读取 UI 编辑器的控件类型；注册控件模块仅限内建插件" />
   <Card title="story" href="/zh/docs/studio/plugin/studio/story" description="向场景编辑器插入故事块的调板操作" />
   <Card title="blueprintNodes" href="/zh/docs/studio/plugin/studio/blueprint-nodes" description="注册蓝图节点定义与动态下拉选项" />
   <Card title="agent" href="/zh/docs/studio/plugin/studio/agent-tools" description="为作者连接到 Studio 的 AI Agent 提供工具" />
@@ -48,15 +72,15 @@ export default definePlugin({
 
 | 服务 | 说明 |
 | --- | --- |
-| `workspace` | 当下能不能写项目数据（`frozen`、`freezeReason`、`onFreezeChange`），以及 `registerReloader` —— 项目的文档在你脚下被换掉时重读你手上拿着的东西 |
+| `workspace` | 当前是否可写入项目数据（`frozen`、`freezeReason`、`onFreezeChange`），以及 `registerReloader` —— 项目文档被替换时重新读取作者持有的数据 |
 | `textEditor` | Studio 文本编辑器的 `registerLanguage`、`registerPreview`、`registerAction` |
-| `tests` | 作者从 Run > Test 针对自己游戏跑的检查：`protocolVersion`、`register`、`registerMany`。与你插件的单元测试无关 —— 这里的测试由作者发起，结果报到 Test Report 页。每一个 id 都必须列在 `contributes.tests` 里 |
+| `tests` | 作者从 Run > Test 针对自身游戏运行的检查：`protocolVersion`、`register`、`registerMany`。与插件的单元测试无关：这里的测试由作者发起，结果报告至 Test Report 页。每一个 id 都必须列在 `contributes.tests` 里。在第三方帧中，不调用 `checkAvailability`，下拉参数也没有选项 |
 | `voice` | `listUnits(localeCode?)` —— 项目的语音单元，只读 |
 
 另有两页覆盖非服务的内容：
 
 <Cards>
-  <Card title="ui 套件" href="/zh/docs/studio/plugin/studio/ui-kit" description="Studio 自己的 React 组件，让你的面板贴合编辑器主题" />
+  <Card title="ui 套件" href="/zh/docs/studio/plugin/studio/ui-kit" description="Studio 自身的 React 组件，让作者的面板贴合编辑器主题" />
   <Card title="privileged" href="/zh/docs/studio/plugin/studio/privileged" description="文件系统、权限与 bash——由清单权限控制" />
 </Cards>
 
@@ -64,12 +88,12 @@ export default definePlugin({
 
 以下约定适用于每个会注册内容的服务
 
-- **`register` 返回清理函数。** 每个 `register` / `registerMany` 返回一个 `PluginCleanup`（`() => void | Promise<void>`），它只移除自己注册的内容。`registerMany` 返回覆盖整批的一个清理函数
-- **卸载会回收一切。** 宿主追踪每次注册，所以即使你从不调用返回的清理函数，卸载插件也会移除它。清理函数是幂等的
-- **id 带命名空间。** 你注册的任何 id 或类型都必须以你的插件 id 为前缀（`yourname.plugin.thing`）。未加前缀会抛错
+- **`register` 返回清理函数。** 每个 `register` / `registerMany` 返回一个 `PluginCleanup`（`() => void | Promise<void>`），它仅移除自身注册的内容。`registerMany` 返回覆盖整批的一个清理函数
+- **卸载会回收一切。** 宿主追踪每次注册，所以即使作者从不调用返回的清理函数，卸载插件也会移除它。清理函数是幂等的
+- **id 带命名空间。** 作者注册的任何 id 或类型都必须以插件 id 为前缀（`yourname.plugin.thing`）。未加前缀会抛出错误
 - **命令式调用返回其自身的值，而非清理函数。** `ui.editors.*`、`ui.notifications.*`、`i18n.format*` 和 `blueprintNodes.notifyDynamicSelectOptionsChanged` 都是操作
-- **蓝图节点注册返回 `void`。** 节点定义在整个会话期间持续存在——移除会让已打开文档中的节点变成孤儿——所以没有需要清理的东西
+- **蓝图节点注册返回 `void`。** 节点定义在整个会话期间持续存在——移除会让已打开文档中的节点变成孤儿——所以没有需要清理的内容
 
 <Callout type="warn">
-插件不在沙箱中运行。Studio API 是一份精选白名单，但一旦清单声明了对应权限，`app.privileged` 就能触及真实的文件系统与 shell。一切都以 Studio 本身的访问权限运行
+第三方 `studio` 入口运行在自身的帧中，但该帧不是权限沙箱。Studio API 是精选白名单；`app.privileged` 执行经批准的、触及真实机器的文件系统与 shell 操作，`runtime` 入口也仍是不隔离的游戏代码
 </Callout>

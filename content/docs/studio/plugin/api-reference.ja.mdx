@@ -8,6 +8,8 @@ description: studio と runtime、2 つのプラグインサーフェスをメ�
 - `narraleaf-studio/plugin`――エディターサーフェス。`studio` エントリーが使用します。
 - `narraleaf-studio/runtime`――ゲームサーフェス。`runtime` エントリーが使用します。
 
+サードパーティプラグインの `studio` エントリーは独自のフレームで実行され、この API を通じてだけ Studio に到達します。組み込みプラグインはワークスペースページに残ります。以下のメソッドは同じで、フレーム内で違う点は個別に示します。[Studio エントリーの実行環境](/ja/docs/studio/plugin/studio#how-a-studio-entry-runs)を参照してください。
+
 ## 規約
 
 これらは studio サーフェス全体にわたって成り立ちます。
@@ -36,7 +38,7 @@ export default definePlugin({
 });
 ```
 
-`setup(app)` は、ワークスペースウィンドウがプラグインを読み込むときに実行されます。非同期でもかまいません。アンロード時に実行するクリーンアップ関数を返してください。何も返さなくても問題ありません――ホストがどのみち各登録を追跡しているためです。
+`setup(app)` は、ワークスペースがプラグインを実行環境に読み込むときに実行されます――サードパーティプラグインでは自身のフレーム、組み込みプラグインではワークスペースページです。非同期でもかまいません。アンロード時に実行するクリーンアップ関数を返してください。何も返さなくても問題ありません――ホストがどのみち各登録を追跡しているためです。
 
 `app` は次を持ちます。
 
@@ -45,7 +47,7 @@ export default definePlugin({
 | `app.plugin` | 識別情報:`id`、`name`、`version`、`publisher`。 |
 | `app.manifest` | 正規化されたマニフェスト。 |
 | `app.services` | 厳選された API サーフェス(下記)。 |
-| `app.privileged` | マニフェストの権限によって制御される特権的な能力(ファイルシステム、bash)。 |
+| `app.privileged` | マニフェストの権限によって制御される特権的な能力(ファイルシステム、bash、プラグインが動かすエージェントのツール)。 |
 
 ### services.i18n
 
@@ -156,7 +158,15 @@ app.services.ui.actions.register({
 app.services.ui.actions.registerGroup({ id: `${PLUGIN_ID}.menu`, label: "My Menu", actions: [/* ... */] });
 ```
 
-`register`、`registerMany`、`registerGroup` はクリーンアップを返します。プラグインのアクショングループは自身のメニューに閉じています――Studio ネイティブの Edit メニューに統合したり、標準コマンドの役割を占めたりすることはできません。
+`register`、`registerMany`、`registerGroup` はクリーンアップを返します。プラグインのアクショングループは自身のメニューに閉じています――Studio ネイティブの Edit メニューに統合したり、標準コマンドの役割を占めたりすることはできません。`when` は文字列の式を受け取り、フレーム内のサードパーティエントリーで関数を渡すと登録時に例外を投げます。`onClick(workspace)` は使えないスタブを受け取り、その `getContext()` は例外を投げます――ワークスペースの代わりに `app.services.*` か `app.privileged.*` を使ってください。
+
+### services.ui.context
+
+```ts
+app.services.ui.context.set(key, value); // value: string | number | boolean | null
+```
+
+`when` 式が使うコンテキストキーを設定します。`null` でキーを消します。Studio は読み取り専用のキー `focus.area`、`focus.target`、`workspace.frozen` を提供し、プラグインは `focus.`、`workspace.`、`studio.` で始まるキーを設定できません。キーは最大 64 文字、値は最大 200 文字の文字列、数値、真偽値で、各プラグインは最大 64 個のキーを持てます。式は `!`、`==`、`!=`、`&&`、`||`、括弧、リテラルに対応し、関数呼び出し、プロパティアクセス、算術はありません。Studio が `when` を自分で評価し、結果をプラグインへ返すことはありません。[when とコンテキストキー](/ja/docs/studio/plugin/studio/ui#when-and-context)を参照してください。
 
 ### services.ui.editors
 
@@ -177,7 +187,7 @@ const off = app.services.ui.keybindings.register({
 });
 ```
 
-`register` と `registerMany` はクリーンアップを返します。`mod` は macOS では ⌘、それ以外では Ctrl です。
+`register` と `registerMany` はクリーンアップを返します。`mod` は macOS では ⌘、それ以外では Ctrl です。フレーム内エントリーのキーバインドの `when` も文字列の式で、組み込みプラグインは引き続き関数を渡せます。サードパーティのフレーム内エントリーでは `handler(context)` が本物のフォーカスコンテキストを受け取らないため、フォーカスの条件は `when` に書いてください。
 
 ### services.ui.notifications
 
@@ -189,16 +199,17 @@ app.services.ui.notifications.success("Saved");
 
 ### services.widgets
 
-UI エディターのウィジェットモジュール(エディター側)を登録します。同じウィジェット型のゲーム側レンダラーは、runtime エントリーから登録します。
+UI エディターのウィジェット型を読み、組み込みプラグインではウィジェットモジュールを登録します。サードパーティのフレーム内 `studio` エントリーはエディターウィジェットを登録できません：`register` / `registerMany` は例外を投げ、`get` / `list` / `has` は引き続き使えます。runtime 側の `app.game.widgets` は変わりません。
 
 ```ts
+// 組み込みプラグインのみ。サードパーティのフレーム内 studio エントリーでは例外。
 const off = app.services.widgets.register(myWidgetModule);
 app.services.widgets.get(type);
 app.services.widgets.list();
 app.services.widgets.has(type);
 ```
 
-`register` / `registerMany` はクリーンアップを返します。ウィジェットの `type` は `contributes.widgets` に宣言されていなければなりません。モジュールの `logicApi` はウィジェットのブループリントイベントを宣言します。[ウィジェットのイベント](/ja/docs/studio/plugin/studio/widgets#widget-events)を参照してください。
+組み込みモジュールでは `register` / `registerMany` はクリーンアップを返します。ウィジェットの `type` は `contributes.widgets` に宣言されていなければなりません。モジュールの `logicApi` はウィジェットのブループリントイベントを宣言します。[ウィジェットのイベント](/ja/docs/studio/plugin/studio/widgets#widget-events)を参照してください。
 
 ### services.story.actions
 
@@ -212,7 +223,7 @@ app.services.story.actions.register({
 });
 ```
 
-`register` と `registerMany` はクリーンアップを返します。`createBlock` は作者がコマンドの後に入力したテキストを `initialText` として受け取り、任意の `describe(params)` がプラグインの行に表示されるテキストを決めます。`keywords` はどの表示言語でもアクションに届くコマンド語、`params` はプラグインの行で Properties パネルに表示するフィールドの一覧です（どちらも Studio 1.6.0 以降が読み取ります）。[story](/ja/docs/studio/plugin/studio/story)を参照してください。
+`register` と `registerMany` はクリーンアップを返します。`createBlock` は作者がコマンドの後に入力したテキストを `initialText` として受け取り、任意の `describe(params)` がプラグインの行に表示されるテキストを決めます。`keywords` はどの表示言語でもアクションに届くコマンド語、`params` はプラグインの行で Properties パネルに表示するフィールドの一覧です（どちらも Studio 1.6.0 以降が読み取ります）。サードパーティのフレーム内エントリーでは `createBlock` がメッセージ境界を越えるため、行は確定から少し遅れて現れ、`describe` は最初の応答が届くまで `label` を表示します。[story](/ja/docs/studio/plugin/studio/story)を参照してください。
 
 ### services.blueprintNodes
 
@@ -229,6 +240,7 @@ app.services.blueprintNodes.notifyDynamicSelectOptionsChanged();
 
 - `register` / `registerMany` はエディター側の定義(と、編集器内プレビュー用の `execute`)を追加します。これらは `void` を返します。ノード定義は一度登録されると取り除けません。各型は `contributes.blueprintNodes` に宣言されていなければなりません。定義の型は `PluginBlueprintNodeDef` で、そのフィールドは [blueprintNodes](/ja/docs/studio/plugin/studio/blueprint-nodes) にあります。
 - `registerDynamicSelectOptionsSource(id, provider)` は、選択肢が生きたプラグインの状態から来る `kind: "select"` の検査パネルパラメーターを支えます。クリーンアップを返します。その状態が変化したら `notifyDynamicSelectOptionsChanged()` を呼び、開いているノードカードを更新させてください。
+- サードパーティのフレーム内 `studio` エントリーでは、Studio が `execute` を呼ぶ前に宣言済みのデータ入力すべてを先読みします。`ctx.resolveInput` はそのスナップショットを返します。runtime とページ内プレビューは遅延評価のままです。
 
 ### `ui` キット
 
@@ -239,6 +251,8 @@ import { ui } from "narraleaf-studio/plugin";
 Studio 自身のコンポーネントで、パネルをエディターのテーマに合わせられます。`ui.Button`、`ui.IconButton`、`ui.Input`、`ui.TextArea`、`ui.Select`、`ui.Switch`、`ui.Card`(とそのパーツ)、`ui.Modal`(とそのパーツ)、`ui.AssetSelector`、`ui.WordsField`、そして `ui.Panel.*` のレイアウトプリミティブ(`Root`、`Header`、`Toolbar`、`Section`、`Row`、`EmptyState`)。
 
 `ui.WordsField` はプレイヤーが読む文字のためのフィールドで、Studio 自身のテキストやボタンのラベルと同じ選択、キーの一覧、その場でのキーの編集を備えます。制御コンポーネントで、`value` は `{ text, key }`（直接入力のときは `key` が null）、`onChange` は次の値を受け取ります。直接入力の文字はプラグインが `registerWords` で出すと翻訳され、キーから取った文字はキーとして翻訳されます。
+
+フレーム内のサードパーティエントリーでは、`Select` / `Combobox` のリスト、`ContextMenu`、`Modal` シリーズ、`AssetSelector`、`WordsField`、`data-tip` のツールチップを Studio が描画します。フレームを越える設定 props はシリアライズ可能なデータでなければならず（`icon` のみ例外）、結果はコールバックで返ります。`Modal` の `closeOnEscape` と `showCloseButton` は常に有効で、タイトルにはプラグイン名が付き、`onClose` は Studio がダイアログを外したあとの通知で、開いたままにできません。ビューの外で描画できるのは `Modal` シリーズと `AssetSelector` だけです。`WordsField` はホストが管理し、`{ text, key }` を返します。`AssetSelector` は `virtualGroups` と `resolveAssetPreviewUrl` を無視し、`useFreezeGuard(scope)` は `scope` を無視します。
 
 ---
 
@@ -362,7 +376,7 @@ app.game.widgets.register({ type, render, logicApi });
 app.game.widgets.registerMany(defs);
 ```
 
-あるウィジェット型についてゲーム側のレンダラーを登録します。`render` は `RuntimeWidgetRendererProps` を受け取ります。これは studio のウィジェットモジュールの `render` が受け取るのと同じ props です。[レンダリングの props](/ja/docs/studio/plugin/studio/widgets#render-props) を参照してください。studio のモジュールが宣言するのと同じ `logicApi` を渡してください。渡さないと、Dev Mode でもゲームでも、ウィジェットのイベントはどのグラフにも届きません。各型は `contributes.widgets` に宣言されていなければなりません。`void` を返します。
+あるウィジェット型についてゲーム側のレンダラーを登録します。`render` は `RuntimeWidgetRendererProps` を受け取ります。これは studio のウィジェットモジュールの `render` が受け取るのと同じ props です。[レンダリングの props](/ja/docs/studio/plugin/studio/widgets#render-props) を参照してください。ウィジェットの `logicApi` を渡してください（組み込みプラグインでは、その studio モジュールが宣言するものと同じです）。渡さないと、Dev Mode でもゲームでも、ウィジェットのイベントはどのグラフにも届きません。各型は `contributes.widgets` に宣言されていなければなりません。`void` を返します。Studio 側のエディターウィジェットモジュールは組み込みプラグイン専用で、サードパーティの runtime エントリーから `app.game.widgets` を登録することは引き続き可能で変わりません。
 
 ### game.data
 
@@ -428,3 +442,4 @@ const name = app.game.locale?.words("entry.cg01.name", "Sunset"); // registerWor
 - **エディターはどの能力も支えられません。** 同じ `execute` はエディターのキャンバス上でも実行され、そこではゲートされた名前空間がすべて欠落しています。ゲームがあることを前提とするノードはそこで何もしません――それで問題ないように書いてください。
 - **ノード定義はセッションを通じて永久です。** `blueprintNodes.register` は設計上 `void` を返します。ノード型を登録解除することはできません。
 - **派生される権限を手で書かないでください。** `runtime`、`sidecar`、`buildDependency` の権限は `contributes` から来ます。それらを `permissions[]` に書き込むと、マニフェストの検証に失敗します。
+- **フレームの隔離は権限のサンドボックスではありません。** サードパーティの `studio` エントリーはワークスペースページから分けられていますが、インストール時の信頼、`app.privileged`、隔離されない `runtime` エントリーが引き続き信頼の境界です。

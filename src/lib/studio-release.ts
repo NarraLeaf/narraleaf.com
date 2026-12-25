@@ -74,14 +74,13 @@ interface ReleaseAsset {
 
 interface Release {
   tag_name: string;
-  html_url: string;
   draft: boolean;
   prerelease: boolean;
   assets: ReleaseAsset[];
 }
 
 /** Which build a visitor is offered, and how the client-side guess names it. */
-export type StudioPlatformId = 'windows' | 'mac-arm64';
+export type StudioPlatformId = 'windows' | 'mac-arm64' | 'linux-x64';
 
 export type StudioTarget = {
   id: StudioPlatformId;
@@ -116,6 +115,12 @@ export const STUDIO_TARGETS = [
     // /docs/studio/installation.
     match: (name: string) => name.endsWith('-arm64.dmg'),
   },
+  {
+    id: 'linux-x64',
+    platform: 'Linux',
+    detail: 'x86_64 · AppImage',
+    match: (name: string) => name.endsWith('-x86_64.AppImage'),
+  },
 ] as const satisfies readonly StudioTarget[];
 
 /** A target with the asset of the current release attached, if it published one. */
@@ -130,8 +135,7 @@ export type StudioDownload = {
 };
 
 export type StudioReleaseInfo = {
-  /** `null` when the lookup failed; the UI degrades to the releases page. */
-  version: string | null;
+  version: string;
   downloads: StudioDownload[];
 };
 
@@ -148,11 +152,9 @@ async function fetchReleases(): Promise<Release[]> {
 
     const releases = (await response.json()) as Release[];
 
-    // Drafts are invisible to visitors anyway. Pre-releases are kept: the beta
-    // announcement reads the same cached list and picks the newest one.
+    // Product pages also use this list to display the newest build, including previews.
     return releases.filter((release) => !release.draft);
   } catch {
-    // A failed lookup degrades to the releases page rather than breaking the page.
     return [];
   }
 }
@@ -190,6 +192,19 @@ function formatSize(bytes: number): string {
   return `${Math.round(bytes / 1024 / 1024)} MB`;
 }
 
+// Keep working download links when GitHub is rate-limited or still serving the 1.x list.
+const STUDIO_2_RELEASE = {
+  tag_name: 'v2.0.0',
+  assets: [
+    { name: 'NarraLeaf-Studio-Setup-2.0.0-x64.exe', size: 352260281 },
+    { name: 'NarraLeaf-Studio-2.0.0-arm64.dmg', size: 336230335 },
+    { name: 'NarraLeaf-Studio-2.0.0-x86_64.AppImage', size: 363682031 },
+  ].map((asset) => ({
+    ...asset,
+    browser_download_url: `${STUDIO_RELEASES_PAGE}/download/v2.0.0/${asset.name}`,
+  })),
+};
+
 /**
  * Resolve the current release into plain, serialisable rows.
  *
@@ -198,7 +213,9 @@ function formatSize(bytes: number): string {
  * boundary.
  */
 export async function getStudioRelease(): Promise<StudioReleaseInfo> {
-  const releases = (await fetchReleases()).filter((release) => !release.prerelease);
+  const releases = (await fetchReleases()).filter(
+    (release) => !release.prerelease && Number(release.tag_name.split('.')[0].replace(/^v/, '')) >= 2,
+  );
 
   // One release for every row, rather than the newest asset per platform: a page
   // offering a 0.5.0 Windows build beside a 0.4.0 macOS build under a single
@@ -206,14 +223,14 @@ export async function getStudioRelease(): Promise<StudioReleaseInfo> {
   const release =
     releases.find((candidate) =>
       candidate.assets.some((asset) => STUDIO_TARGETS.some((target) => target.match(asset.name))),
-    ) ?? null;
+    ) ?? STUDIO_2_RELEASE;
 
-  const mirror = release ? await fetchMirrorFiles(release.tag_name) : new Map<string, string>();
+  const mirror = await fetchMirrorFiles(release.tag_name);
 
   return {
-    version: release?.tag_name ?? null,
+    version: release.tag_name,
     downloads: STUDIO_TARGETS.map((target) => {
-      const asset = release?.assets.find((candidate) => target.match(candidate.name)) ?? null;
+      const asset = release.assets.find((candidate) => target.match(candidate.name)) ?? null;
 
       return {
         id: target.id,
@@ -227,31 +244,15 @@ export async function getStudioRelease(): Promise<StudioReleaseInfo> {
   };
 }
 
-export type StudioPrereleaseInfo = {
-  tag: string;
-  /** The tag without its leading `v`, hyphens read as spaces: `2.0.0 Beta`. */
-  version: string;
-  url: string;
-};
-
 /**
- * The announcement banner's pre-release, if there is one.
+ * The newest published Studio build, pre-releases included: `v2.0.0-Beta.2`.
  *
- * `nightly` is a prerelease that is re-cut constantly and is not something to
- * announce, so it is left out. `null` when there is no pre-release or the lookup
- * failed; the banner is then omitted rather than pointing at a guess.
+ * For pages that describe what Studio does now. Anything offering a download
+ * uses `getStudioRelease`, which only answers with a release that has files.
  */
-export async function getStudioPrerelease(): Promise<StudioPrereleaseInfo | null> {
+export async function getNewestStudioVersion(): Promise<string | null> {
   const releases = await fetchReleases();
-  const release = releases.find(
-    (candidate) => candidate.prerelease && candidate.tag_name.toLowerCase() !== 'nightly',
+  return (
+    releases.find((release) => release.tag_name.toLowerCase() !== 'nightly')?.tag_name ?? null
   );
-
-  if (!release) return null;
-
-  return {
-    tag: release.tag_name,
-    version: release.tag_name.replace(/^v/i, '').replace(/-/g, ' '),
-    url: release.html_url,
-  };
 }

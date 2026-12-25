@@ -25,7 +25,7 @@ description: 从空文件夹到已安装的插件——清单、入口、蓝图�
 
 ### 复制模板
 
-将 [Plugins 仓库](https://github.com/NarraLeaf/Plugins) 中的 [`template/`](https://github.com/NarraLeaf/Plugins/tree/master/template) 目录复制到一个新文件夹，并安装它的开发依赖。这个目录本身就是一个完整的仓库，自带打包脚本和发版工作流，想上架商店时直接把它作为你自己的仓库即可
+将 [Plugins 仓库](https://github.com/NarraLeaf/Plugins) 中的 [`template/`](https://github.com/NarraLeaf/Plugins/tree/master/template) 目录复制到一个新文件夹，并安装它的开发依赖。这个目录本身就是一个完整的仓库，自带打包脚本和发版工作流，需要发布到商店时，可将其直接作为插件仓库
 
 ```bash
 cp -r Plugins/template my-plugin
@@ -39,7 +39,7 @@ corepack enable && yarn install
 
 ### 重命名
 
-打开 `manifest.json` 和 `package.json`，把 id、name 和 publisher 替换为你自己的。插件 id 必须带命名空间——`publisher.plugin-name`，全小写，至少包含一个点：
+打开 `manifest.json` 和 `package.json`，把 id、name 和 publisher 替换为插件自身的。插件 id 必须带命名空间——`publisher.plugin-name`，全小写，至少包含一个点：
 
 ```json
 {
@@ -74,7 +74,7 @@ corepack enable && yarn install
 | `contributes` | 否 | 插件提供的一切——见下文|
 | `permissions` | 否 | 只包含作者声明的提权能力（文件系统、API）。默认为空|
 
-`contributes` 是一份 Studio 无需运行你的代码就能校验的声明，也是插件能做什么的**唯一真相来源**：
+`contributes` 是一份 Studio 无需运行作者的代码就能校验的声明，也是插件能做什么的**唯一真相来源**：
 
 | 键 | 声明了什么 |
 | --- | --- |
@@ -85,23 +85,23 @@ corepack enable && yarn install
 | `sidecars` | 随作者游戏一同发布的原生子进程|
 | `buildDependencies` | 构建时抓取的外部二进制文件|
 
-注册一个你没有声明的类型会在加载时抛错；而使用了某个缺少提供方的节点的游戏会在构建时失败并给出明确错误——正是这份声明让这项检查成为可能。逐字段的完整参考在 [清单](/zh/docs/studio/plugin/manifest) 页
+注册一个作者没有声明的类型会在加载时抛出错误；而使用了某个缺少提供方的节点的游戏会在构建时失败并给出明确错误——正是这份声明让这项检查成为可能。逐字段的完整参考在 [清单](/zh/docs/studio/plugin/manifest) 页
 
 <Callout type="warn">
-Studio 会从 `contributes` **派生**出安装时的权限提示。不要把 `runtime`、`sidecar` 或 `buildDependency` 权限手写进 `permissions[]`——一旦这么做，清单就会被拒绝。把能力声明一次，权限自然随之而来
+Studio 会从 `contributes` **派生**出安装时的权限提示。不得将 `runtime`、`sidecar` 或 `buildDependency` 权限手写入 `permissions[]`——一旦这么做，清单就会被拒绝。把能力声明一次，权限自然随之而来
 </Callout>
 
 ## 两个入口
 
 每个入口都是一个预打包的 ESM 文件。它们在物理上是隔离的：从 runtime 入口导入 `narraleaf-studio/plugin` 会抛出错误
 
-- **`entries.studio`** 在编辑器（工作区窗口）中加载。它与 `narraleaf-studio/plugin` 交互，可以注册面板、操作、快捷键、蓝图节点的编辑器元数据、控件和语言包
-- **`entries.runtime`** 在每种游戏环境中加载——开发模式、预览和导出的生产构建。它与 `narraleaf-studio/runtime` 交互，注册真正运行的代码：蓝图节点的 `execute`、控件渲染器
+- **`entries.studio`** 在编辑器（工作区窗口）中加载。它与 `narraleaf-studio/plugin` 交互。第三方入口运行在自身的 `app://pf-<摘要>` 帧中，只能通过插件 API 访问 Studio：它可以注册面板、操作、快捷键、蓝图节点的编辑器元数据与语言包，但不能注册 UI 编辑器的控件模块。内建插件仍在工作区页面中运行，可以注册控件模块
+- **`entries.runtime`** 在每种游戏环境中加载——开发模式、预览和导出的生产构建。它与 `narraleaf-studio/runtime` 交互，注册实际运行的代码：蓝图节点的 `execute`、控件渲染器。runtime 入口不隔离：它是游戏代码
 
-只声明你需要的部分。纯 UI 插件只需要 `studio`。如果插件的蓝图节点必须在发布游戏中运行，则**两者都需要**——`studio` 入口用于编辑器，`runtime` 入口用于游戏
+只声明作者需要的部分。纯 UI 插件只需要 `studio`。如果插件的蓝图节点必须在发布游戏中运行，则**两者都需要**——`studio` 入口用于编辑器，`runtime` 入口用于游戏。第三方 `studio` 入口无法访问工作区的 DOM、`window` 与 React 树；每个视图都渲染在插件自己源上、不带脚本的帧里。视图文档应使用 `ref.current.ownerDocument`，完整边界与帧内差异见 [Studio 入口如何运行](/zh/docs/studio/plugin/studio#how-a-studio-entry-runs)
 
 <Callout type="warn">
-只从 `studio` 入口注册的蓝图节点会出现在编辑器的节点选板中，但在发布游戏里没有对应代码。它能在编辑器内预览中运行（studio 入口同样携带 `execute`），但在 Dev Mode 和游戏里，图会在这个节点处报错停止。请同时从 runtime 入口注册它
+只从 `studio` 入口注册的蓝图节点会出现在编辑器的节点选板中，但在发布游戏里没有对应代码。它能在编辑器内预览中运行（studio 入口同样携带 `execute`），但在 Dev Mode 和游戏里，图会在该节点处报告错误并停止。应同时从 runtime 入口注册该节点
 </Callout>
 
 ## 从两个入口注册同一个蓝图节点
@@ -173,7 +173,7 @@ export default defineRuntimePlugin({
 
 ### 读取配置
 
-节点从 `ctx.params` 读取它的检查器字段，键名就是你为每个 `inspectorParams` 项指定的 `key`。取到的值就是字段产生的原始值（`kind: "string"` 对应字符串，以此类推）——请自行做类型转换
+节点从 `ctx.params` 读取它的检查器字段，键名就是作者为每个 `inspectorParams` 项指定的 `key`。取到的值就是字段产生的原始值（`kind: "string"` 对应字符串，以此类推）——应由插件执行类型转换
 
 ```ts
 execute: async ctx => {
@@ -182,7 +182,7 @@ execute: async ctx => {
 }
 ```
 
-如果要读取的是**已连线的数据输入引脚**而不是静态字段，请使用 `ctx.resolveInput?.(pinId)`。它会沿着连线惰性求值，引脚未连线或未声明时返回 `undefined`
+如果要读取的是**已连线的数据输入引脚**而不是静态字段，应使用 `ctx.resolveInput?.(pinId)`。在 runtime 入口和内建插件的页面内 studio 预览中，它会沿着连线惰性求值；在第三方帧中的 `studio` 入口里，Studio 会在调用 `execute` 前读取所有已声明的数据输入，`ctx.resolveInput` 返回的就是这份快照。引脚未连线或未声明时返回 `undefined`
 
 ```ts
 execute: async ctx => {
@@ -193,7 +193,7 @@ execute: async ctx => {
 
 ### 触及游戏
 
-节点的上下文是刻意收窄的。它携带 `params`、`resolveInput`、`eventName`、`eventPayload`、`signal` 和 `game`——而 `ctx.game` 与 `setup(app)` 拿到的 `app.game` 是**同一个对象**。节点内外只有一套 API，它恰好就是你的清单所声明的那一套
+节点的上下文是刻意收窄的。它携带 `params`、`resolveInput`、`eventName`、`eventPayload`、`signal` 和 `game`——而 `ctx.game` 与 `setup(app)` 拿到的 `app.game` 是**同一个对象**。节点内外只有一套 API，它恰好就是作者的清单所声明的那一套
 
 声明一项能力，就能拿到它的命名空间：
 
@@ -212,14 +212,14 @@ execute: async ctx => {
 ```
 
 <Callout type="warn">
-未声明的能力是**从 `ctx.game` 上缺失**，而不是一个会抛错的方法——没有什么可以 catch。而且不存在 `ctx.hostAdapter`：早期版本通过 `ctx.hostAdapter.blueprintRuntime.hostApi` 把宿主完整的内部 API 泄漏了出去，既没有任何声明，安装时也没有向作者展示任何东西。如果你正在移植一个基于那条路径写成的插件，它用到的一切现在都位于 `ctx.game` 上某项已声明的能力之后——参见 [Runtime API](/zh/docs/studio/plugin/runtime)
+未声明的能力是**从 `ctx.game` 上缺失**，而不是一个会抛出错误的方法——不存在可通过 `catch` 捕获的异常。而且不存在 `ctx.hostAdapter`：早期版本通过 `ctx.hostAdapter.blueprintRuntime.hostApi` 把宿主完整的内部 API 泄漏了出去，既没有任何声明，安装时也没有向作者展示任何内容。如果作者正在移植一个基于那条路径写成的插件，它用到的一切现在都位于 `ctx.game` 上某项已声明的能力之后——参见 [Runtime API](/zh/docs/studio/plugin/runtime)
 </Callout>
 
-同一个 `execute` 也会在编辑器内预览中运行，那里根本没有游戏，**每一个**受控命名空间都不存在。请写会降级的节点，而不是会假定的节点
+同一个 `execute` 也会在编辑器内预览中运行，那里没有游戏，**每一个**受控命名空间都不存在。节点应支持降级，不应假定游戏环境一定存在
 
 ## 用 `ui` 套件构建面板
 
-面板仅限 studio 使用。`setup` 返回一个清理函数，每个 `register` 也会返回它自己的清理器，宿主同样会追踪它——所以无论你是否调用该清理器，面板都会在卸载时被移除。注册 id 必须以你的插件 id 为前缀
+面板仅限 studio 使用。`setup` 返回一个清理函数，每个 `register` 也会返回对应的清理函数，宿主同样会追踪它；因此无论是否调用该清理函数，面板都会在卸载时被移除。注册 id 必须以插件 id 为前缀
 
 ```tsx
 // src/main.tsx  (rename main.ts and update entries.studio to "main.js")
@@ -255,16 +255,16 @@ export default definePlugin({
 });
 ```
 
-`ui` 套件暴露了 Studio 自己的组件——`Button`、`Input`、`Select`、`Switch`、`Card`、`Panel.*` 布局原语等等——这样面板就能匹配编辑器的外观和主题，而无需自带样式
+`ui` 套件提供 Studio 自身的组件，包括 `Button`、`Input`、`Select`、`Switch`、`Card` 与 `Panel.*` 布局原语等——使面板与编辑器的外观和主题保持一致，无需自带样式
 
-## 本地化你自己的字符串
+## 本地化插件自身的字符串
 
-`app.services.i18n` 提供对编辑器语言的只读访问，让插件可以翻译自己的 UI。自带你自己的消息表，并在其上构建一个翻译器；它会实时跟随编辑器语言
+`app.services.i18n` 提供对编辑器语言的只读访问，让插件可以翻译自身的 UI。自带插件自身的消息表，并在其上构建一个翻译器；它会实时跟随编辑器语言
 
 ```tsx
 const messages = {
     en: { "panel.title": "Hello", "panel.hi": "Say hi" },
-    zh: { "panel.title": "你好", "panel.hi": "打个招呼" },
+    zh: { "panel.title": "欢迎", "panel.hi": "显示欢迎信息" },
 };
 
 export default definePlugin({
@@ -302,7 +302,7 @@ export default definePlugin({
 }
 ```
 
-该词条文件是一个扁平映射，把 Studio 自己的翻译 key 映射到字符串：
+该词条文件是一个扁平映射，把 Studio 自身的翻译 key 映射到字符串：
 
 ```json
 {
@@ -314,7 +314,7 @@ export default definePlugin({
 Studio 未提供的新语言（`fr`）会出现在设置 → 语言中，并作用于整个编辑器。扩展内置语言（`zh`）会补全 Studio 未翻译的任何 key。规则如下：
 
 - 新增**一种语言**，或**补全**内置语言的缺失项，都是允许的
-- 对于内置语言，你**无法覆盖** Studio 已经翻译的 key——内置翻译优先，Studio 会记录一条警告。语言包只补全缺失项，不会分叉已发布的翻译
+- 对于内置语言，作者**无法覆盖** Studio 已经翻译的 key——内置翻译优先，Studio 会记录一条警告。语言包只补全缺失项，不会分叉已发布的翻译
 - 为新语言设置 `nativeName`（它是选择器中显示的本地名称）。`intl` 是用于日期/数字格式化的 BCP-47 标签；默认取 `code` 的值
 
 语言包仍然是插件：每份清单都必须至少声明 `entries.studio` 或 `entries.runtime` 之一，因此语言包需要一个 `setup` 可以为空的入口。只含 `contributes.locales` 的清单会在安装时被拒绝。它需要能识别 `contributes.locales` 的 Studio 构建；较旧的构建会拒绝该清单
@@ -327,7 +327,7 @@ Studio 未提供的新语言（`fr`）会出现在设置 → 语言中，并作�
 yarn build
 ```
 
-external 配置是关键所在——宿主在运行时提供这些模块，所以你的产物绝不能包含它们自己的副本：
+external 配置是关键所在——宿主在运行时提供这些模块，所以作者的产物绝不能包含它们自身的副本：
 
 ```js
 external: [
@@ -341,7 +341,7 @@ external: [
 ]
 ```
 
-如果你发布语言包，请把它的 JSON 文件复制到 `dist/` 中、与 `manifest.json` 并列，路径要与 `contributes.locales` 声明的一致，这样打包后的插件才能找到它们
+如果作者发布语言包，应将其的 JSON 文件复制到 `dist/` 中、与 `manifest.json` 并列，路径要与 `contributes.locales` 声明的一致，这样打包后的插件才能找到它们
 
 在开发过程中做类型检查而不打包：
 
@@ -362,7 +362,7 @@ yarn build && node scripts/package.mjs
 它会先确认清单声明的入口、图标和 Agent 指南都在 `dist/` 里，再写出 `.out/<id>-<version>.zip`。zip 里是一个以插件 id 命名的文件夹，这也是商店要求的形状
 
 <Callout type="info">
-如果你的插件附带 [sidecar](/zh/docs/studio/plugin/runtime/sidecar)，zip **不会**保留可执行位——没有任何一条插件打包路径会保留它。游戏宿主会在启动它之前修复该位，所以这不是你需要绕开的问题；只是别被 macOS 或 Linux 上磁盘里的权限位吓到。每个随包发布的二进制文件仍然需要在清单里给出 `sha256`，安装时校验一次，打包时再校验一次
+如果插件附带 [sidecar](/zh/docs/studio/plugin/runtime/sidecar)，zip **不会**保留可执行位——没有任何一条插件打包路径会保留它。游戏宿主会在启动它之前修复该位，所以这不是作者需要绕开的问题；无需因 macOS 或 Linux 上的文件权限位而产生误解。每个随包发布的二进制文件仍然需要在清单里给出 `sha256`，安装时校验一次，打包时再校验一次
 </Callout>
 
 <Files>
@@ -380,9 +380,9 @@ yarn build && node scripts/package.mjs
 
 一个 zip 加一个下载链接就够了——Studio 从任意文件夹都能安装，插件的任何行为都不取决于它从哪来
 
-如果想让它出现在 Studio 内置的商店里：在你自己的仓库推送 `v<版本号>` 标签发版，再向 [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) 提交一个登记 PR，不需要先开 Issue。完整流程见 [发布到商店](/zh/docs/studio/plugin/publish-plugin)
+如果想让它出现在 Studio 内置的商店里：在插件自身的仓库推送 `v<版本号>` 标签发版，再向 [NarraLeaf/Plugins](https://github.com/NarraLeaf/Plugins) 提交一个登记 PR，不需要先开 Issue。完整流程见 [发布到商店](/zh/docs/studio/plugin/publish-plugin)
 
-无论走哪条路，版本号都按「你对使用它的项目改变了什么」来定：
+无论走哪条路，版本号都按「作者对使用它的项目改变了什么」来定：
 
 | 递增位 | 适用于 |
 | --- | --- |
@@ -390,6 +390,6 @@ yarn build && node scripts/package.mjs
 | minor | 新增节点、控件或可选引脚|
 | major | 移除或重命名已贡献的类型、移除引脚，或改变已有节点对已有图的作用|
 
-主版本号是工具链会据此行动的破坏性变更：按旧主版本创作的项目会把你的插件判为不兼容并跳过它。参见[项目依赖](/zh/docs/studio/plugin/project-dependencies)
+主版本号是工具链会据此行动的破坏性变更：按旧主版本创作的项目会把插件判为不兼容并跳过它。参见[项目依赖](/zh/docs/studio/plugin/project-dependencies)
 
-下一步：查看完整的 [API 参考](/zh/docs/studio/plugin/api-reference)，了解两个接口上的每个方法；如果你的插件需要从运行中的游戏取得任何东西，再读一读[能力模型](/zh/docs/studio/plugin/runtime)
+下一步：查看完整的 [API 参考](/zh/docs/studio/plugin/api-reference)，了解两个接口上的每个方法；如果插件需要从运行中的游戏取得任何内容，再阅读[能力模型](/zh/docs/studio/plugin/runtime)

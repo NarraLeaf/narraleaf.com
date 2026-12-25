@@ -2,9 +2,6 @@
 title: "GameState"
 description: GameState 的属性与方法，包括音频管理器、场景预加载与暂停推进
 ---
-<Callout type="warning">
-    测试功能，可能会有变动
-</Callout>
 
 GameState 由玩家组件创建，可以传递给其他主类，例如 `liveGame.serialize`
 
@@ -57,7 +54,7 @@ const stats = gameState.getImageCache()?.getStats();
 gameState.preloadScene(scene);   // 也可以传 Story，将使用它的入口场景
 ```
 
-自 `0.17.0` 起，`Player` 会自动注册故事的入口场景——但仅在既没有预加载场景、也没有已挂载场景时才生效，因此先调用这个方法就能保留你自己的选择。详见[预加载](/zh/docs/narraleaf-react/core/game/preload)
+自 `0.17.0` 起，`Player` 会自动注册故事的入口场景，但仅在既没有预加载场景、也没有已挂载场景时生效，因此先调用此方法可保留宿主的选择。详见[预加载](/zh/docs/narraleaf-react/core/game/preload)
 
 - `arg: Scene | Story` - 要预热的场景，或使用其入口场景的故事。若传入的故事没有入口场景则抛出异常
 - `return: this`

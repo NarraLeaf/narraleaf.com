@@ -3,22 +3,22 @@ title: Button
 description: 读写蓝图所属按钮的标签、指针与交互状态
 ---
 
-`nl.button` 的 Self 节点。每个节点作用于自己蓝图所属的那个按钮，不带 `Element` 输入，也只出现在该按钮自己的蓝图里。要操作另一个按钮，请使用 [Element](/zh/docs/studio/blueprint/nodes/element) 分类中对应的节点
+`nl.button` 的 Self 节点。每个节点作用于其蓝图所属的按钮，不带 `Element` 输入，仅出现在该按钮自身的蓝图中。若要操作另一个按钮，应使用 [Element](/zh/docs/studio/blueprint/nodes/element) 分类中对应的节点
 
 <Figure
     src="/static/img/docs/studio/zh/node-button.webp"
-    alt="按钮自己的蓝图中，创建浮窗里的按钮分类"
+    alt="按钮自身的蓝图中，创建浮窗里的按钮分类"
 />
 
 ## 约定
 
 - **读取是纯节点，写入是 latent 节点。** 本页每个 `Get` 节点都是 `Pure`。每个 `Set` 节点都是 `Latent`：写入要经过宿主并异步完成，执行会等它完成后再继续
-- **没有改变任何东西的写入什么都不做。** 宿主会把传入值和当前值比对，相同时直接返回，因此不会排队重绘，也不会触发 `On Flush`
-- **布尔输入会回落到当前值。** `enabled` 和 `visible` 不能在卡片上填字面量；如果没有接线，或连线求值为 `null`，属性保持原样。接入的非布尔值只有在它是字符串 `"true"` 或 `"1"` 时才算 true
+- **未改变任何值的写入不执行任何操作。** 宿主会把传入值和当前值比对，相同时直接返回，因此不会排队重绘，也不会触发 `On Flush`
+- **布尔输入会回落到当前值。** `enabled` 与 `visible` 不能在卡片上填写字面量；未连接或连线求值为 `null` 时，属性保持不变。接入的非布尔值仅在为字符串 `"true"` 或 `"1"` 时视为 `true`
 - **外观属于 [Displayable](/zh/docs/studio/blueprint/nodes/displayable)。** 几何、透明度和外观变体在那里设置，对所有控件通用，不在这里
-- **本页有两个节点不在创建浮窗里。** `Get Variant` 和 `Set Variant` 已被 Displayable 的变体节点取代并隐藏。这里记录它们，是因为在那次切换之前创作的蓝图仍然留着它们、也仍然能跑，而不是因为你还能新建一个
-- **这些节点都不能在 Blueprint Value 中运行。** `Get` 节点确实是纯节点，但 Blueprint Value 在 `widgetValue` 宿主上求值，而本页所有节点的作用域都限定在按钮自己的主蓝图。要在 Blueprint Value 里读这个按钮，请放一个指向它的 `Element` 字面量，再用 Element 分类的读取节点。`props.label` 本身就是一个可以由 Blueprint Value 驱动的属性
-- **可见与启用节点各合为一组。** 浏览创建浮窗时，`Get Visible` 与 `Get Enabled` 合为一行**获取可见性或启用状态**，`Set Visible` 与 `Set Enabled` 合为一行**设置可见性或启用状态**。搜索时每个节点按自己的名称列出；已放置的卡片可用标题旁的 ▾ 在两者之间切换。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
+- **本页有两个节点不在创建浮窗里。** `Get Variant` 和 `Set Variant` 已被 Displayable 的变体节点取代并隐藏。这里记录它们，是因为在那次切换之前创作的蓝图仍然留着它们、也仍可继续执行，而不是因为作者还能新建一个
+- **这些节点都不能在 Blueprint Value 中运行。** `Get` 节点确实是纯节点，但 Blueprint Value 在 `widgetValue` 宿主上求值，而本页所有节点的作用域都限定在按钮自身的主蓝图。要在 Blueprint Value 中读取该按钮，应放置一个指向它的 `Element` 字面量，再使用 Element 分类的读取节点。`props.label` 本身就是一个可以由 Blueprint Value 驱动的属性
+- **可见与启用节点各合为一组。** 浏览创建浮窗时，`Get Visible` 与 `Get Enabled` 合为一行**获取可见性或启用状态**，`Set Visible` 与 `Set Enabled` 合为一行**设置可见性或启用状态**。搜索时每个节点按自身的名称列出；已放置的卡片可用标题旁的 ▾ 在两者之间切换。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
 
 ## Set Label
 
@@ -61,7 +61,7 @@ Set Pointer（设置指针）设置按钮的默认鼠标指针形态——和 Ap
 | --- | --- |
 | `cursor` | `auto`、`default`、`pointer`、`text`、`move`、`grab`、`grabbing`、`crosshair`、`help`、`wait`、`progress`、`not-allowed` 之一|
 
-`auto` 不是一种存下来的形态，而是在运行时解析：按钮能派发点击时解析为 `pointer`，不能时解析为 `default`。`enabled` 为 false 的按钮无论这里设了什么都显示 `not-allowed`，所以对禁用按钮改指针在重新启用之前都看不出来
+`auto` 不是存储的形态，而是在运行时解析：按钮可派发点击时解析为 `pointer`，否则解析为 `default`。`enabled` 为 false 的按钮无论此处设置为何都显示 `not-allowed`，因此对禁用按钮修改指针样式在重新启用前不会生效
 
 ## Set Enabled
 
@@ -98,7 +98,7 @@ Set Visible（设置可见性）
 | `visible` | in · data | `boolean` | |
 
 <Callout type="warn">
-`visible` 传 false 会把按钮及其子树从运行时元素树上摘掉——这不是 CSS 隐藏。控件会卸载，本蓝图随之停止，回来时 `Init` 会重新执行，因此隐藏后的按钮无法自己再现身：必须由别的地方对它调用 [`Set Button Visible`](/zh/docs/studio/blueprint/nodes/element/displayable#set-button-visible)。想要隐藏但保持挂载，请使用 Displayable `Set Display`
+`visible` 传 `false` 会将按钮及其子树从运行时元素树中移除，不同于 CSS 隐藏。控件会卸载，本蓝图随之停止；重新挂载时 `Init` 会再次执行。因此隐藏后的按钮无法自行重新显示，必须由其他蓝图对其调用 [`Set Button Visible`](/zh/docs/studio/blueprint/nodes/element/displayable#set-button-visible)。若需隐藏但保持挂载，应使用 Displayable `Set Display`
 </Callout>
 
 ## Get Visible
@@ -115,14 +115,14 @@ Get Visible（读取可见性）
 
 `blueprint.button.setVariant` · Latent
 
-Set Variant（设置变体）在创建浮窗中隐藏——你无法添加这个节点。它已被 Displayable `Set Variant` 取代，后者在卡片上按名称选择变体，并覆盖所有带变体的控件。它仍然可以执行，因此切换之前创作的蓝图继续有效
+Set Variant（设置变体）在创建浮窗中隐藏——作者无法添加这个节点。它已被 Displayable `Set Variant` 取代，后者在卡片上按名称选择变体，并覆盖所有带变体的控件。它仍可执行，因此切换之前创作的蓝图继续有效
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `in` | in · exec | — | |
 | `next` | out · exec | — | |
 
-变体 id 来自旧文档存在该节点 `variantId` 输入上的值；当前定义并不声明这个引脚，所以新放置的卡片上没有任何可设的东西。传入按钮并不拥有的 id 会抛出图执行错误；传入空 id 则重置为默认变体
+变体 id 来自旧文档中该节点 `variantId` 输入上的值；当前定义并不声明这个引脚，因此新放置的卡片上没有可设置的字段。传入按钮并不拥有的 id 会抛出图执行错误；传入空 id 则重置为默认变体
 
 ## Get Variant
 

@@ -26,7 +26,7 @@ An author is given the server's address, an account, and the certificate fingerp
 
 ### Add a server
 
-**Add a server** takes an address in the form `nlteam://team.example.com:54080`. A link such as `narraleaf://team/connect?server=https://team.example.com:54080` opens the same dialog with the address filled in. Port `41337` must also be reachable for project data.
+**Add a server** takes an address in the form `nlteam://team.example.com:54080`. A link such as `narraleaf://team/connect?server=nlteam%3A%2F%2Fteam.example.com%3A54080` opens the same dialog with the address filled in. The `server` parameter must be an encoded `nlteam://` address. Port `41337` must also be reachable for project data.
 
 <Figure
     src="/static/img/docs/team/en/studio-add-server.webp"
@@ -78,6 +78,12 @@ A project taken this way stays connected to the server. The launcher marks it as
     alt="The launcher project list, with the team project marked as one"
 />
 
+## Uploading a local project
+
+After signing in to a Team server, a local project in the launcher offers **Upload to this server…**. The upload writes the project's content and version history to the server and keeps the local folder as the working copy. Add members from the web console.
+
+To import a transferable project package, see [Import a project](/docs/team/project-import).
+
 ## Working in Studio 2.0 [#working-in-studio-20]
 
 Team is the authority for the current documents. Studio sends an edit, Team applies it with the same document kernel, numbers the result and tells every connected window. A window that was offline keeps its work and replays it on reconnect.
@@ -91,7 +97,7 @@ The Team history rail shows versions, conflicts and reconnection. Offline edits 
 
 The title bar shows the signed-in account, including while the server is away. The status bar shows the round trip to the server. A role that cannot edit says so before the editor accepts a change.
 
-Each connection agrees the document kernel first. If Studio and Team use different kernels, Team refuses document edits and events for that project, and Studio keeps working offline rather than writing a format the other side reads differently.
+Each connection agrees the document kernel first. If Studio and Team use different kernels, Team refuses document edits and events for that project, and Studio keeps working offline rather than writing a format the other side reads differently. Team 1.2.0 uses document kernel 5. An older Studio can still read files and versions but cannot sync project documents; upgrade Studio to an official release that supports kernel 5, or upgrade both sides to a compatible combination.
 
 ## Review and collaboration
 
@@ -104,10 +110,10 @@ Row comments, suggested edits, to-dos, reviews, asset and language requests, app
 
 <Figure
     src="/static/img/docs/team/en/studio-team-dialog.webp"
-    alt="The NarraLeaf Team panel in the workspace: the server, the project name and the account, with requests for a review, a translation or voice, and project templates below"
+    alt="The NarraLeaf Team panel in the workspace: the server, the project name, the signed-in account and the collaboration entries"
 />
 
-The web console can read the same threads, files and versions. It records work around the project; it does not become a second editor for project content.
+The web console can read the same threads, files and versions. It records work around the project and does not act as a second editor for project content.
 
 ## Signing out
 
@@ -126,7 +132,7 @@ Studio's **NarraLeaf Team** settings list the servers this installation is conne
 | The server at that address is not a NarraLeaf Team server. | Something answered, but it was not Team. |
 | This server refused the account signed in here. | The account was disabled, locked, or its tokens were revoked. |
 | This server cannot be asked from this installation. | The stored token is gone. Add the server again. |
-| The server's document kernel is different. | Studio and Team cannot safely edit this project's documents together. Update the newer side or keep working offline. |
+| The server's document kernel is different. | Studio and Team cannot safely edit this project's documents together. Upgrade the older side to match the other, or upgrade both sides together to a supported combination; otherwise keep working offline. |
 | Your role in this project is read-only. | The role allows reading or review, not project edits. Ask an owner for another role. |
 
 A project that opens but cannot send an edit usually has a role without that area, a kernel mismatch, or a stale server address. The console's project settings and `nlteam status` answer those cases.

@@ -1,0 +1,49 @@
+---
+title: Booth mode
+description: Run a fullscreen, password-locked game session at a convention or event.
+---
+
+Booth mode turns Player into a kiosk: one game covers the screen, visitors cannot reach the desktop, and the stand can reset itself when nobody is playing. It is only available on desktop.
+
+<Callout type="info">
+Booth mode needs an exit password. Set one before the event, on the same **Booth mode** page, or the **Start** button stays disabled.
+</Callout>
+
+## Setting up
+
+Open **Booth mode** in the sidebar and set an exit password of 4 to 32 characters. Then choose the game for the session, or build a rotation queue, and select **Start**. The game opens fullscreen with no title bar, no menu and no developer tools.
+
+<Figure
+    src="/static/img/docs/player/en/booth-mode.webp"
+    alt="Booth mode with an exit password set and a rotation of three games, above the idle reset options"
+/>
+
+While a session runs, its settings are locked, because the host rejects changes for the length of the session. Stop the session first to change them.
+
+## Leaving booth mode
+
+Press **Cmd+Shift+Option+Q** on macOS or **Ctrl+Shift+Alt+Q** on Windows to open the exit prompt, then enter the exit password. Five wrong passwords lock the prompt for 30 seconds. Closing the game window or quitting Player also brings up the same prompt; there is no way out without the password.
+
+## Resetting when nobody is playing
+
+**Idle reset** waits for a period without input and then restarts the game. The timeout can be off or run from 30 seconds to 30 minutes.
+
+Before the reset, a warning counts down for **10, 20, 30 or 60 seconds**, and the overlay offers **Keep playing** to cancel it and **Restart now** to skip the wait. When the countdown ends, Player clears the data selected under **Clear save data** and **Clear story progress**, then reopens the game from its start. If a queue is configured, the next game in the queue opens instead.
+
+After a reset the idle clock stays suspended until someone touches the game, so a fresh title screen waiting for its first visitor is not wiped a second time.
+
+## Sound
+
+A booth can stay silent until someone interacts with it:
+
+- **Start muted** keeps the session silent until the first input.
+- **Mute after reset** does the same after each idle reset.
+- **Mute always** keeps the whole session silent and overrides the other two.
+
+## The stand
+
+**Keep the screen awake** stops the display from sleeping while the booth runs. **Crash recovery** reopens the game after it stops; when it is off, a stopped game shows the exit prompt instead, so staff can see that the stand needs attention.
+
+## Rotating games
+
+A queue cycles through several games. Add entries with **Add game**, reorder them with the arrows and remove them with the bin button. Each idle reset opens the next entry, wrapping around to the first. With no queue, the session stays on the game it started with.

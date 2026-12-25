@@ -1,0 +1,89 @@
+---
+title: Installation
+description: Install NarraLeaf Player on Windows, macOS or Android and keep its data where you want it.
+---
+
+NarraLeaf Player comes as a desktop installer, a portable build and an Android APK. Builds are published on the [releases page](https://github.com/NarraLeaf/narraleaf-player/releases).
+
+<Callout type="info">
+The current release is NarraLeaf Player 1.0.0, with Windows, macOS and Android builds.
+</Callout>
+
+## Official downloads and verification
+
+Version 1.0.0 downloads are published on [GitHub Releases](https://github.com/NarraLeaf/NarraLeaf-Player/releases):
+
+- Windows x64: NSIS installer or portable executable
+- macOS Apple Silicon: DMG or ZIP
+- Android 8.0 (API 26) or later: universal APK; the AAB is for store distribution
+
+`SHA256SUMS` lists every published binary. Verify a download with `sha256sum --check SHA256SUMS`; on macOS use `shasum -a 256 -c SHA256SUMS`.
+
+## Signing and system prompts
+
+- Windows 1.0.0 installers and portable executables are not Authenticode-signed. SmartScreen may warn about an unknown publisher; choose **More info → Run anyway** to continue.
+- macOS 1.0.0 is signed with NarraLeaf's self-signed certificate and is not notarized. On first launch, right-click the app and choose **Open**, or allow it in **System Settings → Privacy & Security**.
+- Android APKs and AABs are signed with NarraLeaf's release key.
+
+## Requirements
+
+| Platform | Minimum version | Architecture |
+| --- | --- | --- |
+| Windows | Windows 10 | x64 |
+| macOS | macOS 11 | Apple silicon |
+| Android | Android 8.0 (API 26) | Universal APK (arm64-v8a, armeabi-v7a, x86, x86_64) |
+
+Version 1.0.0 does not provide Linux, iOS, Windows ARM64 or macOS Intel builds.
+
+## Windows
+
+Run the `.exe` installer. It installs for the current user, and the wizard can change the install directory.
+
+The portable build runs without installing. It keeps games, saves and settings in a `data/` folder beside the executable, so the whole Player can move on a USB drive. An empty file named `portable` next to the executable has the same effect as starting with `--portable`.
+
+## macOS
+
+Open the `.dmg` and drag NarraLeaf Player into Applications.
+
+## Android
+
+Install the APK. Android may ask you to allow installing apps from this source. Player needs Android 8.0 or later, and each game runs in its own WebView origin.
+
+## The first launch
+
+The first launch shows an empty library with one action: **Import game**. Choose a `.nlgame` package and Player installs it, then the game appears as a tile. On desktop you can also drop packages onto the window, or open one from the file manager once the `.nlgame` association is in place.
+
+<Figure
+    src="/static/img/docs/player/en/first-launch.webp"
+    alt="An empty library on first launch, with the import button in the middle of the window"
+/>
+
+A package opened from the file manager or the command line starts with the default launch mode once it is installed. Opening a package while Player is already running installs it in the existing window and reuses that instance.
+
+## Command line
+
+The desktop app accepts these options:
+
+| Option | Effect |
+| --- | --- |
+| `--portable` | Keep data beside the executable, as the portable build does |
+| `--data-dir <path>` | Use that directory for all Player data |
+| `--profile <name>` | Use an isolated profile under `<userDataDir>/profiles/<name>/` |
+| `--clean` | Empty the directory named by `--profile` or `--data-dir` before starting |
+
+`--data-dir` and `--profile` cannot be used together. `--clean` requires `--profile` or `--data-dir`, empties the selected data directory, and cannot be undone. It refuses the root directory, the user home directory and directories that are not Player data directories.
+
+## Data folders
+
+| Platform | Default location |
+| --- | --- |
+| Windows | `%APPDATA%\NarraLeaf Player` |
+| macOS | `~/Library/Application Support/NarraLeaf Player` |
+| Portable | `data/` beside the executable |
+| Android | The app's private storage |
+
+Games, saves, screenshots, logs and launcher settings all live under this folder. The save folder can be moved from **Settings → Data → Save location**; see [Saves](/docs/player/saves).
+
+## Updating
+
+Install a newer build over the current one. Player does not update itself, and the data folder is left untouched, so installed games and saves survive the update.

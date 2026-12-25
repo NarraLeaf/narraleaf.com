@@ -3,9 +3,9 @@ title: privileged
 description: 文件系统、权限与 bash——由清单权限控制的提权能力
 ---
 
-`app.privileged` 越过精选服务，触及真实机器：文件系统、权限申请流程和 shell。它受控——只有当清单声明了对应权限、且用户在安装时授予后，调用才生效。这里的一切都以 Studio 本身的访问权限运行；没有沙箱
+`app.privileged` 越过精选服务，触及真实机器：文件系统、权限申请、shell，以及插件运行自带 Agent 所需的能力。它受控——只有当清单声明了对应权限、且用户在安装时授予后，调用才生效；这些操作以 Studio 本身的访问权限执行。第三方 `studio` 入口运行在自身的帧中，但该帧不是权限沙箱：经批准的提权调用与不隔离的 `runtime` 入口仍然是信任边界
 
-每个方法都 resolve 为一个 `RequestStatus<…>` 包装——在使用其载荷前先检查请求是否成功，不要假定值一定存在
+每个方法都 resolve 为一个 `RequestStatus<…>` 包装——在使用其载荷前先检查请求是否成功，不得假定值一定存在
 
 ## 清单权限
 
@@ -51,6 +51,23 @@ if (res.success) {
 | --- | --- |
 | `execute` | `(command: string, cwd?: string) => Promise<RequestStatus<PrivilegedBashExecuteResult>>` |
 
+## agent
+
+`app.privileged.agent` 让插件运行自身的 Agent，而不必给它直接 IPC 入口。它提供 `network`、`secrets` 与 `tools`；其中工具方法有：
+
+| 方法 | 说明 |
+| --- | --- |
+| `list()` | 列出 Agent 可用的 Studio 工具。 |
+| `call(call)` | 调用一个工具；包括拒绝在内的结果会作为结果返回。 |
+| `onAwaitingApproval(handler)` | 当某次调用正在等待作者答复时，订阅 `{ pluginId, tool }` 通知并返回清理函数。 |
+| `state()` | 读取本插件是否已开启完全访问。 |
+| `setFullAccess(on)` | 请求 Studio 开启或关闭完全访问；开启时必须得到作者确认。 |
+| `cancel()` | 拒绝本插件在此窗口中等待答复的调用。 |
+
+每个 `write: true` 的工具调用都在 Studio 的 **Agent 接入** 窗口中确认，而不是在插件面板中。窗口会完整显示项目路径与调用的全部参数，不截断；长修改在标题与回答按钮之间滚动，并显示行数。控制字符、零宽字符与改变文本方向的字符会按其码点在原位置显示（`U+XXXX`）。内建的 Sidekick 提供**拒绝 / 指正后继续 / 允许**；其他插件提供**拒绝 / 允许一次 / 本会话始终允许**。开启完全访问后，不再逐次询问
+
+问题与答案都不经过项目窗口。插件只通过 `onAwaitingApproval` 收到 `{ pluginId, tool }` 等待通知，因此面板最多显示**等待批准**之类的等待状态，既读不到问题也无法回答。旧的 `onApproval` 与 `respondApproval` 已移除。见[Agent 接入暴露了什么](/zh/docs/studio/agent/security#prompts)
+
 <Callout type="warn">
-`fs` 和 `bash` 正是 Studio 警告插件不在沙箱中的原因。只申请能完成任务的最小权限——用具体的 `filesystem` 路径而非宽泛的——并且只有在别无他法时才动用 `bash`
+`fs`、`bash` 以及自带 Agent 能力正是安装插件等同于真实信任的原因。`studio` 帧把插件界面与工作区页面隔开，但它不是权限沙箱。只申请能完成任务的最小权限——用具体的 `filesystem` 路径而非宽泛的——并且只有在别无他法时才动用 `bash`
 </Callout>

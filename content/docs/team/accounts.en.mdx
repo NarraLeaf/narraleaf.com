@@ -9,7 +9,7 @@ Every account is made by an operator. There is no public registration. The first
 
 Studio normally signs in through the browser with OAuth and PKCE. A machine without a browser uses the device flow and enters the code at `/console/device`.
 
-The server can require two-step sign-in, require SSO, issue API tokens and send password-reset links. Password sign-in remains for Studio builds that predate browser sign-in.
+The server can require two-step sign-in, require SSO, issue API tokens and send password-reset links. Password sign-in remains for Studio builds that predate browser sign-in. OpenID Connect sign-in matches an account by the provider's subject or a verified email, never by username; it creates an account only when `sso.oidc_create_accounts` is enabled.
 
 Every signed-in Studio is a device. Its owner can end it from the console, and an operator can end every device of an account. Studio 2.0 keeps the signed-in account in the title bar, including while the server is away.
 
@@ -43,7 +43,7 @@ nlteam user grant-admin bob --server team.example.com:54080
 nlteam user revoke-admin bob --server team.example.com:54080
 ```
 
-The console can edit, lock and delete accounts. The last operator cannot remove their own access.
+The console can edit, disable and delete accounts, and unlock an account locked after repeated password failures. The last operator cannot remove their own access.
 
 ## Project roles and areas
 
@@ -51,21 +51,21 @@ Access is per project. Each member has one role:
 
 | Role | May |
 | --- | --- |
-| Owner | Change project settings and members, edit every area, save or restore versions as the project allows, and remove the project from the list. |
+| Owner | Change project settings and members, edit every area, save or restore versions as the project allows, archive the project, and delete it permanently when `project.delete_by` allows. |
 | Editor | Edit the areas granted to them, and save or restore versions where the project allows editors to do so. |
 | Reviewer | Read, comment and take part in review; edit no project content. |
 | Viewer | Read and record the collaboration their account is allowed; edit no project content. |
 
 <Figure
     src="/static/img/docs/team/en/console-members.webp"
-    alt="Members and permissions in the console's project settings: each member's template, role and editable areas"
+    alt="Members and permissions in the console's project settings: each member uses one permission template for the role and editable areas"
 />
 
 An owner or operator changes membership in the console's project settings or through `projects.members.set` and `projects.members.remove`. There is no `nlteam` command for membership yet.
 
 Editors can be limited to story, characters, assets, UI, localization or game config. Anything Team does not recognise counts as game config, so a new kind of file is guarded by default. Restoring a version touches every area and needs all six.
 
-Permission templates provide a role and area set: owner, editor, writer, translator, artist, engineer, reviewer or viewer. A project can also accept access requests, decided by its owners or an operator.
+Permission templates provide a role and area set: owner, editor, writer, artist, translator, engineer, reviewer or viewer. The console can process existing pending access requests; the current interface does not offer an entry point for creating one.
 
 ## What Studio 2.0 shows
 
@@ -97,7 +97,7 @@ nlteam user revoke-tokens ada --server team.example.com:54080
 A project data connection already open is checked by the version-control server until its repository token expires, fifteen minutes by default. Ending it sooner means rotating the signing key and then retiring the old one, which signs everyone out.
 </Callout>
 
-A disabled account can be enabled again with `nlteam user enable ada`. The console can also lock an account temporarily or delete it.
+A disabled account can be enabled again with `nlteam user enable ada`. The console can unlock an account locked after repeated password failures and can delete an account.
 
 ## Listing what is there
 
@@ -112,5 +112,5 @@ nlteam audit --refused --server team.example.com:54080
 
 <Figure
     src="/static/img/docs/team/en/console-admin.webp"
-    alt="The accounts list in Administration, where accounts are filtered, created, locked or deleted"
+    alt="The accounts list in Administration, where accounts are filtered, created, disabled, unlocked or deleted"
 />

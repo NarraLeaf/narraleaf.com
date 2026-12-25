@@ -141,6 +141,8 @@ ctx.resolveSibling("https://cdn/x.png");      // -> そのまま返る。絶対�
     **Puppet 自身の `src` は、プリロード対象として登録されません。** それは画像ではなくモデルマニフェストであり、エンジンはそれがどのテクスチャを引き込むかを知りません。バックエンドのテクスチャを温めるには、それらに対して `scene.preloadImage` を呼び出してください。キャッシュにないものはすべて、バックエンドが自分で取得する普通の URL です。
 </Callout>
 
+`IPuppetUserConfig` は `new Puppet(...)` に渡す作者設定で、`PuppetConfig` は正規化された読み取り専用設定であり、`puppet.config` から取得できます
+
 ## Puppet を作成する
 
 `backend` と `src` は必須です。それ以外にはすべてデフォルト値があります。

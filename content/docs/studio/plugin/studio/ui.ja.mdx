@@ -1,9 +1,11 @@
 ---
 title: ui
-description: ワークスペースにパネル、アクション、エディタータブ、キーバインド、通知を提供する
+description: ワークスペースにパネル、アクション、エディタータブ、キーバインド、コンテキストキー、通知を提供する
 ---
 
-`app.services.ui` は、プラグインがワークスペースの外枠に追加を行うための入口です。パネル、アクション、エディター、キーバインド、通知の 5 つの系統があります。登録する id にはあなたのプラグイン id を前置しなければなりません。
+`app.services.ui` は、プラグインがワークスペースの外枠に追加を行うための入口です。パネル、アクション、エディター、キーバインド、通知、コンテキストキーの 6 つの系統があります。登録する id にはあなたのプラグイン id を前置しなければなりません。
+
+サードパーティのフレーム内エントリーでは、パネルとエディタータブはプラグイン自身のオリジンにあるスクリプトなしのビューフレームに描画されます。ビューのドキュメントには `ref.current.ownerDocument` を使ってください。ホストが代わりに描くオーバーレイとその制限は [ui kit](/ja/docs/studio/plugin/studio/ui-kit) にあります。
 
 ## panels
 
@@ -63,7 +65,9 @@ app.services.ui.actions.registerGroup({
 });
 ```
 
-`ActionDefinition` のフィールド:`id`、`label` / `labelKey`、`icon?`、`tooltip?` / `tooltipKey?`、`shortcut?`、`onClick(workspace)`、`order?`、`disabled?`、`visible?`、`checked?`(トグル状態)、`when?(context)`、`badge?`、`allowInEditable?`。`ActionGroup` のフィールド:`id`、`label` / `labelKey`、`icon?`、`actions?`(フラット)または `items?`(サブメニューを含む)、`order?`、`menuSlot?`。区切り線を表示するには、エクスポートされている `Separator` 定数を項目の間に挿入してください。
+`ActionDefinition` のフィールド:`id`、`label` / `labelKey`、`icon?`、`tooltip?` / `tooltipKey?`、`shortcut?`、`onClick(workspace)`、`order?`、`disabled?`、`visible?`、`checked?`(トグル状態)、`when?: string`(組み込みプラグインでは関数も可)、`badge?`、`allowInEditable?`。`ActionGroup` のフィールド:`id`、`label` / `labelKey`、`icon?`、`actions?`(フラット)または `items?`(サブメニューを含む)、`order?`、`menuSlot?`。区切り線を表示するには、エクスポートされている `Separator` 定数を項目の間に挿入してください。
+
+サードパーティのフレーム内エントリーでは、`onClick(workspace)` が使えないスタブを受け取り、その `getContext()` は例外を投げます。ワークスペースの代わりに `app.services.*` か `app.privileged.*` を使い、表示条件は `when` に書いてください。[when とコンテキストキー](#when-and-context)を参照してください。
 
 <Callout type="info">
 プラグインのアクショングループは自身のメニューに閉じています――Studio ネイティブの Edit メニューに統合したり、標準コマンドの役割(`menuRole`)を占めたりすることはできません。それらは組み込みのサーフェス用に予約されています。
@@ -104,7 +108,27 @@ const off = app.services.ui.keybindings.register({
 });
 ```
 
-`Keybinding` のフィールド:`id`、`key`(`"mod+s"`、`"ctrl+tab"`、`"cmd+shift+p"`――`mod` は macOS では ⌘、それ以外では Ctrl)、`description?`、`handler(context)`、`when?(context)`、`allowInEditable?`(既定は `false`――true に設定しない限り、テキストフィールドに入力している間はバインディングがスキップされます)、`catalogId?`。
+`Keybinding` のフィールド:`id`、`key`(`"mod+s"`、`"ctrl+tab"`、`"cmd+shift+p"`――`mod` は macOS では ⌘、それ以外では Ctrl)、`description?`、`handler(context)`、`when?: string`(組み込みプラグインでは関数も可)、`allowInEditable?`(既定は `false`――true に設定しない限り、テキストフィールドに入力している間はバインディングがスキップされます)、`catalogId?`。サードパーティのフレーム内エントリーでは、キーバインドのハンドラーが本物のフォーカスコンテキストを受け取らないため、フォーカスの条件は `when` に書いてください。
+
+## when とコンテキストキー [#when-and-context]
+
+`when` はコンテキストキー上の式で、Studio がツールバーやメニューを描くとき、またはキー入力を受け取ったときに評価します。サードパーティの `studio` エントリーは文字列の式を使わなければなりません。関数を渡すとコントリビューションの登録時に例外になります。組み込みプラグインは引き続き `(context: FocusContext) => boolean` を渡せます。
+
+```ts
+app.services.ui.context.set("notes.hasSelection", true);
+app.services.ui.context.set("notes.hasSelection", null); // null でキーを消す
+
+app.services.ui.actions.register({
+    id: `${PLUGIN_ID}.export`,
+    label: "Export notes",
+    when: "focus.area == 'editor' && notes.hasSelection",
+    onClick: () => exportNotes(),
+});
+```
+
+Studio は 3 つの読み取り専用キーを提供します。`focus.area` は `left-panel`、`right-panel`、`bottom-panel`、`editor`、`editor-tabs`、`action-bar`、`dialog`、`none` のいずれか。`focus.target` はその領域のパネル id またはエディタータブ id で、存在するときだけ値があります。`workspace.frozen` はプロジェクトが凍結されているかを示します。プラグインは `focus.`、`workspace.`、`studio.` で始まるキーを設定できません。
+
+プラグインのキーは英字で始まり、英字、数字、`_`、`.` のみを含み、最大 64 文字です。値は最大 200 文字の文字列、数値、真偽値で、各プラグインは最大 64 個のキーを設定できます。式は裸のキー（値があり `false`、`0`、空文字でないときに真、未設定なら偽）、`!`、`==`、`!=`、`&&`、`||`、括弧に対応します。比較は型変換しません。関数呼び出し、プロパティアクセス、算術はありません。間違った式は登録した行で例外を投げ、何文字目かが示されます。キーは同じプラグインの式だけから見え、Studio は式の結果をプラグインへ返しません。
 
 ## notifications
 

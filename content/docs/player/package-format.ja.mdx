@@ -1,0 +1,161 @@
+---
+title: ゲームパッケージ形式
+description: .nlgame コンテナ、マニフェスト、発行者署名、インストールの流れ
+---
+
+NarraLeaf のゲームは 1 つの `.nlgame` ファイルとして届きます。Studio で Player ターゲットをビルドすると書き出されます。このページは Studio を使わずにパッケージを生成・検証する人向けです。
+
+- 拡張子：`.nlgame`
+- MIME：`application/vnd.narraleaf.game`
+- 形式文字列：`narraleaf-player.game-package`
+- 形式バージョン：1
+
+## バイト配置
+
+整数はすべてリトルエンディアンです。
+
+| 範囲 | 内容 |
+| --- | --- |
+| `[0, 8)` | magic `NLGAME` と NUL バイト 1 つ、続いて形式バージョン 1 バイト |
+| `[8, bodyEnd)` | インデックス順に隙間なく並んだファイル本体 |
+| `[bodyEnd, bodyEnd + n)` | UTF-8 の JSON インデックス |
+| `[bodyEnd + n, +4)` | uint32、インデックスの長さ `n` |
+
+インデックスが各ファイルのサイズを持つため、読み手はサイズを足して本体を特定でき、音声や動画の Range リクエストのために 1 ファイルだけをオフセットから読めます。
+
+## インデックス
+
+```json
+{
+  "format": "narraleaf-player.game-package",
+  "version": 1,
+  "gameId": "@mewbaka/my-game",
+  "createdAt": "2026-12-02T00:00:00.000Z",
+  "directories": ["assets", "assets/empty-folder"],
+  "files": [
+    { "path": "manifest.json", "size": 412, "sha256": "…64 桁の 16 進…" },
+    { "path": "index.html", "size": 1284, "sha256": "…" }
+  ]
+}
+```
+
+読み手が適用する規則：
+
+1. `format` と `version` は完全一致が必要です。より新しいバージョンは**このゲームには新しい NarraLeaf Player が必要です**として拒否します。
+2. `gameId` は下記の規則に従います。
+3. `files` は 1 件以上で、ルートの `manifest.json` を含みます。
+4. パスは相対で `/` 区切り、先頭の `/`、`.` や `..` のセグメント、バックスラッシュ、NUL、ドライブ文字、Windows の予約名、末尾のドットや空白を含みません。
+5. パスとディレクトリは大文字小文字を無視して一意です。`Assets/A.png` と `assets/a.png` は Windows と macOS で同じファイルになるため、書き出し側で拒否します。
+6. `sha256` は小文字 16 進 64 桁で、インストール時に全ファイルを検証します。
+7. すべての `size` の合計は本体の長さと正確に一致します。一致しない場合は修復せず拒否します。
+8. インデックスは最大 16 MiB、ファイル数は最大 100 000、1 パスは最大 512 バイトです。
+9. `directories` は空ディレクトリを含む全ディレクトリを記録し、展開時に作成します。
+
+## gameId
+
+`gameId` は作品を表します。形式は `@発行者/ゲーム` で、各セグメントは小文字英数字と `-` のみ、先頭と末尾は `-` 以外、1〜63 文字です。公開後は変更できません。セーブ、タイル、更新判定がすべてこれに紐づきます。Studio の `identifier` を上書きする App Tag は独自の `gameId` と独自のセーブファイルを持ちます。
+
+セーブファイル名は機械的に決まります。`@mewbaka/my-game` は `mewbaka__my-game.nlsave` になります。
+
+## manifest.json
+
+マニフェストはパッケージのルートにあり、ランチャーはこれだけでタイルを描画し、ゲームを読み込みません。
+
+```json
+{
+  "schemaVersion": 1,
+  "gameId": "@mewbaka/my-game",
+  "title": "My Game",
+  "author": "Mewbaka",
+  "version": "1.0.0",
+  "hostApi": 1,
+  "capabilities": { "quickStart": true },
+  "entry": "index.html",
+  "icons": { "tile": "icons/tile.png", "wide": "icons/wide.png", "large": "icons/large.png" },
+  "accentColor": "#40a8c4"
+}
+```
+
+| フィールド | 必須 | 内容 |
+| --- | --- | --- |
+| `schemaVersion` | はい | 現在は 1。より大きい値は拒否 |
+| `gameId` | はい | セーブに紐づき、インデックスと一致する必要がある |
+| `title`、`author`、`version` | はい | 表示と更新判定に使う。`version` はセマンティックバージョンとして解釈しない |
+| `hostApi` | はい | ゲームが必要とする Host API の major バージョン |
+| `capabilities` | はい | 作者の宣言。現在は `quickStart` のみで、未知の真偽値キーは保持される |
+| `entry` | いいえ | 既定は `index.html`。安全な相対パスであること |
+| `icons` | いいえ | タイル、ワイド、大サイズの画像。省略時はプロジェクトアイコンと `accentColor` から生成 |
+| `accentColor` | いいえ | `#rrggbb` |
+
+## 必須ファイル
+
+コンテナの読み手が要求するのは `manifest.json` と入口ファイルです。インストール先が書き込む前に、ホストは Studio が生成する実行ファイルも確認します。
+
+- `pack.json`（ゲームの実行時に読むコンパイル済みプロジェクト）
+- `renderer.js` と `renderer.css`
+- `player.js`（Host API アダプター）
+- `manifest.entry` が指定する入口ファイル
+
+`plugin-api/`、`assets/`、`plugins/` はプロジェクトの内容に応じて含まれ、必須の実行ファイルではありません。
+
+Player はパッケージ内のインストールスクリプトを実行せず、symlink を展開せず、パッケージ外のパスをたどりません。
+
+## 発行者署名 [#publisher-signing]
+
+インデックスには任意の `signature` を付けられます。パッケージが特定の秘密鍵の持ち主によって作られたことを示しますが、その持ち主が誰かは示しません。このフィールドを知らない古い Player はそのままインストールし、検証だけを行いません。
+
+```json
+"signature": {
+  "algorithm": "ed25519",
+  "publicKey": "…base64url、32 バイト…",
+  "value": "…base64url、64 バイト…"
+}
+```
+
+署名の対象は UTF-8 の宣言文で、1 行に 1 つの事実を書きます。
+
+```
+narraleaf-player.game-package/1 signature
+gameId @mewbaka/my-game
+createdAt 2026-12-02T00:00:00.000Z
+directory assets
+file <sha256> <size> manifest.json
+file <sha256> <size> index.html
+```
+
+読み手はアルゴリズムが `ed25519` であること、公開鍵が 32 バイト、署名が 64 バイトであることを確認し、宣言文を検証します。失敗した場合はインストールを拒否し、「未署名」に降格しません。
+
+発行者の指紋は、公開鍵の生 32 バイトの SHA-256 の先頭 16 バイトを、大文字 16 進で 4 桁ずつ区切ったものです。
+
+```
+3F2A 9C01 7B44 E0D2 1A9F 33C8 0B6E 52D7
+```
+
+Player はインストール済みの各ゲームについて署名公開鍵を記録します。署名鍵が継続している場合、タイトルや作者の変更は更新または再インストールとして扱います。署名鍵の変更、署名の削除、または同じ署名鍵を継続せずタイトルや作者が変更された場合は警告し、既定ではキャンセルします。同じ発行者セグメントに別の鍵で署名されたゲームがある場合も、最初のインストール前に警告します。置き換えを確認すると固定した公開鍵は新しいバージョンへ更新され、ゲームを削除すると記録を消去します。
+
+## nlgame コマンド
+
+`@narraleaf/player-format` はコマンドラインツールを提供します。
+
+```sh
+nlgame keygen publisher-key.pem
+nlgame sign game.nlgame --key publisher-key.pem
+nlgame verify game.nlgame
+```
+
+`keygen` は PKCS#8 PEM の秘密鍵をパーミッション 0600 で書き、公開鍵と指紋を表示します。`sign` は末尾のインデックスだけを書き換えて本体には触れません。`verify` は署名とすべての `sha256` を検証します。`writePlayerPackage({ signingKey })` は書き込みながら署名します。
+
+## インストールと更新
+
+1. magic と末尾のインデックスを読み、構造、パス、全体の長さを検証します。
+2. `<gameDir>/versions/.staging-<uuid>` に展開し、各ファイルの `sha256` を確認します。
+3. すべての確認に通ったら、`<version>-<timestamp>-<random suffix>` に名前を変更します。
+4. `current.json` ポインターを書き、ランチャーを更新します。
+5. 同じ `gameId` のパッケージは更新として扱います。デスクトップ版は各ゲームについて最大 5 個の記録済みバージョンを保持し、記録されていない古いディレクトリを起動時に削除します。セーブは変更しません。Android はバージョンの切り戻しを提供しません。
+6. 失敗したインストールは一時フォルダーを削除し、現在のバージョンとセーブに触れません。
+
+## 互換性
+
+任意フィールドの追加はバージョンを上げません。意味の変更や、読み手が安全に無視できない構造の変更は `version` を上げます。古い Player は新しいパッケージを明確に拒否し、読み替えは試みません。バージョン 1 は暗号化パッケージ、パッチ、DLC を受け付けません。
+
+Studio は**プロジェクト ▸ 設定 ▸ 署名**で発行者鍵を設定します。手順は[実行とパッケージ](/ja/docs/studio/getting-started/run-and-package)を参照してください。署名のない `.nlgame` はビルドの警告で、ビルドは止まりません。

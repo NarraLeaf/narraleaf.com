@@ -1,3 +1,5 @@
+import { networkInterfaces } from 'node:os';
+import path from 'node:path';
 import { createMDX } from 'fumadocs-mdx/next';
 
 const withMDX = createMDX();
@@ -23,6 +25,9 @@ const withMDX = createMDX();
  */
 const IMAGE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
+// Set only for local preview (`NEXT_PREVIEW_DYNAMIC=1`); production builds leave it unset.
+const previewDynamic = process.env.NEXT_PREVIEW_DYNAMIC === '1';
+
 /**
  * `yarn build` runs `next build --webpack`, not Next 16's default Turbopack,
  * for memory. Vercel builds the site on a machine with 4 cores and 8 GB, and
@@ -39,6 +44,22 @@ const IMAGE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  ...(previewDynamic
+    ? {
+        turbopack: { resolveAlias: { 'collections/server': './.source/dynamic.ts' } },
+        // Keep recently previewed pages compiled in dev instead of dropping them
+        // after Next's default 60s of inactivity (which forces a recompile next visit).
+        onDemandEntries: { maxInactiveAge: 30 * 60 * 1000, pagesBufferLength: 8 },
+      }
+    : {}),
+  // With -H 0.0.0.0, browsers still use the machine's actual IP for dev requests.
+  allowedDevOrigins: [
+    '127.0.0.1',
+    ...Object.values(networkInterfaces())
+      .flat()
+      .filter((entry) => entry?.family === 'IPv4' && !entry.internal)
+      .map((entry) => entry.address),
+  ],
   images: {
     // The floor for what the optimizer puts on `/_next/image` responses. Without
     // it the optimizer inherits the upstream `max-age=0` and re-validates every
@@ -52,6 +73,31 @@ const config = {
     // shedding roughly a third of their bytes; 75 stays for everything that has
     // not been looked at individually.
     qualities: [60, 75],
+  },
+  // Preview mode only: resolve the generated server collections from the
+  // on-demand (dynamic) collection entry point. Production builds never set
+  // NEXT_PREVIEW_DYNAMIC, so they keep using the static collections.
+  webpack(config, { webpack }) {
+    if (process.env.NEXT_PREVIEW_DYNAMIC === '1') {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(/^collections\/server$/, (resource) => {
+          resource.request = path.join(process.cwd(), '.source/dynamic.ts');
+        }),
+      );
+    }
+    return config;
+  },
+  async rewrites() {
+    if (process.env.NODE_ENV !== 'development') return [];
+    // Local previews can start while the translated clips are still being exported.
+    return {
+      fallback: [
+        {
+          source: '/home/:lang(zh|en|ja)/:name.:ext(mp4|webp)',
+          destination: '/home/:name.:ext',
+        },
+      ],
+    };
   },
   async headers() {
     return [
@@ -67,7 +113,24 @@ const config = {
     ];
   },
   async redirects() {
+    const legacyReactRedirects = [
+      {
+        source: '/react',
+        destination: '/narraleaf-react',
+        statusCode: 301,
+      },
+      {
+        source: '/react/:path*',
+        destination: '/narraleaf-react/:path*',
+        statusCode: 301,
+      },
+    ];
     const docsRedirects = [
+      {
+        source: '/projects',
+        destination: '/project',
+        permanent: true,
+      },
       // Team's pages lived under Studio's until they became a tab of their own.
       {
         source: '/docs/studio/team',
@@ -81,22 +144,12 @@ const config = {
       },
       {
         source: '/docs/narraleaf/project',
-        destination: '/project',
+        destination: '/docs/narraleaf-project',
         permanent: false,
       },
       {
         source: '/docs/narraleaf/project/:path*',
-        destination: '/project/:path*',
-        permanent: false,
-      },
-      {
-        source: '/docs/narraleaf-project',
-        destination: '/project',
-        permanent: false,
-      },
-      {
-        source: '/docs/narraleaf-project/:path*',
-        destination: '/project/:path*',
+        destination: '/docs/narraleaf-project/:path*',
         permanent: false,
       },
       {
@@ -132,6 +185,12 @@ const config = {
     ];
 
     return [
+      ...legacyReactRedirects,
+      ...legacyReactRedirects.map((redirect) => ({
+        ...redirect,
+        source: `/:lang(en|zh|ja)${redirect.source}`,
+        destination: `/:lang${redirect.destination}`,
+      })),
       ...docsRedirects,
       ...docsRedirects.map((redirect) => ({
         ...redirect,

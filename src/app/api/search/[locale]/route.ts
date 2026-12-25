@@ -4,7 +4,7 @@ import { findPath } from 'fumadocs-core/page-tree';
 import { type AdvancedIndex, initAdvancedSearch } from 'fumadocs-core/search/server';
 import { i18n, isLocale, type Locale } from '@/lib/i18n';
 import { searchDatabaseOptions } from '@/lib/search';
-import { source } from '@/lib/source';
+import { loadPageData, source } from '@/lib/source';
 
 /**
  * One language's docs search index, built and saved at build time so that no
@@ -39,25 +39,25 @@ function breadcrumbs(page: Page): string[] | undefined {
 }
 
 /** What `createFromSource` indexes for each page of one language. */
-function indexes(locale: Locale): AdvancedIndex[] {
-  return source
-    .getPages()
-    .filter((page) => page.locale === locale)
-    .map((page) => ({
-      id: page.url,
-      url: page.url,
-      title: page.data.title,
-      description: page.data.description,
-      structuredData: page.data.structuredData,
-      breadcrumbs: breadcrumbs(page),
-    }));
+async function indexes(locale: Locale): Promise<AdvancedIndex[]> {
+  const pages = source.getPages().filter((page) => page.locale === locale);
+  const data = await Promise.all(pages.map((page) => loadPageData(page.data)));
+
+  return pages.map((page, index) => ({
+    id: page.url,
+    url: page.url,
+    title: page.data.title,
+    description: page.data.description,
+    structuredData: data[index].structuredData,
+    breadcrumbs: breadcrumbs(page),
+  }));
 }
 
 export async function GET(_req: Request, { params }: RouteContext<'/api/search/[locale]'>) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const server = initAdvancedSearch({ indexes: indexes(locale), ...searchDatabaseOptions(locale) });
+  const server = initAdvancedSearch({ indexes: await indexes(locale), ...searchDatabaseOptions(locale) });
   const json = Buffer.from(JSON.stringify(await server.export()));
   const body = brotliCompressSync(json, {
     params: {

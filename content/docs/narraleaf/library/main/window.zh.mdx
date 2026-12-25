@@ -50,7 +50,7 @@ win.reload();
 win.toggleDevTools();
 ```
 
-当你需要更底层的 Electron 控制时，也可以调用 `loadURL`、`loadFile`、`show` 和 `setIcon`
+需要更底层的 Electron 控制时，可以调用 `loadURL`、`loadFile`、`show` 和 `setIcon`
 
 ## 窗口事件
 
@@ -99,7 +99,7 @@ const result = await requestMain<{ id: string }, { ok: boolean }>(
 
 ## 管理 Handlers
 
-当你需要检查或移除应用级 handler 时，使用 `isUserEventHandled` 和 `offUserEvent`
+需要检查或移除应用级 handler 时，使用 `isUserEventHandled` 和 `offUserEvent`
 
 ```ts
 if (win.isUserEventHandled("example:ping")) {

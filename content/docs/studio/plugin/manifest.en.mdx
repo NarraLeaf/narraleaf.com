@@ -29,7 +29,7 @@ description: Every field in manifest.json — the entries, the full contributes 
 | `manifestVersion` | yes | Always `2`. Version 1 is rejected. |
 | `id` | yes | Namespaced: `publisher.plugin-name`, lowercase, at least one dot. |
 | `name` | yes | Display name. |
-| `version` | yes | Semver (`1.0.0`), optionally with a prerelease or build suffix. |
+| `version` | yes | Semver (`1.0.0`), optionally with extra or build identifiers. |
 | `publisher` | no | Shown in the plugin list. |
 | `localized` | no | Translations of `name` and `description`, keyed by Studio locale code. The plain fields stay the plugin's identity — project files, command lines and built games name it by them. |
 | `icon` | no | Package-relative image path for the thumbnail beside the name in the Launcher: square, at least 64×64 and at most 512×512, at most 512 KB, `png`, `webp`, `jpg` or `jpeg`. Without one the name's monogram is drawn. |
@@ -211,7 +211,7 @@ Install permissions come in two families, and the split is the point.
 {
   "permissions": [
     { "kind": "filesystem", "path": "/absolute/path", "mode": "readwrite", "recursive": true },
-    { "kind": "api", "capability": "bash.execute" }
+    { "kind": "api", "capability": "storage.use" }
   ]
 }
 ```
@@ -219,7 +219,15 @@ Install permissions come in two families, and the split is the point.
 | Kind | Shape |
 | --- | --- |
 | `filesystem` | `{ path, mode: "read" \| "write" \| "readwrite", recursive }` — a real path string. |
-| `api` | `{ capability }` — currently only `bash.execute` is usable by a plugin. |
+| `api` | `{ capability }` — one of `bash.execute`, `network.request`, `secrets.use`, `agentTools.call` or `storage.use`. |
+
+The `api` capabilities mean:
+
+- `bash.execute`: the authorization check is connected; the current main-process handler does not implement this capability yet.
+- `network.request`: the main process sends requests to addresses the author allowed; credentials are sealed by the main process and injected as request headers.
+- `secrets.use`: credentials are sealed in the main process; the plugin can only check whether a value is stored and cannot read it.
+- `agentTools.call`: invokes Studio's agent tools; calls that change the project are confirmed one by one in a Studio window.
+- `storage.use`: stores JSON documents in machine-local storage, outside the project and version control, isolated by the current project and plugin.
 
 These affect the **studio** entry only. Grants are recorded per `pluginId@version`: an update that widens the granted set asks the author again, while one that widens nothing inherits the existing grant.
 

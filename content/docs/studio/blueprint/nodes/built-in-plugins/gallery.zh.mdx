@@ -3,7 +3,7 @@ title: Gallery
 description: Gallery 插件的节点，读取游戏鉴赏界面的内容（CG、回想、音乐与语音）以及玩家的解锁记录
 ---
 
-Gallery 插件用于游戏的鉴赏界面：CG 画廊、场景回想、音乐鉴赏和语音鉴赏。你在 Studio 的画廊编辑器里列出这些界面要放的内容，本页的节点把这份清单和玩家已解锁的部分合在一起，以行的形式给出，列表控件可以直接画出来。该插件出厂为禁用，参见[内置插件](/zh/docs/studio/blueprint/nodes/built-in-plugins#switching-a-plugin-on)
+Gallery 插件用于游戏的鉴赏界面：CG 画廊、场景回想、音乐鉴赏和语音鉴赏。作者在 Studio 的画廊编辑器里列出这些界面要放的内容，本页的节点把这份清单和玩家已解锁的部分合在一起，以行的形式给出，列表控件可以直接画出来。该插件出厂为禁用，参见[内置插件](/zh/docs/studio/blueprint/nodes/built-in-plugins#switching-a-plugin-on)
 
 <Figure
     src="/static/img/docs/studio/zh/node-gallery.webp"
@@ -16,14 +16,14 @@ Gallery 插件用于游戏的鉴赏界面：CG 画廊、场景回想、音乐鉴
 
 - **条目（entry）。** 鉴赏界面上的一项：一张 CG、一段回想、一张专辑或一组语音。每个条目都有一个**种类**：`cg`、`scene`、`music` 或 `voice`，在 Studio 里显示为 **CG**、**Recollection**、**Music** 和 **Voice**。种类决定条目属于哪一栏。节点卡片和引脚把条目叫作 artwork：卡上的 `Artwork` 字段、`artworkId` 引脚
 - **变体（variant）。** 条目中的一个成员：CG 的一张差分、回想的一张图、专辑的一首曲目、语音组的一句台词。玩家解锁的是变体。条目只要有任意一个变体解锁，就算已解锁
-- **封面。** 代表条目的那个变体：你加星的那个，没有就是第一个
+- **封面。** 代表条目的那个变体：作者加星的那个，没有就是第一个
 - **分组。** 跨所有种类的可选分类，用于标签栏。一个条目属于一个分组，或不属于任何分组
-- **锁定外观。** 条目锁定时，它的行带的是占位图而不是原图，名字换成锁定标题，描述、音频、语音和场景字段都为空。占位图是条目自己的，没有就用目录的默认占位图。锁定标题默认是 `???`；标题留空则显示真实名字
+- **锁定外观。** 条目锁定时，其行使用占位图而不是原图，名称显示为锁定标题，描述、音频、语音与场景字段均为空。占位图属于条目自身；未设置时使用目录的默认占位图。锁定标题默认为 `???`；标题留空时显示真实名称
 - **隐藏条目。** 标为隐藏的条目在玩家解锁之前不出现在 `Get Gallery` 的行里，也不计入进度总数，因此秘密条目不会显示成一个空位
 
 启用插件后，活动栏里有一个**画廊**工具，列出所有条目。选择其中一个条目，或点击工具标题栏上的展开按钮，会以标签页打开画廊编辑器
 
-编辑器按种类分栏。添加按钮随栏目变化：**Import CGs** 为每张选中的图片建一个条目，**Import Tracks** 把选中的曲目做成一张专辑，**Add Recollection** 和 **Add Voice Lines** 建一个空条目，场景或台词在检查器里选。分组是栏目下方的标签；**New group** 新建一个。检查器编辑条目的名字、描述、分组和变体，设置它是 **Shown as a locked slot** 还是 **Hidden until unlocked**，以及它自己的锁定占位图。标题栏上的 **How locked entries look in game** 按钮设置目录的 **Default placeholder** 和 **Locked title**
+编辑器按种类分栏。添加按钮随栏目变化：**Import CGs** 为每张选中的图片建一个条目，**Import Tracks** 把选中的曲目做成一张专辑，**Add Recollection** 和 **Add Voice Lines** 建一个空条目，场景或台词在检查器里选。分组是栏目下方的标签；**New group** 新建一个。检查器编辑条目的名字、描述、分组和变体，设置它是 **Shown as a locked slot** 还是 **Hidden until unlocked**，以及它自身的锁定占位图。标题栏上的 **How locked entries look in game** 按钮设置目录的 **Default placeholder** 和 **Locked title**
 
 目录随项目保存，并打包进游戏
 
@@ -31,18 +31,18 @@ Gallery 插件用于游戏的鉴赏界面：CG 画廊、场景回想、音乐鉴
 
 ## 解锁 [#unlocking]
 
-变体靠什么解锁取决于它的种类。未选中任何内容时，编辑器的检查器也会为每一栏写明这一点
+变体的解锁方式取决于其种类。未选择任何内容时，检查器会为每一栏说明解锁方式
 
 | 种类 | 解锁方式 |
 | --- | --- |
 | CG | 只有 `Unlock Gallery` 或 `Unlock Whole Gallery`|
 | Recollection | 玩家进入条目的场景。条目的所有变体一起解锁|
-| Music | 剧情播放该曲目：`/bgm` 或 `/sound` 行，或场景开始时它自己的背景音乐。页面音乐，以及 Page 用 `Play Page Music` 或 `Play Sound` 播放的音频都不算，所以音乐鉴赏界面自己的播放器解锁不了曲目|
+| Music | 剧情播放该曲目：`/bgm` 或 `/sound` 行，或场景开始时自身的背景音乐。页面音乐以及 Page 通过 `Play Page Music` 或 `Play Sound` 播放的音频均不计入，因此音乐鉴赏界面的播放器无法解锁曲目 |
 | Voice | 玩家读完该变体所选自的那一句剧情台词|
 
-解锁记录保存在玩家的持久数据中，和[持久变量](/zh/docs/studio/blueprint/variables#持久变量)放在一起，不在任何存档文件里。开始新游戏不会重置它，读档也不会改变它。`Lock Whole Gallery` 会清空它。在 Studio 里，**重置玩家数据**会为开发模式或预览清空它，连同它们的存档
+解锁记录保存在玩家的持久数据中，和[持久变量](/zh/docs/studio/blueprint/variables#持久变量)放在一起，不在任何存档文件里。开始新游戏不会重置它，读档也不会改变它。`Lock Whole Gallery` 会清空它。在 Studio 中，**重置玩家数据**会清空开发模式或预览的解锁记录，并一并清空其存档
 
-解锁记录保存的是变体 id，由编辑器分配；还没有变体的条目保存的是条目自己的 id。重命名或调整变体顺序不影响它的解锁；删掉一个变体再加回同一张图，得到的是一个新变体，从锁定状态开始
+解锁记录保存的是变体 id，由编辑器分配；尚无变体的条目保存条目自身的 id。重命名或调整变体顺序不影响解锁；删除一个变体后再添加同一张图，会得到新变体并处于锁定状态
 
 还没有变体的条目作为整体解锁和锁定：进入回想条目的场景、`Unlock Gallery`、`Lock Gallery` 和 `Unlock Whole Gallery` 都作用于它。回想条目创建时没有图，进入它的场景时即使还没有图也会解锁，之后加入的图对这名玩家都算已解锁
 
@@ -50,10 +50,10 @@ Gallery 插件用于游戏的鉴赏界面：CG 画廊、场景回想、音乐鉴
 
 - **每个节点都有 exec 引脚。** 没有一个是 `Pure`，Blueprint Value 也一个都不提供。在事件图里运行它们，把结果交给列表或变量。除 `Get Gallery Groups` 外都是 `Latent`
 - **连线的引脚优先于卡片。** `artworkId`、`variantId` 和 `groupId` 带着非空字符串时，会覆盖卡上的 `Artwork`、`Variant` 和 `Group`。卡片在编写时按名字挑选；引脚接收行里带的 id，玩家点击的那一行就是这样驱动查看器的
-- **行已经处理好锁定。** 锁定状态在每一行内部就已应用，条目模板拿到什么画什么，不会因为疏忽露出锁定条目的原图
-- **行直接喂给列表。** 把 `entries` 接到 [`Set List Content`](/zh/docs/studio/blueprint/nodes/list#set-list-content)，并在 List 的**编辑内容**中把**结构**设为**画廊条目**、**画廊变体**或**画廊分组**（见[列表](/zh/docs/studio/workspace/ui-editor#lists)）。条目模板中的控件随后按名称选择字段，蓝图中用 [`Get Field`](/zh/docs/studio/blueprint/nodes/data#get-field) 读取字段。画廊插件启用时这些结构才可用
-- **找不到条目时节点失败。** 卡上没有选条目、`artworkId` 也没有接值时，节点以 `Pick a gallery artwork` 失败。目录里没有的 id 以 `Gallery artwork not found: <id>` 失败
-- **运行的地方。** 在编辑器画布中，节点读取你正在编辑的目录，什么都没解锁，解锁和锁定都不产生任何变化。在开发模式、预览和构建出的游戏中，节点读取打包进游戏的目录
+- **行已经处理好锁定。** 锁定状态已在每一行内部应用，条目模板按传入行绘制，不会因疏忽显示锁定条目的原图
+- **将行直接传递给列表。** 把 `entries` 接到 [`Set List Content`](/zh/docs/studio/blueprint/nodes/list#set-list-content)，并在 List 的**编辑内容**中把**结构**设为**画廊条目**、**画廊变体**或**画廊分组**（见[列表](/zh/docs/studio/workspace/ui-editor#lists)）。条目模板中的控件随后按名称选择字段，蓝图中用 [`Get Field`](/zh/docs/studio/blueprint/nodes/data#get-field) 读取字段。画廊插件启用时这些结构才可用
+- **找不到条目时节点失败。** 卡片未选择条目且 `artworkId` 未连接值时，节点以 `Pick a gallery artwork` 失败。目录中不存在的 id 以 `Gallery artwork not found: <id>` 失败
+- **运行位置。** 在编辑器画布中，节点读取作者正在编辑的目录，不会解锁任何内容，解锁与锁定操作均不产生效果。在开发模式、预览与构建出的游戏中，节点读取打包进游戏的目录
 - **游戏里没有目录时。** 游戏没有带画廊目录（项目从未保存过目录）时，插件会记录一次 `No gallery catalog was published with this game.`。`Get Gallery` 和 `Get Gallery Groups` 返回空数组，`Get Gallery Progress` 返回全零，所有指定条目的节点都会失败
 
 ## Get Gallery
@@ -98,6 +98,8 @@ Get Gallery（获取画廊）把目录中的条目按编辑器里的顺序作为
 | `durationSec` | 已知时为秒数，否则为 `0`。从项目语音录音中选的台词带有时长；导入的曲目不带|
 | `voiceUnitId` | `voice`：当前显示台词的 voice id，用于 [`Play Voice`](/zh/docs/studio/blueprint/nodes/voice#play-voice)。锁定时为空|
 | `lineText` | `voice`：当前显示台词在选取时的文字，用作字幕。锁定时为空|
+| `lyrics` | `music`：当前显示曲目的歌词，保留换行。锁定时或其他种类为空|
+| `annotation` | `music`：当前显示曲目的简短注解。锁定时或其他种类为空|
 | `storyId`、`sceneId`、`startBlockId` | `scene`：[`Start Game`](/zh/docs/studio/blueprint/nodes/game#start-game) 从哪里重播。锁定时为空。画廊编辑器只设置故事和场景，所以 `startBlockId` 为空|
 
 ## Get Gallery Variants
@@ -138,6 +140,8 @@ Get Gallery Variants（获取画廊变体）把一个条目的变体按编辑器
 | `durationSec` | 已知时为秒数，否则为 `0`|
 | `voiceUnitId` | 台词的 voice id，用于 `Play Voice`。锁定时为空|
 | `lineText` | 选取时那一句台词的文字，用作字幕。锁定时为空|
+| `lyrics` | `music`：该曲目的歌词，保留换行。锁定时或其他种类为空|
+| `annotation` | `music`：该曲目的简短注解。锁定时或其他种类为空|
 
 ## Get Gallery Groups
 
@@ -196,7 +200,7 @@ Unlock Gallery（解锁画廊）解锁条目的一个变体；没有指定变体
 | `Artwork` | 条目，按名字选择|
 | `Variant` | 该条目的一个变体。留空（**All variants**）解锁全部变体|
 
-不属于该条目的变体 id 不会改变任何东西
+不属于该条目的变体 id 不会改变任何内容
 
 ## Lock Gallery
 

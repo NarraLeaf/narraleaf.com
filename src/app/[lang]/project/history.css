@@ -1,0 +1,335 @@
+.ph-history > ol {
+  position: relative;
+  text-align: left;
+  display: grid;
+  margin: 48px 0 0;
+  padding: 0;
+  border-top: 1px solid #243540;
+  list-style: none;
+}
+
+.ph-history > ol > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 10rem 32px minmax(0, 1fr) auto;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 0;
+  border-bottom: 1px solid #243540;
+  color: #c4d4df;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.ph-history > ol > li:not(:last-child)::before {
+  position: absolute;
+  top: 26px;
+  bottom: -26px;
+  left: calc(10rem + 15px);
+  width: 2px;
+  background: #344050;
+  content: '';
+}
+
+.ph-history > ol > li::after {
+  position: absolute;
+  top: 24px;
+  left: calc(10rem + 8px);
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #080a0c;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px #344050;
+  content: '';
+}
+
+.ph-history > ol > li > strong {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.ph-tl-body {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.ph-history > ol > li > [data-product] {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  margin-left: 20px;
+  padding: 4px 10px;
+  border: 1px solid #344050;
+  border-radius: 999px;
+  background: #1b3442;
+  color: #9eeaff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ph-log {
+  margin-top: 20px;
+}
+
+.ph-log > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 0;
+  color: var(--accent);
+  font-size: 13px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ph-log-arrow {
+  width: 16px;
+  height: 16px;
+}
+
+.ph-log > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ph-log > summary:hover {
+  color: #f8fbfc;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ph-log-arrow-open {
+  display: none;
+}
+
+.ph-log[open] .ph-log-arrow-open {
+  display: block;
+}
+
+.ph-log[open] .ph-log-arrow-closed {
+  display: none;
+}
+
+.ph-log-body {
+  width: min(100%, 820px);
+  max-height: min(70svh, 720px);
+  margin: 26px auto 0;
+  padding: 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: break-word;
+  border: 1px solid #344050;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 10px 30px #00000029;
+  color: #c4d4df;
+  font-size: 15px;
+  line-height: 1.8;
+  scrollbar-gutter: stable;
+}
+
+.ph-log-body:focus-visible {
+  outline: 2px solid #69daf8;
+  outline-offset: 4px;
+}
+
+.ph-log-body :is(h3, p, ul) {
+  max-width: 72ch;
+  margin: 0;
+}
+
+.ph-log-body h3 {
+  margin: 28px 0 10px;
+  color: #f8fbfc;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ph-log-body h3:first-child {
+  margin-top: 0;
+}
+
+.ph-log-body p {
+  margin: 10px 0;
+}
+
+.ph-log-body ul {
+  margin: 10px 0 0;
+  padding-left: 1.25em;
+}
+
+.ph-log-body li {
+  margin: 8px 0;
+}
+
+.ph-log-body strong {
+  color: #f8fbfc;
+  font-weight: 600;
+}
+
+.ph-log-body code {
+  color: #9eeaff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 0.92em;
+}
+
+.ph-community-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(36px, 6vw, 80px);
+  align-items: center;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid #344050;
+  border-radius: 16px;
+  background: #111a24;
+  box-shadow: 0 10px 30px #00000029;
+  text-align: left;
+}
+
+.ph-principles > p {
+  max-width: 58ch;
+  margin: 18px 0 0;
+  color: #c4d4df;
+  font-size: 16px;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.ph-principles {
+  text-align: left;
+}
+
+.ph-principles .text-link {
+  display: inline-flex;
+  width: fit-content;
+  justify-content: flex-start;
+  margin-top: 10px;
+  margin-left: 0;
+}
+
+.ph-index {
+  display: grid;
+  gap: 18px;
+}
+
+.leaf-home .ph-index-group {
+  padding: clamp(22px, 2.4vw, 30px);
+}
+
+.leaf-home .ph-index-group h3 {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', LeafOPPO, 'PingFang SC', 'Microsoft YaHei', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ph-index-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.ph-legacy {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid #243540;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.ph-legacy .text-link {
+  flex: 0 0 auto;
+  min-height: 36px;
+  margin-left: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 820px) {
+  .ph-community-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ph-history > ol {
+    margin-top: 28px;
+  }
+
+  .ph-history > ol > li {
+    grid-template-columns: 4.6rem 24px minmax(0, 1fr);
+    gap: 0;
+    font-size: 14px;
+  }
+
+  .ph-history > ol > li:not(:last-child)::before {
+    top: 30px;
+    left: calc(4.6rem + 11px);
+  }
+
+  .ph-history > ol > li::after {
+    top: 28px;
+    left: calc(4.6rem + 4px);
+    width: 14px;
+    height: 14px;
+  }
+
+  .ph-history > ol > li > strong {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    font-size: 12.5px;
+  }
+
+  .ph-tl-body {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .ph-history > ol > li > [data-product] {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: start;
+    margin: 8px 0 0;
+    font-size: 10px;
+  }
+
+  .ph-log > summary {
+    font-size: 12px;
+  }
+
+  .ph-log-body {
+    padding: 20px;
+  }
+
+  .ph-legacy .text-link {
+    font-size: 12px;
+  }
+}

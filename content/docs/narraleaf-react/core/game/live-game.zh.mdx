@@ -1,4 +1,4 @@
-﻿---
+---
 title: "LiveGame"
 description: LiveGame 的开始、存读档、撤销重做、历史记录、截图、全屏与快进方法
 ---
@@ -99,7 +99,7 @@ game.getLiveGame().deserialize(savedGame, { requireMatchingStory: true });
 
 序列化当前游戏状态
 
-你可以使用此方法将游戏状态保存到文件或数据库中
+可使用此方法将游戏状态保存到文件或数据库
 
 存档会记录故事 hash。游戏仍可读取旧故事写出的存档；需要严格一致时，可以比较 `save.meta.storyHash` 与 `liveGame.story.hash()`，或在读取时使用上面的选项
 
@@ -747,7 +747,7 @@ useEffect(() => {
 </Steps>
 
 <Callout type="warning">
-    **实验性，只读。** 这套接口是给"观察一局游戏怎么跑"的工具用的。不要用它驱动剧情逻辑，也不要把它报告的东西存下来——存档格式是 [serialize](#serialize)
+    **只读监控接口。** 该接口用于观察运行中的游戏状态，不应驱动剧情逻辑。需要持久化时请使用 [serialize](#serialize)
 </Callout>
 
 ### getCurrentActionId
@@ -802,5 +802,5 @@ root.frames[0]?.branches?.[0]?.loop?.counter;
 </Steps>
 
 <Callout type="warning">
-    **实验性，只读。** 这个形状是为方便阅读而做的投影，不是稳定性契约，可能在没有大版本变更的情况下改变。永远不要序列化快照——存档请用 [serialize](#serialize)
+    **只读快照。** 该结构用于调用栈与调试面板展示，不属于存档格式。需要持久化时请使用 [serialize](#serialize)
 </Callout>

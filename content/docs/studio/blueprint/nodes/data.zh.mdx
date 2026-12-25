@@ -3,7 +3,7 @@ title: 数据
 description: 常量、类型转换、类型判断，以及构成一张图所需的全部字符串、数组、对象和 JSON 操作
 ---
 
-Data 承载蓝图参与运算的值。需要一个常量、值的类型不对，或者要拆解字符串、数组、JSON 文档时，都用它。这里几乎没有节点带执行引脚——Data 节点由连到它输出端的一方读取。`Memo` 是唯一的例外，它在本页末尾自己解释
+Data 承载蓝图参与运算的值。在需要常量、类型转换，或需要拆解字符串、数组与 JSON 文档时使用这些节点。这里几乎没有节点带执行引脚，Data 节点由连接到其输出端的一方读取。`Memo` 是唯一例外，在本页末尾单独说明
 
 <Figure
     src="/static/img/docs/studio/zh/node-data.webp"
@@ -58,22 +58,22 @@ Data 承载蓝图参与运算的值。需要一个常量、值的类型不对，
 
 其它分类的类型也只在同样的地方放宽：`element`能接到任意`element:nl.…`引脚上、也能反过来，`element`类引脚与`any`则在两个方向上都接不上；`ImageAsset`与`string`都能接进`ImageAsset|null`输入
 
-其余一律拒绝，包括那些作者以为能反过来用的：
+其余组合一律拒绝，包括作者可能认为可反向使用的组合：
 
 - **`json` → `array`、`json` → `Rect`。** 每一条放宽规则都只单向成立。一个任意对象并不是一个矩形
-- **`json` → 结构。** 字段未声明的对象（例如`Parse JSON`的结果）不能接到`Get Field`上，请用`Get JSON Field`读取
-- **`float` → `integer`。** 插一个`To Integer`，它向零截断
+- **`json` → 结构。** 字段未声明的对象（例如`Parse JSON`的结果）不能接到`Get Field`上，应使用`Get JSON Field`读取
+- **`float` → `integer`。** 应插入 `To Integer`，它会向零截断
 - **`string` → `integer`或`float`。** 插`Parse Int`、`Parse Float`、`To Integer`或`To Float`
 - **`boolean` → `string`、`json` → `string`。** 只有数字会隐式转成文本。插`To String`或`Stringify JSON`
-- **`string`、`integer`、`float`、`boolean` → `json`。** 只有`array`和`Rect`能隐式接进`json`输入。插`To JSON`
-- **`RGBAColor` → `json`、`Vector2D` → `json`。** 它们是各自独立的结构化类型，不是 JSON 文档。要拆开就用`Break Vector2D`，要造文档就用`Make Object`
+- **`string`、`integer`、`float`、`boolean` → `json`。** 只有 `array` 与 `Rect` 能隐式连接到 `json` 输入。应插入 `To JSON`
+- **`RGBAColor` → `json`、`Vector2D` → `json`。** 它们是独立的结构化类型，不是 JSON 文档。需要拆解时使用 `Break Vector2D`，需要构造文档时使用 `Make Object`
 
 <Callout type="info">
-`Rect` → `json` 是给 `Rect` 成为独立类型之前写下的图留的。那时 `Rect` 常量和 `Get Bounds` 发布的都是 `json`，所以当年写下的矩形至今仍能接进 `Get JSON Field` 并继续工作。`Vector2D` 从来就不是 `json` 引脚，因此保持窄口
+`Rect` → `json` 用于兼容 `Rect` 成为独立类型之前创建的蓝图。当时 `Rect` 常量与 `Get Bounds` 发布的都是 `json`，因此旧蓝图中的矩形仍可连接到 `Get JSON Field` 并继续工作。`Vector2D` 从未是 `json` 引脚，因此保持严格限制
 </Callout>
 
 <Callout type="info">
-`array`能接进`json`输入，反过来永远不行。一个恰好装着数组的`json`值（`Parse JSON`、`Get JSON Field`）不能接到`Array Length`或 List 的`Set List Content`这类`array`输入上。[Flow](/zh/docs/studio/blueprint/nodes/flow)里的`For Each`收`json`，所以遍历仍然可行；`Array …`节点则不行
+`array` 可连接到 `json` 输入，反向则始终不允许。一个恰好包含数组的 `json` 值（来自 `Parse JSON` 或 `Get JSON Field`）不能连接到 `Array Length` 或 List 的 `Set List Content` 等 `array` 输入。[Flow](/zh/docs/studio/blueprint/nodes/flow) 中的 `For Each` 接受 `json`，因此仍可遍历；`Array …` 节点则不行
 </Callout>
 
 <Callout type="info">
@@ -82,21 +82,21 @@ Data 承载蓝图参与运算的值。需要一个常量、值的类型不对，
 
 ## 约定
 
-- **这里除一个之外都是纯节点。** 没有执行引脚可连，所以 Data 节点不可能落在执行线路上。它的输出在下游读取时才计算，下一次读取时重新计算。`Memo` 是例外：它是执行节点，因为把一个值按住不动恰恰是纯节点做不到的事
+- **这里除一个之外都是纯节点。** 没有执行引脚可连，所以 Data 节点不可能落在执行线路上。它的输出在下游读取时才计算，下一次读取时重新计算。`Memo` 是例外：它是执行节点，因为把一个值按住不动恰恰是纯节点无法做到的事
 - **Blueprint Value 图接受它们全部**，`Memo` 也在内
 - **不存在原地修改。** 写入类节点在输出引脚上给出一个新值，输入原封不动
-- **只有`string`、`integer`、`float`、`boolean`引脚支持卡片内联输入。** `json`和`array`输入没有卡片编辑器，请接一个`JSON`常量或`Make Object` / `Make Array`节点
+- **只有 `string`、`integer`、`float`、`boolean` 引脚支持卡片内联输入。** `json` 与 `array` 输入没有卡片编辑器，应连接一个 `JSON` 常量或 `Make Object` / `Make Array` 节点
 - **输入未连线不算错误。** 它读取该引脚的卡片内联值，没有内联值时读到空；各节点自行归一：缺失的数组读作空数组，缺失的字符串读作`""`，缺失的数字读作`0`
-- **一条纯节点链最多解析 32 层。** 超过之后读取静默地什么都取不到
-- **部分节点在创建浮窗中按组列出。** 浏览创建浮窗时，以下每组合为一行：[常量](#常量)中从`String`到`Rect`的节点（**字面量**），[转换](#转换)中从`To String`到`To JSON`的节点（**转换类型**），[类型判断](#类型判断)中从`Is String`到`Is Null`的节点（**判断类型**），`Trim`、`Trim Start`和`Trim End`（**去除空白**），`To Upper Case`、`To Lower Case`和`Capitalize`（**转换大小写**），`Replace`和`Replace All`（**替换文本**），以及`Pad Start`和`Pad End`（**填充文本**）。搜索时每个节点按自己的名称列出；已放置的卡片可用标题旁的 ▾ 切换为同组的其他节点。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
+- **一条纯节点链最多解析 32 层。** 超过后读取会静默失败
+- **部分节点在创建浮窗中按组列出。** 浏览创建浮窗时，以下每组合为一行：[常量](#常量)中从`String`到`Rect`的节点（**字面量**），[转换](#转换)中从`To String`到`To JSON`的节点（**转换类型**），[类型判断](#类型判断)中从`Is String`到`Is Null`的节点（**判断类型**），`Trim`、`Trim Start`和`Trim End`（**去除空白**），`To Upper Case`、`To Lower Case`和`Capitalize`（**转换大小写**），`Replace`和`Replace All`（**替换文本**），以及`Pad Start`和`Pad End`（**填充文本**）。搜索时每个节点按自身的名称列出；已放置的卡片可用标题旁的 ▾ 切换为同组的其他节点。见[同类节点](/zh/docs/studio/blueprint/nodes#node-families)
 
 <Callout type="warn">
-`Array Push`、`Set JSON Field`、`Remove JSON Field`，以及本页所有写入类节点，交给你的都是一个**新**值，输入保持不动。只把`Get Var → Array Push`连起来什么也不会发生——你必须把结果再连回`Set Var`。参见 [变量](/zh/docs/studio/blueprint/variables)
+`Array Push`、`Set JSON Field`、`Remove JSON Field`，以及本页所有写入类节点，交给作者的都是一个**新**值，输入保持不动。只把`Get Var → Array Push`连起来不会产生任何效果——作者必须把结果再连回`Set Var`。参见 [变量](/zh/docs/studio/blueprint/variables)
 </Callout>
 
 ## 常量
 
-常量节点有一个输出引脚和一个卡片字段。类型由你选的节点固定下来，图的其余部分才因此能做类型检查
+常量节点有一个输出引脚和一个卡片字段。类型由作者选的节点固定下来，图的其余部分才因此能做类型检查
 
 ### String
 
@@ -166,7 +166,7 @@ Boolean（布尔值）常量
 
 `blueprint.data.nullLiteral` · Pure
 
-Null（空值）是唯一没有卡片字段的常量——`null`没有什么可配置的。它的输出类型是`json`，因此能接到任何`json`或`any`输入
+Null（空值）是唯一没有卡片字段的常量，`null` 没有可配置字段。它的输出类型是`json`，因此能接到任何`json`或`any`输入
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -186,13 +186,13 @@ Null（空值）是唯一没有卡片字段的常量——`null`没有什么可�
 
 | 字段 | 含义 |
 | --- | --- |
-| `value` | 以树形方式编辑的文档。写入的一切都是 JSON-safe 值|
+| `value` | 以树形方式编辑的文档。写入内容均为 JSON-safe 值|
 
 ### Color
 
 `blueprint.data.colorLiteral` · Pure
 
-Color（颜色）用颜色选择器编辑，并以 8 位 RGBA hex 显示。输出永远是归一化后的`{ r, g, b, a }`记录——`r`、`g`、`b`为字节，`a`取值`0`到`1`
+Color（颜色）用颜色选择器编辑，并以 8 位 RGBA hex 显示。输出始终是归一化后的`{ r, g, b, a }`记录——`r`、`g`、`b`为字节，`a`取值`0`到`1`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -240,7 +240,7 @@ Vector2D（二维向量）常量
 
 `blueprint.data.numberLiteral` · Pure
 
-Number（数字）是旧版数字常量，已从创建浮窗隐藏，无法加进新图。它仍然注册着，好让旧图继续解析。请用`Float`
+Number（数字）是旧版数字常量，已从创建浮窗隐藏，无法加进新图。它仍然注册着，以便旧图继续解析。应使用`Float`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -270,7 +270,7 @@ Literal（字面量）是旧版无类型常量，同样从创建浮窗隐藏。�
 
 ## 转换
 
-连接规则会把你引向这几个节点。它们都不会失败：读不出来的输入产出该类型的零值，而不是报错
+连接规则会把作者引向这几个节点。它们都不会失败：读不出来的输入产出该类型的零值，而不是报错
 
 ### To String
 
@@ -373,7 +373,7 @@ Parse Float（解析浮点数）
 
 ## 类型判断
 
-每个都接收`any`，回答关于实际到达的那个值的一个问题——这就是你弄清`json`或`any`引脚里究竟装着什么的办法
+每个都接收`any`，回答关于实际到达的那个值的一个问题——这就是作者确定`json`或`any`引脚里究竟装着什么的办法
 
 ### Is String
 
@@ -445,7 +445,7 @@ Is Array（是否为数组）
 
 `blueprint.data.notNull` · Pure
 
-`Is Null`的取反，省得你再挂一个`Not`
+`Is Null`的取反，省得作者再挂一个`Not`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -656,7 +656,7 @@ Ends With（以……结尾）
 
 `blueprint.string.indexOf` · Pure
 
-从`start`向后查找，找不到给出`-1`。`start`会被夹进字符串范围，所以越界的值只是从头或从尾开始找，而不会失败
+从 `start` 向后查找，未找到时返回 `-1`。`start` 会被限制到字符串范围内，因此越界值只会从开头或末尾开始查找，而不会失败
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -819,7 +819,7 @@ Pad End（尾部填充）
 
 `blueprint.string.matchesRegex` · Pure
 
-`pattern`是正则表达式本体，不带分隔符也不带 flag。编译不了的表达式给出`false`，而不是抛错
+`pattern`是正则表达式本体，不带分隔符也不带 flag。编译不了的表达式给出`false`，而不是抛出错误
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -852,7 +852,7 @@ Pad End（尾部填充）
 
 ## 数组
 
-这里每个节点都把`array`输入当数组读，不是数组时替换为空数组，所以不会抛错。每个写入类节点都在`result`上返回一个新数组
+这里每个节点都把`array`输入当数组读，不是数组时替换为空数组，所以不会抛出错误。每个写入类节点都在`result`上返回一个新数组
 
 各项类型已知时（例如`Get Endings`给出的结局），返回数组的节点返回同一类型，`Array Get`、`Array First`、`Array Last`和`Array Find By Key`返回该类型的一项：对结局使用`Array Filter By Key`得到结局，`Array First`得到一个结局。`Array Concat`取`a`的类型
 
@@ -1042,7 +1042,7 @@ Array Length（数组长度）
 
 `blueprint.collection.arrayUnique` · Pure
 
-丢掉后出现的重复项，保留每一种的第一个。比较方式与`Equal`相同，所以字段相同的两个对象算作同一项
+移除后出现的重复项，仅保留每项的第一个。比较方式与 `Equal` 相同，因此字段相同的两个对象视为同一项
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -1053,13 +1053,13 @@ Array Length（数组长度）
 
 `blueprint.collection.arrayRange` · Pure
 
-从 `start` 开始的 `count` 个数字，每个比前一个多 `step`。当一页要画 N 个东西、而那些数字本身就是内容时，需要的就是这个数组
+从 `start` 开始的 `count` 个数字，每个比前一个多 `step`。当一页需要绘制 N 个对象、而这些数字本身就是内容时，需要使用该数组
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `start` | in · data | `integer` | 可填字面量。默认 `0` |
 | `count` | in · data | `integer` | 可填字面量。会被夹到 `0`–`10000` |
-| `step` | in · data | `integer` | 可填字面量。默认 `1`；`step` 为 `0` 时按 `1` 读——否则那会是 `count` 份 `start`，一个披着 range 外形却永远不前进的循环 |
+| `step` | in · data | `integer` | 可填字面量。默认 `1`；`step` 为 `0` 时按 `1` 读取，否则会产生 `count` 份 `start`，形成一个仅具有 range 外形、永不递增的循环 |
 | `result` | out · data | `array<integer>` | |
 
 ### Array Find By Key
@@ -1093,9 +1093,9 @@ Array Length（数组长度）
 
 `blueprint.collection.arraySort` · Pure
 
-按记录的某个字段排序。这三个按键节点收的是字段名而不是比较函数，因为比较函数是一个函数值，而按记录的某个字段排序才是列表真正需要的东西。
+按记录的某个字段排序。这三个按键节点接收字段名而不是比较函数，因为比较函数属于函数值，而按记录字段排序才是列表实际需要的能力
 
-数字按数字比，布尔按 `false` 在前、`true` 在后比，其余按文本比，用运行时排列字符串的那套次序。字段缺失、为 `null` 或为 `""` 的项在**两个方向上**都排到最后，相持时保持原有先后。`key` 为空时原样返回
+数字按数字比，布尔按 `false` 在前、`true` 在后比，其余按文本比较，采用运行时字符串排序规则。字段缺失、为 `null` 或为 `""` 的项在**两个方向上**都排到最后，相持时保持原有先后。`key` 为空时原样返回
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -1108,7 +1108,7 @@ Array Length（数组长度）
 
 `blueprint.data.jsonArrayLength` · Pure
 
-`Array Length`的旧名字，在创建浮窗中隐藏，保留下来让已有的图继续解析。输入不是数组时给出`0`。新图请用`Array Length`
+`Array Length`的旧名字，在创建浮窗中隐藏，保留下来让已有的图继续解析。输入不是数组时给出`0`。新图应使用`Array Length`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -1131,7 +1131,7 @@ Array Length（数组长度）
 | **NVL 行** | `index`、`nametag`、`isActive` | 游戏 UI 中 NVL 列表的行 |
 | **确认按钮** | `id`、`text`、`index`、`disabled` | `Show Confirm` 打开页面时传入的按钮 |
 
-各字段的含义写在给出该结构的节点下。插件可以声明自己的节点给出的结构，例如画廊插件的**画廊条目**，见[清单](/zh/docs/studio/plugin/manifest#structs)。List 的行采用**编辑内容**中设置的结构，可以是上表中的结构，也可以是为该 List 填写的字段，见[列表](/zh/docs/studio/workspace/ui-editor#lists)
+各字段的含义写在给出该结构的节点下。插件可声明其节点提供的结构，例如画廊插件的**画廊条目**，见[清单](/zh/docs/studio/plugin/manifest#structs)。List 的行采用**编辑内容**中设置的结构，可以是上表中的结构，也可以是为该 List 填写的字段，见[列表](/zh/docs/studio/workspace/ui-editor#lists)
 
 - **类型沿连线传递。** 数组节点把项的类型传下去，见[数组](#数组)。[Flow](/zh/docs/studio/blueprint/nodes/flow#for-each) 中的`For Each`给出所遍历数组的一项。List 节点和条目事件头给出、接收该 List 结构的行，见 [List](/zh/docs/studio/blueprint/nodes/list#约定)
 - **字段的类型就是引脚的类型。** 字符串字段为`string`，数字为`float`，布尔值为`boolean`，图片为`ImageAsset|null`，颜色为`RGBAColor`，JSON 为`json`
@@ -1155,16 +1155,16 @@ Array Length（数组长度）
 | --- | --- |
 | `Field` | 要读取的字段，从连到**对象**的结构的字段中选择。结构中已不存在的字段仍留在列表中，显示为**字段“…”已缺失** |
 
-- **保留第一次连入的结构。** 此后**对象**只接受该结构，连线断开后也一样。要读取其他结构，请另加一个`Get Field`
-- **在 List 的行中，对象可以不连接。** 此时节点读取正在绘制的那一行，卡片显示**对象 · 当前行**。可以读到行的位置与 [List](/zh/docs/studio/blueprint/nodes/list#约定) 中所列相同：List 项模板中元素的蓝图、List 自己的条目事件头，以及组件定义
+- **保留第一次连入的结构。** 此后**对象**只接受该结构，连线断开后也一样。要读取其他结构，应另加一个 `Get Field`
+- **在 List 的行中，对象可以不连接。** 此时节点读取正在绘制的那一行，卡片显示**对象 · 当前行**。可以读到行的位置与 [List](/zh/docs/studio/blueprint/nodes/list#约定) 中所列相同：List 项模板中元素的蓝图、List 自身的条目事件头，以及组件定义
 - **在其他位置不连接时，读不到值。** 卡片报告**对象**未连接。保留了结构、连线已断开的`Get Field`也读不到值，不会改为读取当前行
-- **字段未声明的对象**接不上，请用`Get JSON Field`读取
+- **字段未声明的对象**接不上，应使用`Get JSON Field`读取
 
 该节点原名**获取条目字段**（Get Item Field），只能读取 List 的行。类型 id 没有变化，已有的图仍保留该节点，在行中未连接的节点照旧读取当前行
 
 ## 几何
 
-`Vector2D` 与 `Rect` 是结构化类型而不是 JSON 文档，因此要用它们自己的节点来构造和拆解，而不是 `Get JSON Field`。每个输入收到非数字都读作 `0`
+`Vector2D` 与 `Rect` 是结构化类型而不是 JSON 文档，因此应使用各自的节点来构造和拆解，而非 `Get JSON Field`。每个输入收到非数字都读作 `0`
 
 ### Make Vector2D
 
@@ -1200,7 +1200,7 @@ Array Length（数组长度）
 | `height` | in · data | `float` | 可填字面量 |
 | `value` | out · data | `Rect` | |
 
-负的 `width` 或 `height` 会被归一而不是保留：原点移过去、边长取正，于是你拿到的就是你画出来的那个矩形
+负的 `width` 或 `height` 会被归一而不是保留：原点移过去、边长取正，于是作者拿到的就是作者画出来的那个矩形
 
 ### Break Rect
 
@@ -1227,7 +1227,7 @@ Array Length（数组长度）
 
 ## 对象
 
-`Object Keys` 与 `Object Values` 读取对象的顶层，`Object Merge` 合并两个对象。写入或删除字段请用下方 JSON 一节的 `Set JSON Field` 或 `Remove JSON Field`，它们接受路径。不是 object 的输入按`{}`读取
+`Object Keys` 与 `Object Values` 读取对象的顶层，`Object Merge` 合并两个对象。写入或删除字段应使用下方 JSON 一节的 `Set JSON Field` 或 `Remove JSON Field`，它们接受路径。不是 object 的输入按`{}`读取
 
 ### Object Keys
 
@@ -1296,7 +1296,7 @@ Object Remove Field（对象移除字段）已由`Remove JSON Field`取代；在
 
 `blueprint.data.jsonGet` · Pure
 
-路径不存在时给出`null`，所以「字段缺失」和「字段的值就是`null`」读出来一模一样。这两者需要区分时用`Has JSON Field`
+路径不存在时给出`null`，因此「字段缺失」与「字段的值为 `null`」的读取结果完全相同。这两者需要区分时用`Has JSON Field`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -1320,7 +1320,7 @@ Object Remove Field（对象移除字段）已由`Remove JSON Field`取代；在
 
 `blueprint.data.jsonSet` · Pure
 
-复制输入，然后写进这份副本。路径上缺失的容器会被创建——下一段是数字就建数组，否则建 object——所以往一个空文档里写`stats.hp`会得到`{ "stats": { "hp": … } }`
+复制输入，然后写入这份副本。路径上缺失的容器会被创建——下一段是数字就建数组，否则建 object——所以往一个空文档里写`stats.hp`会得到`{ "stats": { "hp": … } }`
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -1377,7 +1377,7 @@ Object Remove Field（对象移除字段）已由`Remove JSON Field`取代；在
 
 `blueprint.data.jsonClone` · Pure
 
-一份 JSON-safe 深拷贝。写入类节点本来就会复制输入，所以只有当你要把同一份文档交给两条互不应看见对方修改的分支时才需要它
+一份 JSON-safe 深拷贝。写入类节点本来就会复制输入，因此仅当作者需要将同一份文档交给两条不应相互看到修改的分支时才需要该节点
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -1390,9 +1390,9 @@ Object Remove Field（对象移除字段）已由`Remove JSON Field`取代；在
 
 `blueprint.data.memo`
 
-执行经过它时读一次输入，把那个值留在输出上，直到执行下一次经过。第一次经过之前，输出读作 `null`。这个值和蓝图的[变量](/zh/docs/studio/blueprint/variables#蓝图变量)存在同一个 store 里：在 `Init` 里按住的值，之后的 `Mouse Click` 仍然读得到；宿主实例重新开始时，它也跟着重新开始。
+执行经过它时读一次输入，把那个值留在输出上，直到执行下一次经过。第一次经过之前，输出读作 `null`。这个值和蓝图的[变量](/zh/docs/studio/blueprint/variables#蓝图变量)存在同一个 store 里：在 `Init` 里按住的值，之后的 `Mouse Click` 仍然读得到；宿主实例重新开始时，它也跟着重新开始
 
-它的输出可以喂给**多个**下游。算出来的数据输出只能接一个下游，从它再拉第二条连线会替换掉第一条，而且是两个不同的理由：纯节点每次被读都会重新求值，同一个 `Random Float` 读两次就是两个数字；执行节点的输出则属于产生它的那一次脉冲。Memo 只有一个写入方——它自己——所以每次读到的都是那次写入留下的东西，扇出去也不会让任何人意外。本页的常量节点、`Element` 绑定和 [`Fn`](/zh/docs/studio/blueprint/nodes/functions#fn) 的参数引脚同样可以扇出，因为每次读到的都是同一个值。
+其输出可以传递给**多个**下游。计算型数据输出只能连接一个下游，再从它拉出第二条连线会替换第一条，原因有两点：纯节点每次被读取都会重新求值，同一个 `Random Float` 读取两次会得到两个数字；执行节点的输出则属于产生它的那一次脉冲。Memo 只有一个写入方，即自身，因此每次读取到的都是该次写入保留的值，扇出也不会造成意外。本页的常量节点、`Element` 绑定和 [`Fn`](/zh/docs/studio/blueprint/nodes/functions#fn) 的参数引脚同样可以扇出，因为每次读取到的都是同一个值
 
 | 引脚 | 方向 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -1401,4 +1401,4 @@ Object Remove Field（对象移除字段）已由`Remove JSON Field`取代；在
 | `next` | out · exec | — | |
 | `result` | out · data | `any` | 卡片上标作 Value |
 
-它是同步的而不是 latent，这是刻意的：这里没有什么可等的，而 latent 节点会被内联故事值挡在门外。
+它有意设计为同步而非 latent：此处无需等待，而 latent 节点无法用于内联故事值

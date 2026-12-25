@@ -1,18 +1,18 @@
 ---
 title: Deploying a server
-description: Run NarraLeaf Team 1.1 in a container, choose its address and ports, open the console, and back it up.
+description: Run NarraLeaf Team 1.2.0 in a container, choose its address and ports, open the console, and back it up.
 ---
 
 A Team server runs on one machine and keeps everything it owns under one directory. The container image carries the version-control server, the document kernel and the web console.
 
 ## With Docker
 
-Write a `compose.yaml`. Change `NLTEAM_HOSTNAME` to the name people use. It goes into the certificate and into every token's audience.
+Create `compose.yaml`. Change `NLTEAM_HOSTNAME` and the host name in `extra_hosts` to the name people use. It goes into the certificate and into every token's audience.
 
 ```yaml
 services:
   team:
-    image: ghcr.io/narraleaf/team:1.1.2
+    image: ghcr.io/narraleaf/team:1.2.0
     restart: unless-stopped
     environment:
       NLTEAM_HOSTNAME: team.example.com
@@ -162,9 +162,9 @@ From 1.0.5 the sign-in port is 54080; 1.0.0 used 41402. When upgrading from 1.0.
 nlteam backup --root /srv/team
 ```
 
-`backup` writes `<root>/backups/nlteam-backup-YYYYMMDD-HHMMSS.tar.gz` (UTC) and may run while the server is up. In a container, run it as `docker compose exec team nlteam backup`. The console's storage page takes backups too, and its back office sets `backup.every_hours` (off by default) for scheduled backups and `backup.keep` (7 by default) for how many are kept. A backup under the root sits on the same disk as what it protects: copy it elsewhere.
+`backup` writes `<root>/backups/nlteam-backup-YYYYMMDD-HHMMSS.tar.gz` (UTC) and may run while the server is up. In a container, run it as `docker compose exec team nlteam backup`. The console's backup page creates and lists backups and shows the result of the last scheduled backup; the storage page reports the space used by project content and history. The back office sets `backup.every_hours` (off by default) for scheduled backups and `backup.keep` (7 by default) for how many are kept. A backup under the root sits on the same disk as what it protects: copy it elsewhere.
 
-To restore, stop the server first. Into a root that already holds files, `restore` needs `--force`, and then moves what was there into `<root>/before-restore-YYYYMMDD-HHMMSS/` instead of deleting it. The archive may be one of the root's own backups.
+To restore, stop the server first. Into a root that already holds files, `restore` needs `--force`, and then moves what was there into `<root>/before-restore-YYYYMMDD-HHMMSS/` instead of deleting it. The backup may be one of the root's own backups.
 
 ```sh
 nlteam restore /srv/team/backups/nlteam-backup-YYYYMMDD-HHMMSS.tar.gz --root /srv/team --force

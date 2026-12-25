@@ -1,9 +1,11 @@
 ---
 title: ui
-description: Contribute panels, actions, editor tabs, keybindings, and notifications to the workspace.
+description: Contribute panels, actions, editor tabs, keybindings, context keys, and notifications to the workspace.
 ---
 
-`app.services.ui` is how a plugin adds to the workspace chrome. Five families: panels, actions, editors, keybindings, and notifications. Registration ids must be prefixed with your plugin id.
+`app.services.ui` is how a plugin adds to the workspace chrome. Six families: panels, actions, editors, keybindings, notifications, and context keys. Registration ids must be prefixed with your plugin id.
+
+In a third-party framed entry, panels and editor tabs render in a scriptless view frame of the plugin's own origin; use `ref.current.ownerDocument` for the view's document. Host-drawn overlays and their limits are on the [ui kit](/docs/studio/plugin/studio/ui-kit).
 
 ## panels
 
@@ -63,7 +65,9 @@ app.services.ui.actions.registerGroup({
 });
 ```
 
-`ActionDefinition` fields: `id`, `label` / `labelKey`, `icon?`, `tooltip?` / `tooltipKey?`, `shortcut?`, `onClick(workspace)`, `order?`, `disabled?`, `visible?`, `checked?` (toggle), `when?(context)`, `badge?`, `allowInEditable?`. `ActionGroup` fields: `id`, `label` / `labelKey`, `icon?`, `actions?` (flat) or `items?` (with submenus), `order?`, `menuSlot?`. Insert the exported `Separator` constant between items for a divider.
+`ActionDefinition` fields: `id`, `label` / `labelKey`, `icon?`, `tooltip?` / `tooltipKey?`, `shortcut?`, `onClick(workspace)`, `order?`, `disabled?`, `visible?`, `checked?` (toggle), `when?: string` (a function is still accepted for built-in plugins), `badge?`, `allowInEditable?`. `ActionGroup` fields: `id`, `label` / `labelKey`, `icon?`, `actions?` (flat) or `items?` (with submenus), `order?`, `menuSlot?`. Insert the exported `Separator` constant between items for a divider.
+
+In a third-party framed entry, `onClick(workspace)` receives an unusable stub whose `getContext()` throws. Use `app.services.*` or `app.privileged.*` instead of the workspace, and put visibility conditions in `when`; see [when and context](#when-and-context).
 
 <Callout type="info">
 A plugin group is confined to a menu of its own — it cannot merge into Studio's native Edit menu or claim a standard command role (`menuRole`). Those are reserved for built-in surfaces.
@@ -104,7 +108,27 @@ const off = app.services.ui.keybindings.register({
 });
 ```
 
-`Keybinding` fields: `id`, `key` (`"mod+s"`, `"ctrl+tab"`, `"cmd+shift+p"` — `mod` is ⌘ on macOS and Ctrl elsewhere), `description?`, `handler(context)`, `when?(context)`, `allowInEditable?` (default `false` — bindings are skipped while typing in a text field unless set), `catalogId?`.
+`Keybinding` fields: `id`, `key` (`"mod+s"`, `"ctrl+tab"`, `"cmd+shift+p"` — `mod` is ⌘ on macOS and Ctrl elsewhere), `description?`, `handler(context)`, `when?: string` (built-in plugins may still pass a function), `allowInEditable?` (default `false` — bindings are skipped while typing in a text field unless set), `catalogId?`. In a third-party framed entry, a keybinding handler does not receive the real focus context; put focus gating in `when`.
+
+## when and context [#when-and-context]
+
+`when` is an expression over context keys, evaluated by Studio when it draws a toolbar or menu or receives a key press. A third-party `studio` entry must use a string expression; passing a function throws when the contribution is registered. Built-in plugins may still pass `(context: FocusContext) => boolean`.
+
+```ts
+app.services.ui.context.set("notes.hasSelection", true);
+app.services.ui.context.set("notes.hasSelection", null); // null removes the key
+
+app.services.ui.actions.register({
+    id: `${PLUGIN_ID}.export`,
+    label: "Export notes",
+    when: "focus.area == 'editor' && notes.hasSelection",
+    onClick: () => exportNotes(),
+});
+```
+
+Studio provides three read-only keys: `focus.area` is one of `left-panel`, `right-panel`, `bottom-panel`, `editor`, `editor-tabs`, `action-bar`, `dialog`, or `none`; `focus.target` is the panel or editor tab id in that area when there is one; `workspace.frozen` says whether the project is frozen. Plugins cannot set keys beginning with `focus.`, `workspace.`, or `studio.`.
+
+Plugin keys start with a letter, contain only letters, digits, `_`, and `.`, and are at most 64 characters long. Values are a string of at most 200 characters, a number, or a boolean; each plugin may set at most 64 keys. Expression syntax supports truthy bare keys, `!`, `==`, `!=`, `&&`, `||`, and parentheses; comparisons do not coerce types. There are no function calls, property access, or arithmetic. An invalid expression throws at the registration line and names the character position. A plugin's keys are visible only to its own expressions, and Studio does not return the expression result to the plugin.
 
 ## notifications
 

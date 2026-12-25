@@ -1,4 +1,4 @@
-import { blog, docs, project } from 'collections/server';
+import { blog, docs } from 'collections/server';
 import { loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { toFumadocsSource } from 'fumadocs-mdx/runtime/server';
@@ -7,9 +7,6 @@ import {
   docsContentRoute,
   docsImageRoute,
   docsRoute,
-  projectContentRoute,
-  projectImageRoute,
-  projectRoute,
 } from './shared';
 import { i18n, type Locale } from './i18n';
 
@@ -21,13 +18,6 @@ export const source = loader({
   plugins: [lucideIconsPlugin()],
 });
 
-export const projectSource = loader({
-  baseUrl: projectRoute,
-  i18n,
-  source: project.toFumadocsSource(),
-  plugins: [lucideIconsPlugin()],
-});
-
 /** Read posts through `@/lib/blog`, which keeps drafts out of production. */
 export const blogSource = loader({
   baseUrl: blogRoute,
@@ -35,21 +25,24 @@ export const blogSource = loader({
   source: toFumadocsSource(blog, []),
 });
 
+/**
+ * Preview mode (`NEXT_PREVIEW_DYNAMIC=1`) compiles MDX on demand: `page.data`
+ * carries frontmatter up front and a `load()` that resolves the compiled body,
+ * table of contents and structured data. Static collections have no `load()`,
+ * so for them this returns the same object unchanged.
+ */
+export async function loadPageData<Data extends object>(data: Data): Promise<Data> {
+  const load = (data as { load?: () => Promise<object> }).load;
+  if (typeof load !== 'function') return data;
+  return { ...data, ...(await load()) };
+}
+
 export function getPageImage(page: (typeof source)['$inferPage']) {
   const segments = page.locale ? [page.locale, ...page.slugs, 'image.png'] : [...page.slugs, 'image.png'];
 
   return {
     segments,
     url: `${docsImageRoute}/${segments.join('/')}`,
-  };
-}
-
-export function getProjectPageImage(page: (typeof projectSource)['$inferPage']) {
-  const segments = page.locale ? [page.locale, ...page.slugs, 'image.png'] : [...page.slugs, 'image.png'];
-
-  return {
-    segments,
-    url: `${projectImageRoute}/${segments.join('/')}`,
   };
 }
 
@@ -64,19 +57,8 @@ export function getPageMarkdownUrl(page: (typeof source)['$inferPage']) {
   };
 }
 
-export function getProjectPageMarkdownUrl(page: (typeof projectSource)['$inferPage']) {
-  const segments = page.locale
-    ? [page.locale, ...page.slugs, 'content.md']
-    : [...page.slugs, 'content.md'];
-
-  return {
-    segments,
-    url: `${projectContentRoute}/${segments.join('/')}`,
-  };
-}
-
 export async function getLLMText(
-  page: (typeof source)['$inferPage'] | (typeof projectSource)['$inferPage'],
+  page: (typeof source)['$inferPage'],
 ) {
   const processed = await page.data.getText('processed');
 

@@ -1,0 +1,38 @@
+---
+title: Settings
+description: Launch mode, appearance, theme and where Player keeps its data.
+---
+
+Open **Settings** from the sidebar. Booth settings live on their own page, under [Booth mode](/docs/player/booth-mode).
+
+<Figure
+    src="/static/img/docs/player/en/settings.webp"
+    alt="The Settings page: default launch mode, theme, live tiles, data location, save location and the Player version"
+/>
+
+## General
+
+**Default launch mode** decides what clicking a tile does: **Start** opens the title screen, **Quick start** skips it. A single game can override this from its tile menu.
+
+## Appearance
+
+**Theme** follows the system by default and can be fixed to **Light** or **Dark**. **Live tiles** controls whether medium and larger tiles switch to the last played time and the last line of dialogue; turning it off keeps every tile on its artwork.
+
+## Data
+
+**Data location** shows the folder holding games, saves and launcher settings, with **Open folder** to reveal it. A portable build adds a note that its data sits beside the executable.
+
+**Save location** shows where the `.nlsave` files live and offers **Change**, **Open folder** and, when the location is custom, **Reset**. See [Saves](/docs/player/saves#where-saves-live) for how the move handles conflicts and missing disks.
+
+## About
+
+The last section shows the Player version and the platform it is running on.
+
+## Settings recovery and save-location review
+
+When `launcher-settings.json` is damaged, Player keeps the original file, restores default settings and shows a recovery notice. If a custom save directory is unavailable or restoring the default causes a conflict, Player shows the save-location review interface and keeps existing files until confirmed.
+
+<Cards>
+    <Card title="Booth mode" description="Set an exit password, idle reset and rotation queue." href="/docs/player/booth-mode" />
+    <Card title="Command line" description="Portable data, isolated profiles and data directories." href="/docs/player/installation#command-line" />
+</Cards>

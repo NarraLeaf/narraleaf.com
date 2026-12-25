@@ -47,5 +47,12 @@ export function I18nRootProvider(props: { children: ReactNode; locale: Locale })
     [locale, pathname],
   );
 
-  return <RootProvider i18n={i18n}>{children}</RootProvider>;
+  return (
+    <RootProvider
+      i18n={i18n}
+      theme={{ defaultTheme: 'dark', enableSystem: true, storageKey: 'narraleaf-theme' }}
+    >
+      {children}
+    </RootProvider>
+  );
 }

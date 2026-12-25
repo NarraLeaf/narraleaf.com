@@ -1,12 +1,12 @@
-﻿---
+---
 title: "场景"
 description: 涵盖动作序列、背景与图层、局部存储、NVL 模式与场景跳转的 `Scene` 类
 ---
-> Scene 不是 Displayable：它承载动作，本身没有变换、透明度或显示/隐藏。把图像、图层等 [Displayable](/zh/docs/narraleaf-react/core/elements/displayable) 放进场景里。
+> Scene 不是 Displayable：它承载动作，本身没有变换、透明度或显示/隐藏。把图像、图层等 [Displayable](/zh/docs/narraleaf-react/core/elements/displayable) 放进场景里
 
 Scene 包含可以在场景上执行的多个操作
 
-例如，你可以向场景添加一个 [Character](/zh/docs/narraleaf-react/core/elements/character) 操作
+例如，可向场景添加一个 [Character](/zh/docs/narraleaf-react/core/elements/character) 操作
 
 ```ts
 import { Scene } from 'narraleaf-react';
@@ -118,7 +118,7 @@ scene.displayableLayer.opacity(0.5, 1000, "linear")
 
 此重载允许传递一个函数，该函数接收场景实例并返回要执行的操作
 
-在某些情况下，你可能希望为场景实例创建一个快捷方式
+如需为场景实例创建快捷方式，可采用以下方式
 
 ```ts
 story.entry(
