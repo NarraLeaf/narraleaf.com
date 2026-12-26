@@ -76,7 +76,9 @@ export default async function TutorialsIndexPage(props: PageProps<'/[lang]/tutor
                             {video.title}
                           </Link>
                         </h3>
-                        <p className="tutorial-card-summary">{video.summary}</p>
+                        <p className="tutorial-card-summary">
+                          {lang === 'zh' ? video.summary.replace(/。$/, '').replaceAll('。', '，') : video.summary}
+                        </p>
                       </div>
                     </article>
                   </li>

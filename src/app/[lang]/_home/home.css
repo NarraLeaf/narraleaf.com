@@ -1925,9 +1925,11 @@ html:has(.leaf-home .preview[open]) {
 @media (max-width: 840px) and (orientation: portrait), (max-width: 600px) {
   .leaf-home {
     & .stage {
-      min-height: calc(100svh - var(--space));
-      align-items: start;
+      min-height: 100dvh;
       padding: calc(60px + 2svh) 0 4svh;
+    }
+    & .beyond[data-state='focus'] .graph {
+      height: 100dvh;
     }
     & .feature-stage,
     & .blueprint {
@@ -1962,13 +1964,17 @@ html:has(.leaf-home .preview[open]) {
         width: 100%;
         margin-top: 60px;
         font-size: 14px;
+        text-align: center;
         & svg {
           width: 24px;
           height: 24px;
-          float: left;
-          margin: 1px 10px 0 0;
+          display: inline-block;
+          vertical-align: middle;
+          margin: 0 10px 0 0;
         }
         & h3 {
+          display: inline-block;
+          vertical-align: middle;
           font-size: 20px;
         }
         & p {

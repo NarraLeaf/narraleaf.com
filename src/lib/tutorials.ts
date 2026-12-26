@@ -66,8 +66,8 @@ export const tutorialsCopy = {
   },
   zh: {
     title: '教程',
-    description: 'NarraLeaf Studio 的视频教程。每集讲解一项操作，从新建项目到构建并发布游戏。',
-    empty: '还没有教程。',
+    description: 'NarraLeaf Studio 的视频教程，每集讲解一项操作，从新建项目到构建并发布游戏',
+    empty: '还没有教程',
     allTutorials: '全部教程',
     playlist: 'YouTube 播放列表',
     collection: '哔哩哔哩合集',

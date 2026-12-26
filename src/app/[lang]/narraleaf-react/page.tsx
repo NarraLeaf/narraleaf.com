@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { highlight } from 'fumadocs-core/highlight';
@@ -15,7 +16,6 @@ import {
   FileText,
   Gamepad2,
   GraduationCap,
-  Leaf,
   Megaphone,
   Plus,
   Sparkles,
@@ -25,7 +25,7 @@ import { GithubLogo } from '@/components/brand-icons';
 import { isLocale, localizedPath, type Locale } from '@/lib/i18n';
 import { landingPageSeo } from '@/lib/landing-seo';
 import { absoluteUrl, jsonLdScript, landingMetadata } from '@/lib/seo';
-import { reactRoute, siteUrl } from '@/lib/shared';
+import { reactRoute, siteLogoPath, siteUrl } from '@/lib/shared';
 import { homepage } from '../_home/copy';
 import { LandingLayout, reactRepository } from '../_home/landing-layout';
 import en from './en.json';
@@ -380,7 +380,14 @@ export default async function ReactPage(props: Props) {
             <Link href={project}>
               <div>
                 <h3>
-                  <Leaf aria-hidden="true" />
+                  <Image
+                    className="brand-leaf"
+                    src={siteLogoPath}
+                    alt=""
+                    width={22}
+                    height={22}
+                    unoptimized
+                  />
                   {projectCard[0]}
                 </h3>
                 <p>{projectCard[1]}</p>

@@ -15,7 +15,7 @@ export function homepage(lang: Locale) {
     prefix: t('不只是', 'Go beyond ', 'その先の'),
     accent: t('视觉小说', 'visual novels', '体験まで'),
     lead: t(
-      'NarraLeaf Studio 是免费开源的视觉小说制作工具，商业发行零抽成。\n不用写代码就能编排分支剧情、设计界面，用 600 多个蓝图节点搭建玩法。',
+      'NarraLeaf Studio 是免费开源的视觉小说制作工具，商业发行零抽成，\n不用写代码就能编排分支剧情、设计界面，用 600 多个蓝图节点搭建玩法',
       'NarraLeaf Studio is a free, open-source visual novel maker with no royalties.\nWrite branching stories, design screens and build gameplay with 600+ nodes, all without code.',
       'NarraLeaf Studio は無料で使えるオープンソースのノベルゲーム制作ツールです。\nコードを書かずに物語を分岐させ、画面をデザインし、600 種類以上のノードで遊びを組み立てられます。',
     ),
