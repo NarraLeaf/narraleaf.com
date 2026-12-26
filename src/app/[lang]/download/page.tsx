@@ -59,6 +59,12 @@ const copyByLocale = {
         copied: 'Link copied',
       },
       allReleases: 'All releases',
+      dialog: {
+        title: 'Thanks for downloading NarraLeaf Studio!',
+        prompt: 'Download didn’t start?',
+        retry: 'Click here to download',
+        confirm: 'OK',
+      },
       source: {
         label: 'Download source',
         options: {
@@ -101,6 +107,12 @@ const copyByLocale = {
         copied: '链接已复制',
       },
       allReleases: '全部版本',
+      dialog: {
+        title: '感谢下载 NarraLeaf Studio！',
+        prompt: '下载还没有开始？',
+        retry: '点击这里下载',
+        confirm: '确认',
+      },
       source: {
         label: '下载源',
         options: {
@@ -143,6 +155,12 @@ const copyByLocale = {
         copied: 'リンクをコピーしました',
       },
       allReleases: 'すべてのリリース',
+      dialog: {
+        title: 'NarraLeaf Studio をダウンロードいただきありがとうございます！',
+        prompt: 'ダウンロードが始まらない場合は、',
+        retry: 'こちらをクリックしてください',
+        confirm: '確認',
+      },
       source: {
         label: 'ダウンロード元',
         options: {
@@ -221,7 +239,8 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
             <DownloadPanel
               release={release}
               copy={copy.panel}
-              defaultSource={DEFAULT_DOWNLOAD_SOURCE}
+              showQQ={locale === 'zh'}
+              defaultSource={locale === 'zh' ? 'mirror' : DEFAULT_DOWNLOAD_SOURCE}
             />
 
             <section className="download-requirements">

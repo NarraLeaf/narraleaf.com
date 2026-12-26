@@ -10,6 +10,7 @@ import { Wordmark } from '@/components/wordmark';
 import { navBrandName, reactRoute, siteLogoPath } from '@/lib/shared';
 import { topLevelNavItems, type TopLevelNavKey } from '@/lib/top-level-nav';
 
+export const qqGroupUrl = 'https://qm.qq.com/q/VDGxgv55uw';
 export const reactRepository = 'https://github.com/NarraLeaf/narraleaf-react';
 export function LandingLayout({
   children,
@@ -124,6 +125,9 @@ export function LandingLayout({
               <Link prefetch={false} href={react}>NarraLeaf-React</Link>
               <Link prefetch={false} href={project}>NarraLeaf Project</Link>
               <Link prefetch={false} href={download}>{t.navDownload}</Link>
+              {lang === 'zh' && (
+                <a href={qqGroupUrl} target="_blank" rel="noopener noreferrer">QQ交流群</a>
+              )}
             </nav>
             <div className="credits">
               {!reactPage && (

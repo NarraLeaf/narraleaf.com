@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import Image from 'next/image';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { Check, ChevronDown, Copy, Download, ExternalLink, Loader2, SquareTerminal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/ui/popover';
@@ -27,6 +28,7 @@ export type DownloadPanelCopy = {
     copied: string;
   };
   allReleases: string;
+  dialog: { title: string; prompt: string; retry: string; confirm: string };
   source: {
     label: string;
     /** The name of each source; the button itself says what it does. */
@@ -91,12 +93,14 @@ function PlatformIcon({ id, className }: { id: StudioPlatformId; className?: str
  */
 function PrimaryAction({
   href,
+  onDownload,
   icon,
   label,
   detail,
   disabled,
 }: {
   href?: string;
+  onDownload?: (href: string) => void;
   icon: ReactNode;
   label: string;
   detail?: string;
@@ -121,7 +125,7 @@ function PrimaryAction({
   }
 
   return (
-    <a href={href} className="download-action">
+    <a href={href} className="download-action" onClick={() => onDownload?.(href)}>
       {content}
     </a>
   );
@@ -200,13 +204,25 @@ export function DownloadPanel({
   release,
   copy,
   defaultSource,
+  showQQ,
 }: {
   release: StudioReleaseInfo;
   copy: DownloadPanelCopy;
   /** Chosen by page language: a Chinese reader is offered the mirror first. */
   defaultSource: DownloadSourceId;
+  showQQ: boolean;
 }) {
   const [source, setSource] = useState<DownloadSourceId>(defaultSource);
+
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [retryUrl, setRetryUrl] = useState<string>();
+  const [platformsOpen, setPlatformsOpen] = useState(false);
+
+  function onDownload(href: string) {
+    setPlatformsOpen(false);
+    setRetryUrl(href);
+    dialog.current?.showModal();
+  }
 
   // The user agent is an external value React cannot render on the server, so it
   // is read through a store rather than an effect: the server snapshot is
@@ -248,6 +264,7 @@ export function DownloadPanel({
         ) : primary?.url ? (
           <PrimaryAction
             href={downloadHref(primary, source)}
+            onDownload={onDownload}
             icon={<Download />}
             label={copy.downloadFor.replace('{platform}', primary.platform)}
             detail={[release.version, primary.detail, primary.size].filter(Boolean).join(' · ')}
@@ -263,7 +280,7 @@ export function DownloadPanel({
           />
         )}
 
-        <Popover>
+        <Popover open={platformsOpen} onOpenChange={setPlatformsOpen}>
           <PopoverTrigger aria-label={copy.pickPlatform} className="download-toggle">
             <ChevronDown aria-hidden />
           </PopoverTrigger>
@@ -274,7 +291,7 @@ export function DownloadPanel({
               <span>{release.version}</span>
             </p>
             {release.downloads.map((row) => (
-              <PlatformRow key={row.id} row={row} copy={copy} source={source} />
+              <PlatformRow key={row.id} row={row} copy={copy} source={source} onDownload={onDownload} />
             ))}
             <div className="my-1.5 border-t border-fd-border" />
             <a
@@ -291,6 +308,33 @@ export function DownloadPanel({
       </div>
 
       <SourceSelector value={source} onChange={setSource} copy={copy} />
+      <dialog ref={dialog} className="download-dialog" aria-labelledby="download-thanks">
+        <div className={showQQ ? 'download-community' : undefined}>
+          <div>
+            <h2 id="download-thanks">{copy.dialog.title}</h2>
+            <p>
+              {copy.dialog.prompt} <a href={retryUrl}>{copy.dialog.retry}</a>
+            </p>
+            {showQQ && (
+              <>
+                <p>
+                  扫描右侧二维码或<a href="https://qm.qq.com/q/nJYlEjXVx6" target="_blank" rel="noreferrer">点击此链接</a>
+                  添加QQ交流群，开发者在线看需求和BUG
+                </p>
+                <p>QQ群号：632485390</p>
+              </>
+            )}
+          </div>
+          {showQQ && (
+            <div className="download-qr">
+              <Image src="/qq-group.svg" fill alt="NarraLeaf QQ交流群二维码" unoptimized />
+            </div>
+          )}
+        </div>
+        <form method="dialog">
+          <button className="pill" type="submit">{copy.dialog.confirm}</button>
+        </form>
+      </dialog>
     </div>
   );
 }
@@ -299,14 +343,17 @@ function PlatformRow({
   row,
   copy,
   source,
+  onDownload,
 }: {
   row: StudioDownload;
   copy: DownloadPanelCopy;
   source: DownloadSourceId;
+  onDownload: (href: string) => void;
 }) {
   return (
     <a
       href={row.url ? downloadHref(row, source) : STUDIO_RELEASES_PAGE}
+      onClick={row.url ? (event) => onDownload(event.currentTarget.href) : undefined}
       target={row.url ? undefined : '_blank'}
       rel={row.url ? undefined : 'noreferrer'}
       className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
