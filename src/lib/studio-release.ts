@@ -26,15 +26,7 @@ const MIRROR_REPO = 'https://gitcode.com/NarraLeaf/NarraLeaf-Studio';
 /** Where a mirror link goes while the copy of the current release is not up yet. */
 export const MIRROR_RELEASES_PAGE = `${MIRROR_REPO}/releases`;
 
-/**
- * The source offered first, in every language.
- *
- * GitHub is where the release actually lives, and a page that quietly hands a
- * visitor a third-party host instead cannot be read as offering the official
- * build — not by the visitor, and not by anyone the visitor forwards the link
- * to. The mirror is one click away for whoever needs it, and the docs table
- * spells out both by name.
- */
+/** The Chinese download page overrides this default with the GitCode mirror. */
 export const DEFAULT_DOWNLOAD_SOURCE: DownloadSourceId = 'github';
 
 /**

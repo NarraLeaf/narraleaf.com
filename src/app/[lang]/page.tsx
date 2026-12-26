@@ -31,7 +31,7 @@ import { studioApplicationJsonLd } from '@/lib/structured-data';
 import { getStableStudioRelease } from '@/lib/studio-release';
 import { homepage } from './_home/copy';
 import { Clip } from './_home/media';
-import { LandingLayout } from './_home/landing-layout';
+import { LandingLayout, qqGroupUrl } from './_home/landing-layout';
 import { Tour } from './_home/tour';
 import './_home/home.css';
 
@@ -277,10 +277,17 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
             <div>
               <h2>{t.last}</h2>
               <p>{t.lastText}</p>
-              <Link className="pill" href={download}>
-                {t.finalDownload}
-                <ArrowRight />
-              </Link>
+              <div className="final-actions">
+                <Link className="pill" href={download}>
+                  {lang === 'zh' ? t.download : t.finalDownload}
+                  <ArrowRight />
+                </Link>
+                {lang === 'zh' && (
+                  <a className="pill secondary" href={qqGroupUrl} target="_blank" rel="noopener noreferrer">
+                    加入QQ交流群
+                  </a>
+                )}
+              </div>
             </div>
             <span className="studio-shot">
               {[
