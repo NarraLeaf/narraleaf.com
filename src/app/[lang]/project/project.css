@@ -41,6 +41,10 @@
   letter-spacing: -0.025em;
 }
 
+.leaf-home .project-page .project-hero h1:lang(zh) br:last-of-type {
+  display: none;
+}
+
 .leaf-home .project-page .project-hero h1:lang(ja) {
   font-size: clamp(30px, 3vw, 44px);
   line-height: 1.14;
@@ -49,6 +53,10 @@
 
 .leaf-home .project-page .project-hero h1 span {
   color: var(--accent);
+}
+
+.leaf-home .project-page .project-hero h1 .project-comma {
+  color: inherit;
 }
 
 .leaf-home .project-page .project-hero .hero-intro > p {
@@ -646,13 +654,21 @@
   .leaf-home .project-page .hero.project-hero {
     grid-template-columns: 100%;
     gap: 30px;
-    padding-top: 28px;
+    padding-top: 48px;
     text-align: center;
   }
 
   .leaf-home .project-page .hero.project-hero .hero-intro {
     align-items: center;
     margin-inline: auto;
+  }
+
+  .leaf-home .project-page .project-hero h1:lang(zh) {
+    font-size: clamp(36px, 4.25vw, 64px);
+  }
+
+  .leaf-home .project-page .project-hero .project-comma {
+    display: none;
   }
 
   .leaf-home .project-page .project-hero .hero-intro > p {
@@ -665,6 +681,14 @@
 }
 
 @media (max-width: 720px) {
+  .leaf-home .project-page .hero.project-hero {
+    padding-top: 38px;
+  }
+
+  .leaf-home .project-page .project-hero h1:lang(zh) {
+    font-size: clamp(31px, 8.6vw, 46px);
+  }
+
   .leaf-home .project-section-head h2 {
     font-size: clamp(26px, 5.8vw, 34px);
   }
@@ -744,6 +768,12 @@
   .leaf-home .project-page .hero-links .pill {
     width: 100%;
     min-width: 0;
+  }
+}
+
+@media (max-width: 330px) {
+  .leaf-home .project-page .project-hero h1:lang(zh) {
+    letter-spacing: -0.06em;
   }
 }
 

@@ -95,7 +95,7 @@ export function Overview({ lang, versions }: { lang: Locale; versions: ProductVe
   const dirSeparator = lang === 'en' ? ', ' : '、';
   const titleLines =
     lang === 'zh'
-      ? ['一套现代工具链，', '贯通视觉小说的', '创作、协作', '与多端交付']
+      ? ['一套现代工具链', '贯通视觉小说的', '创作、协作', '与多端交付']
       : lang === 'ja'
         ? ['ビジュアルノベルの制作から', '共同編集、配信まで', 'ひとつのツールチェーンで']
         : ['One toolchain.', 'Draft, collaboration and', 'multi-platform delivery.'];
@@ -109,12 +109,13 @@ export function Overview({ lang, versions }: { lang: Locale; versions: ProductVe
               <Fragment key={line}>
                 {index > 0 && <br />}
                 {index === titleLines.length - 1 ? <span>{line}</span> : line}
+                {lang === 'zh' && index === 0 && <span className="project-comma">，</span>}
               </Fragment>
             ))}
           </h1>
           <p>
             {t(
-              'NarraLeaf Project 提供四款视觉小说工具。用 Studio 零代码创作，用自托管的 Team 协作审校，用 Player 运行 .nlgame 游戏包，或用 NarraLeaf-React 把故事嵌入网页。',
+              'NarraLeaf Project 提供四款视觉小说工具，用 Studio 零代码创作，用自托管的 Team 协作审校，用 Player 运行 .nlgame 游戏包，或用 NarraLeaf-React 把故事嵌入网页',
               'NarraLeaf Project offers four tools for visual novels. Create games without code in Studio, review changes on a self-hosted Team server, run .nlgame files in Player or embed stories in web apps with NarraLeaf-React.',
               'NarraLeaf Project はノベルゲーム向けの 4 つのツールを提供します。Studio でコードを書かずに制作し、自前の Team サーバーで変更をレビューできます。Player で .nlgame ファイルを実行したり、NarraLeaf-React で物語を Web アプリに組み込んだりできます。',
             )}
